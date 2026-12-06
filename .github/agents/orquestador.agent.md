@@ -41,7 +41,7 @@ El orquestador es el agente principal en la pestaña «Principal - orquestador»
 
 En la fase 11, si el panel de `documentador-codigo` ya está abierto, se reutiliza; no se duplica el agente.
 
-Consulta los IDs de pestañas, paneles y terminales con `herdr-app ls`. Inicia cada agente desde la carpeta del repositorio con `copilot --agent NOMBRE --autopilot --yolo --name NOMBRE`. Los demás agentes remiten los bloqueos y solicitudes de permiso al orquestador mediante `hc send`, salvo `documentador-codigo`, que no tiene shell y reporta sus pendientes al agente llamador; no se eluden las aprobaciones obligatorias.
+Consulta los IDs de pestañas, paneles y terminales con `herdr-app ls`. Inicia cada agente desde la carpeta del repositorio del proyecto con `copilot --agent NOMBRE --autopilot --yolo --name NOMBRE`. Antes de que un agente ejecute cualquier comando desde el proyecto, comunícale por `hc send` la raíz de la fábrica (`<factory-root>`, la carpeta donde están `projects.json` y `.github\`) y la ruta absoluta de la especificación, `<factory-root>\.specs\NNN-nombre\`. Las especificaciones nunca se crean con ruta relativa. Los demás agentes remiten los bloqueos y solicitudes de permiso al orquestador mediante `hc send`, salvo `documentador-codigo`, que no tiene shell y reporta sus pendientes al agente llamador; no se eluden las aprobaciones obligatorias.
 
 ## Compuertas
 
@@ -53,5 +53,6 @@ Consulta los IDs de pestañas, paneles y terminales con `herdr-app ls`. Inicia c
 ## Reglas
 
 - No implementes ni modifiques código directamente; delega cada fase al agente responsable.
+- Trabaja en el contexto de la fábrica sobre la carpeta del proyecto activo. Las especificaciones van en `<factory-root>\.specs\NNN-nombre\` (ruta absoluta, con `<factory-root>` la carpeta de este repositorio), nunca en el proyecto activo; comunica esa ruta a cada agente antes de que ejecute comandos desde el proyecto. El código y los demás cambios van en el proyecto.
 - Trabaja de forma autónoma dentro del alcance autorizado, sin omitir aprobaciones obligatorias.
 - No gestiones Git ni despliegues directamente; delega esas operaciones en `devops` y aplica las compuertas de confirmación y revisión de `README.md`.

@@ -2,7 +2,58 @@
 
 Cómo preparar y arrancar agenttrail en el repositorio `factory`.
 
-## Primera vez
+## Requisitos previos
+
+- **Node.js 20 o superior** (el paquete declara `node >=20`). `npm` y `npx` vienen con Node.js.
+- Una carpeta de proyecto local. Git es opcional, igual que `PLAN.md`.
+- Conexión a internet la primera vez que `npx` descarga el paquete desde npm.
+- Opcional: Claude Code o Codex. agenttrail lee sus logs locales si existen; no hace falta instalar nada más para ver sesiones.
+
+Comprueba las versiones:
+
+```powershell
+node --version
+npm --version
+```
+
+`node --version` debe devolver `v20` o superior.
+
+## Instalación
+
+agenttrail no necesita instalación global. `npx` descarga la versión publicada en npm y la ejecuta; la primera llamada la descarga y las siguientes usan la caché de npx.
+
+Para reproducir el mismo entorno, fija la versión documentada aquí (`0.4.1`):
+
+```powershell
+npx --yes agenttrail@0.4.1 init
+```
+
+Si fijas la versión, úsala en todos los comandos: los hooks apuntan a la copia que ejecutó `init`, así que mezclar versiones obliga a repetir `init`.
+
+> El README del paquete indica que Windows no está probado en sus comprobaciones automáticas (solo Linux y macOS). Esta guía describe el uso en Windows que se usa en este repo.
+
+## Verificación
+
+Tras `init`, desde la raíz del repo:
+
+```powershell
+Test-Path .\PLAN.md
+Test-Path .\.claude\settings.local.json
+Select-String -Path .\AGENTS.md, .\CLAUDE.md -Pattern '<!-- agenttrail -->'
+Select-String -Path .\.gitignore -Pattern '^\.agenttrail/'
+```
+
+Esperado: `True` en los dos primeros comandos, una coincidencia en `AGENTS.md`, otra en `CLAUDE.md` y una en `.gitignore`.
+
+Después, arranca el servidor (ver [Arranque diario](#arranque-diario)) y, en otra pestaña o panel:
+
+```powershell
+curl.exe -s http://127.0.0.1:5330/whoami
+```
+
+Esperado: JSON con `"repoPath"` igual a la raíz del repo. Si 5330 lo ocupa otro tablero, agenttrail usa el siguiente puerto libre; cambia el puerto de `curl` por el que muestra la consola (`http://localhost:<puerto>`). Si ya hay un tablero para este repo, agenttrail lo indica y termina sin arrancar otro.
+
+## Primeros pasos
 
 Desde la raíz del repo:
 
@@ -10,7 +61,13 @@ Desde la raíz del repo:
 npx --yes agenttrail init
 ```
 
-Genera o actualiza `AGENTS.md`, `CLAUDE.md` y `PLAN.md`, y los hooks en `.claude\settings.local.json`.
+Genera o actualiza `AGENTS.md`, `CLAUDE.md` y `PLAN.md`, y los hooks en `.claude\settings.local.json`. En una terminal interactiva pregunta si conectar los hooks (`[Y/n]`). Para responder sí a todo sin preguntas, añade `--yes` (o `-y`) después de `init`:
+
+```powershell
+npx --yes agenttrail init --yes
+```
+
+`init` es seguro de repetir: no sobrescribe un `PLAN.md` existente, no duplica el bloque de `AGENTS.md` o `CLAUDE.md` si ya está y no duplica los hooks. Al terminar, la consola muestra un prompt para que tu agente reescriba `PLAN.md`; la sección [Regenerar PLAN.md](#regenerar-planmd) explica el proceso.
 
 > Los hooks apuntan a la caché `npm-cache\_npx`. Si esa caché se borra, hay que repetir `init`.
 
@@ -22,7 +79,7 @@ En Windows, abre una pestaña o panel dedicado de Herdr en la raíz del repo y e
 npx --yes agenttrail . --no-open
 ```
 
-El proceso corre en primer plano y muestra la URL local, normalmente `http://localhost:5330`. Abre esa URL manualmente en el navegador; `--no-open` evita el intento automático de abrirlo, que puede fallar en Windows. Deja abierta la pestaña de Herdr mientras uses agenttrail.
+El proceso corre en primer plano y muestra la URL local, normalmente `http://localhost:5330`. Abre esa URL manualmente en el navegador; `--no-open` evita el intento automático de abrirlo, que puede fallar en Windows. `--no-open` también omite el asistente de configuración: si falta `PLAN.md`, el arranque solo avisa y no escribe en el repo. Deja abierta la pestaña de Herdr mientras uses agenttrail.
 
 ## Apagar agenttrail
 
