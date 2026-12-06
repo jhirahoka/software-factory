@@ -160,6 +160,14 @@ En la fase 11, si el panel de `documentador-codigo` ya está abierto, se reutili
 
 Para los pasos de uso (inspección, apertura por fases, argv, instrucciones iniciales y verificación), consulta [Despertar el equipo de un proyecto en Herdr](docs/guia-herdr-equipo.md).
 
+Para arrancar y apagar agenttrail (inicialización, arranque diario, apagado y regeneración de `PLAN.md`), consulta [Guía rápida de agenttrail](docs/guia-agenttrail.md).
+
+## Proyectos registrados
+
+La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Al registrar un proyecto, usa `templates/project.json` como plantilla y completa sus campos: `name`, `description`, `technologies`, `path` y `repository`. Cada proyecto registrado es un objeto con esa estructura. Los proyectos no necesitan contener agentes; no copies las definiciones de agentes de la fábrica a los proyectos.
+
+Para responder a «lista de proyectos registrados», lee `projects.json` y muestra los campos `name` y `path` de cada entrada. No uses como fuente `PLAN.md` ni otros documentos, que pueden estar desactualizados. No modifiques `projects.json` al responder.
+
 ## Flujo entre agentes
 
 ```mermaid
