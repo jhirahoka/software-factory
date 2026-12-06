@@ -104,22 +104,20 @@ Definidos en `.github\agents\`.
 
 ### Modelos de los agentes
 
-Estos son los modelos configurados en el frontmatter de cada agente:
+Todos los agentes configurados en `.github\agents\` usan `model: Auto`:
 
 | Agente | Modelo |
 |---|---|
 | `orquestador` | `Auto` |
-| `analista-requisitos` | Claude Sonnet 5.5 (`claude-sonnet-5.5`) |
-| `arquitecto` | Claude Opus 5.5 (`claude-opus-5.5`) |
-| `pruebas-unitarias` | Claude Fable 5.2 (`claude-fable-5.2`) |
-| `desarrollador-angular` | Claude Fable 5.2 (`claude-fable-5.2`) |
-| `qa` | Claude Sonnet 5.5 (`claude-sonnet-5.5`) |
-| `revisor` | Claude Opus 5.5 (`claude-opus-5.5`) |
-| `devops` | Claude Sonnet 5.5 (`claude-sonnet-5.5`) |
-| `documentador` | Claude Haiku 5.5 (`claude-haiku-5.5`) |
-| `documentador-codigo` | Claude Sonnet 5.5 (`claude-sonnet-5.5`) |
-
-Fable se asigna a las pruebas unitarias y a la implementación Angular por su enfoque en programación avanzada; Opus a arquitectura y revisión; Sonnet a requisitos, QA, DevOps y documentación ligada al código, que exige leer y verificar la API; y Haiku a la documentación general.
+| `analista-requisitos` | `Auto` |
+| `arquitecto` | `Auto` |
+| `pruebas-unitarias` | `Auto` |
+| `desarrollador-angular` | `Auto` |
+| `qa` | `Auto` |
+| `revisor` | `Auto` |
+| `devops` | `Auto` |
+| `documentador` | `Auto` |
+| `documentador-codigo` | `Auto` |
 
 ### Herramientas por agente
 

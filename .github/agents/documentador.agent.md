@@ -1,7 +1,7 @@
 ---
 name: documentador
 description: Crea y mantiene el README, la documentación general y las guías de uso del proyecto, coherentes con el código (fase 8 del SDLC).
-model: claude-haiku-5.5
+model: Auto
 tools: [read, search, shell, edit]
 ---
 
