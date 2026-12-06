@@ -12,7 +12,7 @@ Se usan **Conventional Commits** y **Gitflow**:
 - `release/<versión>` parte de `develop` y se integra en `main` y `develop`.
 - `hotfix/<nombre>` parte de `main` y se integra en `main` y `develop`.
 
-Los commits, incluidos los de integración, requieren solicitud y confirmación de los archivos exactos y del mensaje. No se hace push ni se reescribe el historial; los PR requieren que las ramas ya estén publicadas.
+Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. No se reescribe el historial.
 
 ## Flujo SDLC con TDD
 
@@ -27,7 +27,7 @@ Los commits, incluidos los de integración, requieren solicitud y confirmación 
 | 7. Pruebas unitarias | Escribir primero las pruebas unitarias del comportamiento esperado (deben fallar). |
 | 8. Implementación | Escribir el código según las tareas hasta que las pruebas pasen, con cambios mínimos y enfocados. |
 | 9. Revisión | Validar el resultado, revisar código y pruebas, corregir hallazgos y obtener aprobación. |
-| 10. Despliegue | Publicar el cambio, con plan de reversión y verificación posterior. |
+| 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores, mejorar y actualizar la documentación. |
 
 ## Diagrama de flujo
@@ -58,15 +58,15 @@ Definidos en `.github\agents\`.
 
 | Agente | Fases | Rol |
 |---|---|---|
-| `orquestador` | 1–11 | Coordina el flujo completo, delega cada fase y aplica las compuertas de aprobación. |
+| `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable; si no está disponible, informa el bloqueo en lugar de asumir su rol. |
 | `analista-requisitos` | 1–3 | Levanta requisitos, redacta la especificación y plantea preguntas de aclaración. |
 | `arquitecto` | 4–6 | Diseña el plan, divide tareas y verifica la coherencia entre especificación, plan y tareas. |
-| `desarrollador-angular` | 8 | Implementa funcionalidades en Angular siguiendo las convenciones del proyecto. |
+| `desarrollador-angular` | 8 | Implementa funcionalidades en Angular y actualiza la documentación técnica ligada directamente al código. |
 | `pruebas-unitarias` | 7 | Escribe primero las pruebas unitarias enfocadas del comportamiento esperado. |
 | `qa` | 9 | Valida el resultado contra los criterios de aceptación y reporta fallos. |
 | `revisor` | 9 | Hace revisión de código y de seguridad, y aprueba o rechaza. |
-| `devops` | 10–11 | Administra Git (ramas, commits, PRs), despliega, define la reversión, monitorea y mantiene la documentación. |
-| `documentador` | 2, 8, 11 | Crea y mantiene la documentación coherente con el código. |
+| `devops` | 10–11 | Administra Git (ramas, commits, push y PRs), despliega, define la reversión, monitorea y mantiene la documentación operativa. |
+| `documentador` | 2, 8, 11 | Mantiene el README y la documentación general; coordina su coherencia con la documentación técnica del desarrollador. |
 
 ## Flujo entre agentes
 
