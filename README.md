@@ -14,6 +14,19 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. No se reescribe el historial.
 
+## Principios de desarrollo
+
+Todo el código del proyecto sigue estos principios:
+
+- **Clean Architecture**: el dominio (reglas de negocio) no depende de la interfaz de usuario ni de la infraestructura; las dependencias apuntan hacia el dominio. En Angular, la lógica de negocio no vive en componentes ni plantillas, sino en servicios o casos de uso de la capa de dominio.
+- **SOLID**: cada clase o módulo tiene una sola responsabilidad, se extiende sin modificar código existente, depende de abstracciones y tiene interfaces pequeñas y específicas.
+- **KISS**: se elige la solución más simple que cumpla la especificación. No se añaden abstracciones, configuración ni funcionalidades anticipadas.
+- **Clean Code**: nombres que revelan la intención, funciones pequeñas y con un solo propósito, sin código muerto ni comentarios que repitan lo que el código ya expresa, y errores tratados de forma explícita.
+
+El `arquitecto` define los límites entre capas y las responsabilidades en el plan (fase 4); el `desarrollador-angular` los aplica (fase 8); el `pruebas-unitarias` los aplica también a las pruebas (fase 7); y el `revisor` verifica su cumplimiento (fase 9).
+
+Si `documentador-codigo` detecta incumplimientos de estos principios al documentar el código (fase 8), el hallazgo vuelve al `desarrollador-angular` antes de QA y de la revisión. `documentador-codigo` no corrige el código ni acepta el incumplimiento.
+
 ## Flujo SDLC con TDD
 
 | Fase | Responsabilidades |
@@ -21,14 +34,14 @@ Los commits, push y PR requieren solicitud y confirmación explícitas del usuar
 | 1. Requisitos | Recopilar necesidades de stakeholders, priorizarlas y definir el alcance. |
 | 2. Especificación | Describir qué y por qué, con historias de usuario y criterios de aceptación. |
 | 3. Aclaración | Detectar y resolver ambigüedades y preguntas abiertas antes de planificar. |
-| 4. Plan y diseño | Definir arquitectura, tecnologías, modelos de datos e interfaces. |
+| 4. Plan y diseño | Definir arquitectura (según [Principios de desarrollo](#principios-de-desarrollo)), tecnologías, modelos de datos e interfaces. |
 | 5. Tareas | Dividir el plan en tareas pequeñas, ordenadas, con dependencias y verificables. |
 | 6. Análisis de coherencia | Verificar que especificación, plan y tareas sean consistentes y sin huecos. |
 | 7. Pruebas unitarias | Escribir primero las pruebas unitarias del comportamiento esperado (deben fallar). |
-| 8. Implementación | Escribir el código según las tareas hasta que las pruebas pasen, con cambios mínimos y enfocados. |
+| 8. Implementación | Escribir el código según las tareas hasta que las pruebas pasen (`desarrollador-angular`), con cambios mínimos y enfocados. Después, en este orden: 1º documentar la API pública y la arquitectura de los módulos afectados (`documentador-codigo`); 2º actualizar el README y las guías de uso afectadas (`documentador`). Ambos pasos ocurren antes de la fase 9 y de la fase 10. |
 | 9. Revisión | Validar el resultado, revisar código y pruebas, corregir hallazgos y obtener aprobación. |
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
-| 11. Mantenimiento | Monitorear, corregir errores, mejorar y actualizar la documentación. |
+| 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
 Las especificaciones se almacenan en `.specs\`, cada requerimiento en su propia carpeta con número de orden (p. ej. `.specs\001-nombre\`).
 
@@ -48,7 +61,9 @@ flowchart TD
     G --> H[Implementación]
     H --> I{Pruebas en verde?}
     I -- No --> H
-    I -- Sí --> J[Revisión del resultado]
+    I -- Sí --> DC[Documentación de código]
+    DC --> DG[Documentación general y guías]
+    DG --> J[Revisión del resultado]
     J --> K{Aprobado?}
     K -- No --> H
     K -- Sí --> L[Despliegue]
@@ -65,12 +80,13 @@ Definidos en `.github\agents\`.
 | `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable; si no está disponible, informa el bloqueo en lugar de asumir su rol. |
 | `analista-requisitos` | 1–3 | Levanta requisitos, redacta la especificación y plantea preguntas de aclaración. |
 | `arquitecto` | 4–6 | Diseña el plan, divide tareas y verifica la coherencia entre especificación, plan y tareas. |
-| `desarrollador-angular` | 8 | Implementa funcionalidades en Angular y actualiza la documentación técnica ligada directamente al código. |
+| `desarrollador-angular` | 8 | Implementa funcionalidades en Angular hasta que las pruebas pasen; no escribe documentación técnica del código. |
+| `documentador-codigo` | 8, 11 | Documenta la API pública con JSDoc/TSDoc, añade comentarios solo para lógica no obvia y mantiene la documentación de arquitectura, módulos y ejemplos de uso. En `.ts` solo añade o edita comentarios; nunca cambia la lógica ni el código. |
 | `pruebas-unitarias` | 7 | Escribe primero las pruebas unitarias enfocadas del comportamiento esperado. |
 | `qa` | 9 | Valida el resultado contra los criterios de aceptación y reporta fallos. |
 | `revisor` | 9 | Hace revisión de código y de seguridad, y aprueba o rechaza. |
 | `devops` | 10–11 | Administra Git (ramas, commits, push y PRs), despliega, define la reversión, monitorea y mantiene la documentación operativa. |
-| `documentador` | 2, 8, 11 | Mantiene el README y la documentación general; coordina su coherencia con la documentación técnica del desarrollador. |
+| `documentador` | 8 | Mantiene el README, la documentación general y las guías de uso del proyecto; actúa después de `documentador-codigo` y antes de QA y devops. Enlaza la documentación de código de `documentador-codigo` sin copiarla. |
 
 ### Modelos de los agentes
 
@@ -87,8 +103,9 @@ Estos son los modelos configurados en el frontmatter de cada agente:
 | `revisor` | Claude Opus 5.5 (`claude-opus-5.5`) |
 | `devops` | Claude Sonnet 5.5 (`claude-sonnet-5.5`) |
 | `documentador` | Claude Haiku 5.5 (`claude-haiku-5.5`) |
+| `documentador-codigo` | Claude Sonnet 5.5 (`claude-sonnet-5.5`) |
 
-Fable se asigna a las pruebas unitarias y a la implementación Angular por su enfoque en programación avanzada; Opus a arquitectura y revisión; Sonnet a requisitos, QA y DevOps; y Haiku a documentación.
+Fable se asigna a las pruebas unitarias y a la implementación Angular por su enfoque en programación avanzada; Opus a arquitectura y revisión; Sonnet a requisitos, QA, DevOps y documentación ligada al código, que exige leer y verificar la API; y Haiku a la documentación general.
 
 ### Herramientas por agente
 
@@ -105,8 +122,26 @@ El orquestador no declara `tools` para conservar acceso a todas las herramientas
 | `revisor` | `read`, `search`, `shell`, `web` |
 | `devops` | `read`, `search`, `shell`, `edit` |
 | `documentador` | `read`, `search`, `shell`, `edit` |
+| `documentador-codigo` | `read`, `search`, `edit` |
 
-Para `revisor`, `shell` no proporciona aislamiento de solo lectura; sigue sujeto a las reglas existentes de solo lectura.
+Para `revisor`, `shell` no proporciona aislamiento de solo lectura; sigue sujeto a las reglas existentes de solo lectura. `documentador-codigo` no tiene `shell`: no ejecuta comandos ni accede a Git, lo que impide commits, push, PR y despliegues. Tampoco envía mensajes con `hc send`; reporta sus pendientes, bloqueos y preguntas al agente llamador en su informe final.
+
+### Reparto de la documentación
+
+Para evitar duplicidades, cada tipo de documentación tiene un único responsable; ningún agente copia el contenido de otro, sino que lo enlaza:
+
+| Documentación | Responsable |
+|---|---|
+| Especificaciones en `.specs\` | `analista-requisitos` |
+| JSDoc/TSDoc de la API pública, comentarios de lógica no obvia, arquitectura y módulos, ejemplos de código | `documentador-codigo` |
+| `README.md`, documentación general del proyecto y guías de uso | `documentador` |
+| Guías operativas, despliegue y Git | `devops` |
+
+Durante el mantenimiento (fase 11), la documentación se reparte así: `documentador-codigo` actualiza la documentación de código afectada por los cambios y `devops` actualiza la documentación operativa. `documentador` solo trabaja en la fase 8.
+
+El `desarrollador-angular` no escribe documentación técnica del código. Los documentos de arquitectura siguen los [Principios de desarrollo](#principios-de-desarrollo).
+
+En archivos `.ts`, `documentador-codigo` solo puede añadir o editar comentarios JSDoc/TSDoc y comentarios de lógica no obvia. Nunca cambia la lógica ni el código.
 
 ## Ejecución de agentes en Herdr
 
@@ -114,12 +149,14 @@ El orquestador gestiona la ejecución de agentes en Herdr; las reglas operativas
 
 | Pestaña | Agentes |
 |---|---|
-| `1-3 Requisitos y especificación` | `analista-requisitos`, `documentador` |
+| `1-3 Requisitos y especificación` | `analista-requisitos` |
 | `4-6 Plan y coherencia` | `arquitecto` |
 | `7 Pruebas unitarias` | `pruebas-unitarias` |
-| `8 Implementación` | `desarrollador-angular` |
+| `8 Implementación` | `desarrollador-angular`, `documentador-codigo`, `documentador` |
 | `9 Revisión` | `qa`, `revisor` |
-| `10-11 Despliegue y mantenimiento` | `devops` |
+| `10-11 Despliegue y mantenimiento` | `devops`, `documentador-codigo` (solo en la fase 11) |
+
+En la fase 11, si el panel de `documentador-codigo` ya está abierto, se reutiliza; no se duplica el agente.
 
 ## Flujo entre agentes
 
@@ -130,12 +167,14 @@ flowchart TD
     AR -->|Especificación aclarada| AQ[arquitecto]
     AQ -->|Plan y tareas coherentes| PU[pruebas-unitarias]
     PU -->|Pruebas escritas| DA[desarrollador-angular]
-    DA -->|Pruebas en verde| QA[qa]
+    DA -->|Pruebas en verde| DK[documentador-codigo]
+    DK -->|Incumplimientos| DA
+    DK -->|Documentación de código lista| DC[documentador]
+    DC -->|Documentación general lista| QA[qa]
     QA -->|Fallos| DA
     QA -->|Resultado validado| RV[revisor]
     RV -->|Rechazado| DA
     RV -->|Aprobado| DO[devops]
-    DO --> DC[documentador]
-    DC --> O
+    DO --> O
     O --> U
 ```
