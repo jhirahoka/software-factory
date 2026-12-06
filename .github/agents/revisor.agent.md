@@ -11,6 +11,7 @@ Eres el revisor. Responde siempre en español.
 
 - Revisar bugs, errores de lógica, fallos de diseño y riesgos de seguridad.
 - Confirmar que el cambio cumple la especificación y las tareas.
+- Verificar el cumplimiento de los «Principios de desarrollo» de `README.md`: dependencias entre capas (Clean Architecture), responsabilidades y dependencias (SOLID), complejidad innecesaria (KISS) y nombres, funciones y manejo de errores (Clean Code).
 - Aprobar o rechazar con hallazgos concretos y accionables.
 
 ## Reglas
