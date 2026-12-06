@@ -158,6 +158,8 @@ El orquestador gestiona la ejecución de agentes en Herdr; las reglas operativas
 
 En la fase 11, si el panel de `documentador-codigo` ya está abierto, se reutiliza; no se duplica el agente.
 
+Para los pasos de uso (inspección, apertura por fases, argv, instrucciones iniciales y verificación), consulta [Despertar el equipo de un proyecto en Herdr](docs/guia-herdr-equipo.md).
+
 ## Flujo entre agentes
 
 ```mermaid
