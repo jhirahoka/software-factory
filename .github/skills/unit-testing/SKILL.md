@@ -1,6 +1,6 @@
 ---
 name: unit-testing
-description: Reglas de estilo para pruebas unitarias, con nombres Should/when, patrón AAA, agrupación de casos, aserciones, simulación de dependencias, cobertura y uso limitado de TestBed en Angular con Jasmine/Karma. Úsala al escribir o revisar pruebas unitarias.
+description: Reglas de estilo para pruebas unitarias, agnósticas al framework, con nombres Should/when, patrón AAA, agrupación de casos, aserciones, simulación de dependencias, cobertura y uso limitado de TestBed en pruebas Angular. Úsala al escribir o revisar pruebas unitarias.
 ---
 
 # Skill: Pruebas unitarias
@@ -40,6 +40,7 @@ Estas reglas son agnósticas al framework concreto. Adapta los ejemplos a las ut
     expect(component.products).toEqual(products);
   });
   ```
+- El ejemplo usa `spyOn` de Jasmine. Con Vitest, el equivalente es `vi.spyOn(productService, 'findAll').mockReturnValue(of(products))`. La estructura AAA es la misma en ambos frameworks.
 
 ## Agrupación de casos
 
@@ -70,7 +71,7 @@ Estas reglas son agnósticas al framework concreto. Adapta los ejemplos a las ut
 
 ## Simulación de dependencias
 
-- Usa las utilidades de mocking y spies que ofrece el framework de pruebas del proyecto.
+- Usa las utilidades de mocking y spies que ofrece el framework de pruebas configurado en el proyecto (p. ej. Jasmine: `spyOn`, `jasmine.createSpyObj`; Vitest: `vi.spyOn`, `vi.fn`).
 - No crees clases, módulos u objetos dummy propios para simular dependencias o respuestas.
 - No reutilices clases, módulos u objetos dummy entre distintas pruebas.
 
@@ -84,6 +85,6 @@ Estas reglas son agnósticas al framework concreto. Adapta los ejemplos a las ut
 
 - Persigue el 100 % de cobertura en statements, branches, functions y lines de la unidad bajo prueba cuando sea viable.
 - Si no es alcanzable por restricciones del framework, código legado o alcance acotado por el usuario, documenta explícitamente la brecha y su razón; no declares la cobertura cumplida.
-- Adapta los ejemplos a Jasmine/Karma: usa `spyOn`, `jasmine.createSpyObj` y utilidades nativas. No emplees Jest ni otro framework de pruebas.
+- Aplica estas reglas con las utilidades del framework de pruebas del proyecto, sea cual sea. Los ejemplos de Jasmine y Vitest son equivalentes; no introduzcas un framework distinto al ya configurado.
 - En Angular, evita crear archivos con clases vacías para simular dependencias externas o la inyección de dependencias.
 - En Angular, usa `TestBed` solo cuando sea estrictamente indispensable: pruebas de integración, directivas, manipulación del DOM, comportamiento en HTML o formularios.

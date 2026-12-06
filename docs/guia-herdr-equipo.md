@@ -10,8 +10,7 @@ Los marcadores `<...>` son placeholders: se sustituyen por valores de la sesión
 
 - Herdr debe estar abierto (`herdr-app`). Los terminales los mantiene `hc` y siguen vivos si se cierra la ventana.
 - Los IDs de espacios, pestañas, paneles y terminales son **temporales**. Obtenlos en cada sesión con `herdr-app ls` y `hc ls --table`. No reutilices IDs de sesiones anteriores ni los supongas.
-- La carpeta del proyecto (`path` en `projects.json`, p. ej. `..\projects\example8`, relativa a la fábrica) debe existir y contener `.github\agents\`, o los agentes no se encontrarán. Si falta, repórtalo al orquestador como bloqueo: no la crees ni copies agentes sin confirmación del usuario.
-- La especificación debe estar aclarada (ver [Bloqueo sin especificación](#bloqueo-sin-especificación)). `example8` no tiene especificación: solo puede abrirse la fase 1-3.
+- Herdr despierta el equipo de agentes de la fábrica y espera a que estén listos en el contexto del proyecto. La carpeta del proyecto (`path` en `projects.json`, p. ej. `..\projects\example8`, relativa a la fábrica) solo debe existir; no necesita `.github\agents\` y no se copian allí las definiciones de agentes.
 
 ## 1. Inspección inicial
 
@@ -72,7 +71,7 @@ En `--argv` se pasa como JSON:
 | `revisor` | `["copilot","--agent","revisor","--autopilot","--yolo","--name","revisor"]` |
 | `devops` | `["copilot","--agent","devops","--autopilot","--yolo","--name","devops"]` |
 
-El orquestador no se abre en otra instancia: su terminal es el de la pestaña principal.
+El orquestador no se abre en otra instancia.
 
 ## 4. Instrucciones iniciales con `hc send`
 
@@ -85,7 +84,7 @@ hc send <TERMINAL_AGENTE> "<INSTRUCCIÓN_INICIAL>"
 `hc send` pega el texto y pulsa Enter. Una instrucción inicial válida indica:
 
 - El agente y el proyecto.
-- Que lea `.github\agents\<AGENTE>.agent.md` y la especificación aclarada en `.specs\<NNN-nombre>\`. Para `analista-requisitos` sin especificación, indica en su lugar que levante los requisitos con el usuario y plantee preguntas; no inventes requisitos en la instrucción.
+- Que lea la especificación aclarada en `.specs\<NNN-nombre>\`. Para `analista-requisitos` sin especificación, indica en su lugar que levante los requisitos con el usuario y plantee preguntas; no inventes requisitos en la instrucción.
 - Que trabaje solo en su fase.
 - Que remita bloqueos y solicitudes de permiso al orquestador con `hc send <TERMINAL_ORQUESTADOR>`.
 
