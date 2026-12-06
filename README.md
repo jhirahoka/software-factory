@@ -2,6 +2,18 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
+## Requisitos y herramientas
+
+Herramientas que usa el flujo de la fábrica:
+
+| Herramienta | Propósito | Documentación |
+|---|---|---|
+| **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](docs/guia-spec-kit.md) |
+| **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](docs/guia-graphify.md) |
+| **agenttrail** | Panel local en vivo de `PLAN.md`. Genera o actualiza `AGENTS.md`, `CLAUDE.md`, `PLAN.md` y los hooks de `.claude\settings.local.json`. Requiere `npx` en la terminal. | [Guía rápida de agenttrail](docs/guia-agenttrail.md) |
+
+Para instalar, inicializar y usar Spec Kit (CLI `specify` y comandos `/speckit-*`), consulta la [Guía de Spec Kit](docs/guia-spec-kit.md).
+
 ## Control de versiones
 
 Se usan **Conventional Commits** y **Gitflow**:
@@ -43,7 +55,9 @@ Si `documentador-codigo` detecta incumplimientos de estos principios al document
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
-Las especificaciones se almacenan en `.specs\`, cada requerimiento en su propia carpeta con número de orden (p. ej. `.specs\001-nombre\`).
+Las especificaciones se almacenan en `.specs\` en la raíz de la fábrica, cada requerimiento en su propia carpeta con número de orden (p. ej. `.specs\001-nombre\`).
+
+**Contexto de trabajo.** La fábrica es el contexto de orquestación. Su raíz (`<factory-root>`) es la carpeta de este repositorio, donde están `projects.json` y `.github\`. Los agentes pueden arrancar en la carpeta del proyecto activo: el código y los demás cambios pertenecen a ese proyecto. Las especificaciones pertenecen a la fábrica: su ubicación es siempre la ruta absoluta `<factory-root>\.specs\NNN-nombre\`, nunca una ruta relativa ni una carpeta dentro del proyecto activo. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta absoluta al agente.
 
 En la fase de aclaración, las preguntas abiertas o requisitos por aclarar de una especificación se consultan al usuario; no se asume ninguna respuesta. La aclaración no se cierra ni se avanza a planificación hasta que el usuario responda.
 

@@ -84,7 +84,8 @@ hc send <TERMINAL_AGENTE> "<INSTRUCCIÓN_INICIAL>"
 `hc send` pega el texto y pulsa Enter. Una instrucción inicial válida indica:
 
 - El agente y el proyecto.
-- Que lea la especificación aclarada en `.specs\<NNN-nombre>\`. Para `analista-requisitos` sin especificación, indica en su lugar que levante los requisitos con el usuario y plantee preguntas; no inventes requisitos en la instrucción.
+- Que lea la especificación aclarada en `<factory-root>\.specs\<NNN-nombre>\`, con la ruta absoluta de la raíz de la fábrica (no del proyecto). Para `analista-requisitos` sin especificación, indica en su lugar que levante los requisitos con el usuario y plantee preguntas; no inventes requisitos en la instrucción.
+- Que escriba las especificaciones solo en `<factory-root>\.specs\`, nunca en el proyecto.
 - Que trabaje solo en su fase.
 - Que remita bloqueos y solicitudes de permiso al orquestador con `hc send <TERMINAL_ORQUESTADOR>`.
 
@@ -92,7 +93,7 @@ hc send <TERMINAL_AGENTE> "<INSTRUCCIÓN_INICIAL>"
 
 ## Bloqueo sin especificación
 
-Antes de abrir cualquier fase posterior a la 3, comprueba que existe en `.specs\` una carpeta `<NNN-nombre>\` con la especificación aclarada, sin preguntas abiertas.
+Antes de abrir cualquier fase posterior a la 3, comprueba que existe en `<factory-root>\.specs\` una carpeta `<NNN-nombre>\` con la especificación aclarada, sin preguntas abiertas.
 
 Si no existe o tiene preguntas abiertas:
 
