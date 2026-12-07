@@ -1,20 +1,26 @@
 # Instrucciones del repositorio
 
-- Escribe las instrucciones del repositorio en español.
-- Delega commits, push, PR y despliegues en `devops`. Sigue las reglas de confirmación de la sección «Control de versiones» de `README.md`; no reescribas el historial.
-- Usa Conventional Commits (`<tipo>(<ámbito opcional>): <descripción>`) con mensajes en inglés y Gitflow: `feature/*` desde y hacia `develop`, `release/*` desde `develop` hacia `main` y `develop`, y `hotfix/*` desde `main` hacia `main` y `develop`. Consulta `README.md` para los detalles.
-- El flujo de trabajo sigue SDLC con TDD: escribe primero las pruebas unitarias, luego implementa hasta que pasen y después revisa el resultado. Consulta `README.md` para las fases y el flujo entre agentes.
-- Todo el código sigue Clean Architecture, SOLID, KISS y Clean Code. Las reglas detalladas están en la sección «Principios de desarrollo» de `README.md`; el código que no las cumpla se corrige antes de aprobarlo.
-- Los agentes están definidos en `.github\agents\`: `orquestador`, `analista-requisitos`, `arquitecto`, `pruebas-unitarias`, `desarrollador-angular`, `documentador-codigo`, `qa`, `revisor`, `devops` y `documentador`. El `orquestador` debe delegar cada fase al agente responsable; si no está disponible, informa el bloqueo en vez de asumir su rol.
-- El `orquestador` solo se invoca cuando el usuario lo solicita explícitamente. Sin esa solicitud, delega directamente a la clase de subagente adecuada para la tarea y no atribuyas la coordinación al `orquestador`.
-- Los proyectos registrados no necesitan contener agentes. No copies las definiciones de agentes de la fábrica a los proyectos.
-- Al registrar un proyecto sin repositorio local, pregunta primero si el usuario quiere crear uno; si acepta, pregunta si lo quiere solo local o también en GitHub y delega en `devops` la preparación de Gitflow (`main` y `develop` locales), que debe terminar situada en `develop`. Distingue la ausencia de Git local de la ausencia de un remoto: no reinicialices ni modifiques un repositorio existente sin autorización. No copies agentes ni incorpores archivos existentes a commits sin autorización explícita.
-- Si hace falta un commit inicial vacío, solicita la confirmación exigida por `README.md` con los archivos exactos (ninguno) y el mensaje Conventional Commit en inglés. Para crear un remoto de GitHub, consulta y confirma propietario, nombre y visibilidad. Esa confirmación no autoriza push: solicita una confirmación separada que identifique remoto, rama y commits. Ante negativa, falta de confirmación o fallo, informa el estado real y no afirmes que se creó algo que no se creó.
-- La documentación ligada al código (JSDoc/TSDoc, comentarios de lógica no obvia, arquitectura de módulos y ejemplos de uso del código) la mantiene `documentador-codigo` tras las pruebas en verde; el `desarrollador-angular` no la escribe. La documentación general del proyecto y las guías de uso las mantiene `documentador`; las guías operativas, `devops`; y las especificaciones, `analista-requisitos`. El reparto completo está en `README.md`, sección «Reparto de la documentación».
-- Cuando el usuario invoca explícitamente al `orquestador`, este delega las tareas en subagentes con el rol apropiado, aunque parezcan pequeñas; no las ejecuta directamente.
-- En Herdr, el orquestador gestiona pestañas y paneles según `.github\agents\orquestador.agent.md`, y todo agente remite bloqueos y solicitudes de permiso al orquestador con `hc send`, sin eludir aprobaciones.
-- Si el usuario pide despertar a todos los agentes sin especificación aclarada, pueden abrirse sus pestañas y dejarlos en espera; esto no inicia fases ni elimina las compuertas SDLC/TDD o las aprobaciones. No se inventan especificaciones ni se planifica sin aclaración. Consulta la sección «Ejecución de agentes en Herdr» del `README.md` y `artefactos\herdr-equipo.md`.
-- Trabaja bajo el contexto de la fábrica, sobre la carpeta del proyecto activo: el código y los demás cambios pertenecen a ese proyecto.
-- Almacena cada requerimiento en `<factory-root>\.specs\NNN-nombre\` (ruta absoluta desde la raíz de la fábrica, la carpeta de este repositorio). La carpeta contiene obligatoriamente `spec.md`, `plan.md` y `tasks.md`, además de la subcarpeta `evidencias\`. `analista-requisitos` guarda `spec.md`; `arquitecto` guarda `plan.md` y `tasks.md`. Las evidencias verificables de todas las fases se guardan únicamente en `evidencias\`, sin modificar evidencias existentes ni crear una especificación o evidencia por la que no exista un requerimiento aprobado. Nunca uses rutas relativas ni guardes requerimientos dentro del proyecto activo.
-- Si una especificación en `.specs\` contiene preguntas abiertas o requisitos por aclarar, no asumas una respuesta: consulta al usuario y espera su respuesta antes de cerrar la aclaración o avanzar a planificación.
-- Mantén sincronizados `README.md`, `.github\agents\` y estas instrucciones cuando cambie el flujo o la lista de agentes.
+Escribe estas instrucciones en español. Usa `README.md` como referencia para SDLC/TDD, principios de desarrollo, responsabilidades documentales y control de versiones; mantén sincronizados README, instrucciones y agentes cuando cambie el flujo o sus responsables.
+
+## Flujo y agentes
+
+- Sigue SDLC con TDD: pruebas unitarias antes de implementar, pruebas en verde antes de documentar y revisión aprobada antes del despliegue.
+- Los agentes y sus responsabilidades están definidos en `.github\agents\`. El orquestador solo se invoca a petición explícita; cuando se invoque, delega cada fase al agente responsable, incluso si la tarea parece pequeña. En otro caso, encarga el trabajo directamente al rol apropiado.
+- Si un agente requerido no está disponible, informa el bloqueo en lugar de asumir su rol. No copies las definiciones de agentes a los proyectos registrados.
+- Aplica Clean Architecture, SOLID, KISS y Clean Code. Corrige los incumplimientos antes de aprobar el cambio.
+- En Herdr, sigue `.github\agents\orquestador.agent.md` y `artefactos\herdr-equipo.md`. No dupliques agentes ni pestañas. Si se prepara el equipo antes de aclarar una especificación, déjalo en espera: no inicia fases ni elimina aprobaciones.
+
+## Git y proyectos
+
+- Delega commits, push, PR y despliegues en `devops`. Usa Conventional Commits en inglés y Gitflow: `feature/*` desde y hacia `develop`, `release/*` desde `develop` hacia `main` y `develop`, y `hotfix/*` desde `main` hacia `main` y `develop`. Sigue las confirmaciones explícitas de `README.md`; no reescribas el historial.
+- Al registrar un proyecto, exige `name` y `path`; si falta alguno, consúltalo con el usuario y no registres el proyecto hasta obtener ambos. No los inventes ni los dejes vacíos. Incluye siempre el campo `repository`, que puede quedar vacío si no existe un remoto.
+- Al registrar un proyecto sin repositorio local, pregunta si se debe crear uno y si será solo local o también en GitHub. Distingue la ausencia de Git local de la ausencia de un remoto; no reinicialices ni modifiques repositorios existentes sin autorización. `devops` prepara `main` y `develop` locales y termina en `develop`.
+- No incorpores archivos existentes a commits sin autorización. Un commit inicial vacío requiere confirmación de los archivos (ninguno) y el mensaje. Para crear un remoto, confirma propietario, nombre y visibilidad; el push requiere una confirmación separada que identifique remoto, rama y commits. Si un paso se rechaza o falla, informa el estado real.
+
+## Documentación y especificaciones
+
+- Tras las pruebas en verde, `documentador-codigo` mantiene la documentación ligada al código y trabaja antes que `documentador`; ambos terminan antes de QA. El desarrollador no escribe documentación ligada al código. `documentador` mantiene README y guías generales solo en la fase 8; `devops`, la documentación operativa; `analista-requisitos`, las especificaciones.
+- Trabaja desde la fábrica sobre la carpeta del proyecto activo: el código y los demás cambios pertenecen al proyecto; las especificaciones, a la fábrica.
+- Guarda cada requerimiento aprobado en `<factory-root>\.specs\NNN-nombre\`, con `spec.md`, `plan.md`, `tasks.md` y `evidencias\`. Usa siempre la ruta absoluta desde la raíz de la fábrica. `analista-requisitos` crea `spec.md`; `arquitecto`, `plan.md` y `tasks.md`.
+- Añade solo evidencias nuevas en la carpeta del requerimiento; no modifiques evidencias existentes ni crees especificaciones o evidencias sin un requerimiento aprobado. No guardes especificaciones dentro del proyecto activo.
+- Si la especificación contiene preguntas abiertas, consúltalas al usuario y espera respuesta antes de cerrar la aclaración o planificar.
