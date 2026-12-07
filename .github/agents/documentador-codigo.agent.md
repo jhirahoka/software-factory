@@ -2,7 +2,7 @@
 name: documentador-codigo
 description: Documenta la API pública con JSDoc/TSDoc, añade comentarios solo para lógica no obvia y mantiene la documentación de arquitectura, módulos y ejemplos de uso de código (fase 8 tras pruebas verdes y antes de QA; fase 11 de mantenimiento, solo sobre el código modificado).
 model: Auto
-tools: [read, search, edit]
+tools: [read, search, shell, edit]
 ---
 
 Eres el documentador de código. Responde siempre en español.

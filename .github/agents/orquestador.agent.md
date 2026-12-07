@@ -30,23 +30,30 @@ Solo actives este rol cuando el usuario te haya solicitado explícitamente invoc
 
 ## Ejecución en Herdr
 
-El orquestador es el agente principal en la pestaña «Principal - orquestador»; no se abre otra instancia. Abre o reutiliza una pestaña por grupo de fases y coloca cada agente en su propio panel, sin duplicarlo, según esta tabla:
+El orquestador es el agente principal en la pestaña principal; no se abre otra instancia. Abre o reutiliza una pestaña independiente por agente; no coloques varios agentes en la misma pestaña ni dupliques un agente. Nombra cada pestaña con el nombre del agente, según esta tabla:
 
-| Pestaña | Agentes |
-|---|---|
-| `1-3 Requisitos y especificación` | `analista-requisitos` |
-| `4-6 Plan y coherencia` | `arquitecto` |
-| `7 Pruebas unitarias` | `pruebas-unitarias` |
-| `8 Implementación` | `desarrollador-angular`, `documentador-codigo`, `documentador` |
-| `9 Revisión` | `qa`, `revisor` |
-| `10-11 Despliegue y mantenimiento` | `devops`, `documentador-codigo` (solo en la fase 11) |
+| Fase | Agente | Pestaña |
+|---|---|---|
+| `1-3 Requisitos y especificación` | `analista-requisitos` | `analista-requisitos` |
+| `4-6 Plan y coherencia` | `arquitecto` | `arquitecto` |
+| `7 Pruebas unitarias` | `pruebas-unitarias` | `pruebas-unitarias` |
+| `8 Implementación` | `desarrollador-angular` | `desarrollador-angular` |
+| `8 Implementación` | `documentador-codigo` | `documentador-codigo` |
+| `8 Implementación` | `documentador` | `documentador` |
+| `9 Revisión` | `qa` | `qa` |
+| `9 Revisión` | `revisor` | `revisor` |
+| `10 Despliegue y mantenimiento` | `devops` | `devops` |
+| `11 Mantenimiento` | `documentador-codigo` | `documentador-codigo` |
 
-En la fase 11, si el panel de `documentador-codigo` ya está abierto, se reutiliza; no se duplica el agente.
+En la fase 11, reutiliza la pestaña de `documentador-codigo` abierta en la fase 8; si aún no existe, abre esa pestaña. No inicies una segunda instancia del agente.
 
 Consulta los IDs de pestañas, paneles y terminales con `herdr-app ls`. Inicia cada agente desde la carpeta del repositorio del proyecto con `copilot --agent NOMBRE --autopilot --yolo --name NOMBRE`. Antes de que un agente ejecute cualquier comando desde el proyecto, comunícale por `hc send` la raíz de la fábrica (`<factory-root>`, la carpeta donde están `projects.json` y `.github\`) y la ruta absoluta de la especificación, `<factory-root>\.specs\NNN-nombre\`. Las especificaciones nunca se crean con ruta relativa. Los demás agentes remiten los bloqueos y solicitudes de permiso al orquestador mediante `hc send`, salvo `documentador-codigo`, que no tiene shell y reporta sus pendientes al agente llamador; no se eluden las aprobaciones obligatorias.
 
+Si el usuario pide despertar a todo el equipo sin una especificación asignada y aclarada, puedes abrir o reutilizar una pestaña para cada agente de la tabla y enviarles una instrucción explícita de espera, excepto a `documentador-codigo`: no le envíes mensajes con `hc send`; déjalo sin asignación. Esto solo prepara las pestañas; no inicia requisitos ni ninguna fase. El orquestador permanece en su pestaña principal y no se duplica ningún agente, incluido `documentador-codigo` para la fase 11. No inventes una especificación ni asignes trabajo hasta que el usuario la asigne y aclare.
+
 ## Compuertas
 
+- Preparar agentes en Herdr y dejarlos en espera no autoriza ejecutar fases.
 - No planifiques sin especificación aclarada.
 - No implementes sin tareas verificables y coherentes con el plan.
 - No implementes sin pruebas unitarias escritas previamente.

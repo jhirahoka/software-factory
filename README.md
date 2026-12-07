@@ -10,7 +10,6 @@ Herramientas que usa el flujo de la fábrica:
 |---|---|---|
 | **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](artefactos/spec-kit.md) |
 | **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](artefactos/graphify.md) |
-| **agenttrail** | Panel local en vivo de `PLAN.md`. Genera o actualiza `AGENTS.md`, `CLAUDE.md`, `PLAN.md` y los hooks de `.claude\settings.local.json`. Requiere `npx` en la terminal. | [Guía rápida de agenttrail](artefactos/agenttrail.md) |
 
 Para instalar, inicializar y usar Spec Kit (CLI `specify` y comandos `/speckit-*`), consulta la [Guía de Spec Kit](artefactos/spec-kit.md).
 
@@ -161,20 +160,26 @@ En archivos `.ts`, `documentador-codigo` solo puede añadir o editar comentarios
 
 El orquestador gestiona la ejecución de agentes en Herdr; las reglas operativas están en [orquestador.agent.md](.github/agents/orquestador.agent.md).
 
-| Pestaña | Agentes |
-|---|---|
-| `1-3 Requisitos y especificación` | `analista-requisitos` |
-| `4-6 Plan y coherencia` | `arquitecto` |
-| `7 Pruebas unitarias` | `pruebas-unitarias` |
-| `8 Implementación` | `desarrollador-angular`, `documentador-codigo`, `documentador` |
-| `9 Revisión` | `qa`, `revisor` |
-| `10-11 Despliegue y mantenimiento` | `devops`, `documentador-codigo` (solo en la fase 11) |
+Abre o reutiliza una pestaña independiente para cada agente y nómbrala con el identificador de ese agente. No coloques varios agentes en la misma pestaña ni dupliques un agente.
 
-En la fase 11, si el panel de `documentador-codigo` ya está abierto, se reutiliza; no se duplica el agente.
+Si el usuario pide despertar todo el equipo sin una especificación asignada y aclarada, se pueden abrir o reutilizar las pestañas de todos los agentes y dejarlos en espera; el orquestador conserva su pestaña principal. Esto solo prepara el equipo: no inicia requisitos ni fases, no autoriza planificar y no permite inventar una especificación. Las compuertas del flujo SDLC/TDD y las aprobaciones siguen vigentes. Consulta la [guía de Herdr](artefactos/herdr-equipo.md) para las instrucciones de espera.
+
+| Fase | Agente | Pestaña |
+|---|---|---|
+| `1-3 Requisitos y especificación` | `analista-requisitos` | `analista-requisitos` |
+| `4-6 Plan y coherencia` | `arquitecto` | `arquitecto` |
+| `7 Pruebas unitarias` | `pruebas-unitarias` | `pruebas-unitarias` |
+| `8 Implementación` | `desarrollador-angular` | `desarrollador-angular` |
+| `8 Implementación` | `documentador-codigo` | `documentador-codigo` |
+| `8 Implementación` | `documentador` | `documentador` |
+| `9 Revisión` | `qa` | `qa` |
+| `9 Revisión` | `revisor` | `revisor` |
+| `10 Despliegue y mantenimiento` | `devops` | `devops` |
+| `11 Mantenimiento` | `documentador-codigo` | `documentador-codigo` |
+
+En la fase 11, reutiliza la pestaña de `documentador-codigo` abierta en la fase 8; si aún no existe, abre esa pestaña.
 
 Para los pasos de uso (inspección, apertura por fases, argv, instrucciones iniciales y verificación), consulta [Despertar el equipo de un proyecto en Herdr](artefactos/herdr-equipo.md).
-
-Para arrancar y apagar agenttrail (inicialización, arranque diario, apagado y regeneración de `PLAN.md`), consulta [Guía rápida de agenttrail](artefactos/agenttrail.md).
 
 ## Proyectos registrados
 
