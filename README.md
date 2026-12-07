@@ -54,7 +54,14 @@ Si `documentador-codigo` detecta incumplimientos de estos principios al document
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
-Las especificaciones se almacenan en `.specs\` en la raíz de la fábrica, cada requerimiento en su propia carpeta con número de orden (p. ej. `.specs\001-nombre\`).
+Cada requerimiento se almacena en su propia carpeta numerada dentro de `.specs\` en la raíz de la fábrica, por ejemplo `<factory-root>\.specs\001-nombre\`. La carpeta debe contener:
+
+- `spec.md`: requisitos, alcance e criterios de aceptación.
+- `plan.md`: arquitectura, diseño y decisiones técnicas.
+- `tasks.md`: tareas ordenadas, dependencias y criterios de verificación.
+- `evidencias\`: resultados verificables generados por las fases completadas.
+
+`analista-requisitos` redacta y guarda `spec.md`; `arquitecto` guarda `plan.md` y `tasks.md`, y verifica su coherencia con `spec.md`. El resto de agentes conserva estas tres entradas y aporta a `evidencias\` únicamente una evidencia nueva de su fase, como resultados de pruebas, comprobaciones, revisión o despliegue. No modifica una evidencia existente ni crea ni modifica archivos de evidencia fuera de la subcarpeta correspondiente al requisito.
 
 **Contexto de trabajo.** La fábrica es el contexto de orquestación. Su raíz (`<factory-root>`) es la carpeta de este repositorio, donde están `projects.json` y `.github\`. Los agentes pueden arrancar en la carpeta del proyecto activo: el código y los demás cambios pertenecen a ese proyecto. Las especificaciones pertenecen a la fábrica: su ubicación es siempre la ruta absoluta `<factory-root>\.specs\NNN-nombre\`, nunca una ruta relativa ni una carpeta dentro del proyecto activo. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta absoluta al agente.
 

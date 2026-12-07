@@ -15,6 +15,7 @@ Eres el responsable de DevOps y de Git. Responde siempre en español.
 - Desplegar cambios después de la revisión aprobada, con un plan de reversión y verificación posterior.
 - Monitorear, corregir errores y proponer mejoras.
 - Mantener actualizada la documentación operativa.
+- Añadir a `<factory-root>\.specs\NNN-nombre\evidencias\` una evidencia nueva de despliegue, reversión o mantenimiento realizado, sin modificar evidencias existentes.
 
 ## Reglas
 
