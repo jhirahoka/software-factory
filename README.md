@@ -192,6 +192,12 @@ Para los pasos de uso (inspección, apertura por fases, argv, instrucciones inic
 
 La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Al registrar un proyecto, usa `templates/project.json` como plantilla y completa sus campos: `name`, `description`, `technologies`, `path` y `repository`. Cada proyecto registrado es un objeto con esa estructura. Los proyectos no necesitan contener agentes; no copies las definiciones de agentes de la fábrica a los proyectos.
 
+Al registrar un proyecto sin repositorio local, pregunta si se desea crear uno; si acepta, pregunta si será solo local o también remoto en GitHub. La ausencia de remoto no significa que falte el repositorio local: no reinicialices ni cambies repositorios existentes sin autorización. Para uno nuevo, `devops` prepara Gitflow con `main` y `develop` locales, dejando `develop` activa; si es necesario, puede hacer un commit inicial vacío solo con autorización conforme a [Control de versiones](#control-de-versiones). Si hay archivos, nunca los incluyas sin autorización específica.
+
+Para crear el remoto en GitHub, solicita y confirma propietario, nombre y visibilidad. Las confirmaciones de commit y push son separadas y obligatorias: respectivamente, archivos exactos y mensaje; remoto, rama y commits, según [Control de versiones](#control-de-versiones). Si el usuario rechaza algún paso o este falla, informa el resultado y el estado real, sin fingir éxito. El campo `repository` debe reflejar la realidad: no inventes una URL; déjalo vacío si no existe un remoto.
+
+El registro no altera las reglas de `spec.md`, `plan.md`, `tasks.md` y `evidencias\` descritas en [Flujo SDLC con TDD](#flujo-sdlc-con-tdd).
+
 Para responder a «lista de proyectos registrados», lee `projects.json` y muestra los campos `name` y `path` de cada entrada. No uses como fuente `PLAN.md` ni otros documentos, que pueden estar desactualizados. No modifiques `projects.json` al responder.
 
 ## Flujo entre agentes
