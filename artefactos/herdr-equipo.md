@@ -21,30 +21,67 @@ herdr-app commands   # comandos disponibles y sus argumentos; consultar antes de
 hc ls --table        # agentes vivos, su ubicación (espacio / pestaña) y su estado
 ```
 
-Antes de abrir nada, comprueba si ya existe el agente o la pestaña del proyecto. Si existe, reutilízalo: no dupliques agentes ni abras otra instancia del orquestador.
+Antes de abrir nada, comprueba si ese agente ya está abierto en una pestaña del proyecto. Si existe, reutiliza la pestaña: no dupliques agentes ni abras otra instancia del orquestador.
 
-## 2. Apertura del espacio y las pestañas por fases
+## 2. Apertura del espacio y las pestañas por agente
 
-Abre solo la fase en curso. Avanza a la siguiente pestaña cuando la fase anterior haya producido su resultado esperado.
+Abre solo los agentes de la fase en curso. Cada agente tiene su propia pestaña, aunque varios participen en la misma fase. Avanza a la siguiente fase cuando la anterior haya producido su resultado esperado.
 
-Crea una pestaña en el espacio del proyecto:
+### Preparar todo el equipo y dejarlo en espera
 
-```powershell
-herdr-app do tab.new --space "<ID_ESPACIO>" --name "<NOMBRE_PESTAÑA>" --folder "<CARPETA_PROYECTO>" --argv '<ARGV_JSON>' --focus false
+Si el usuario pide despertar a todos los agentes antes de asignar o aclarar una especificación, puedes abrir o reutilizar una pestaña para cada agente único de la tabla de la sección 3. El orquestador permanece en su pestaña principal; no abras otra instancia. Reutiliza la única pestaña de `documentador-codigo` también para la fase 11.
+
+Envía a cada agente que admita mensajes una instrucción explícita de espera, por ejemplo:
+
+```text
+El equipo está preparado en espera. No inicies tu fase, no redactes ni supongas una especificación, y no crees planes, tareas, pruebas ni cambios. Espera a que el usuario asigne y aclare la especificación y a que el orquestador te indique explícitamente tu fase. Se mantienen todas las compuertas SDLC/TDD y aprobaciones.
 ```
 
-Para añadir un agente a un panel existente, divide ese panel en lugar de crear otra pestaña:
+Esta preparación solo deja los agentes disponibles; no inicia requisitos, planificación ni ninguna otra fase. No inventes una especificación. Cuando el usuario asigne y aclare una, continúa con la apertura y ejecución normal por fases, respetando todas las compuertas.
+
+`documentador-codigo` es la excepción: no le envíes mensajes con `hc send`; inicia o reutiliza su pestaña y déjalo sin asignación, en espera.
+
+En PowerShell, usa pares `--argumento valor` para `herdr-app do`. Pasa `--argv` y `--props` como JSON entre comillas simples; duplica las barras invertidas de las rutas dentro del JSON. Escribe los booleanos como `false` sin comillas y los IDs como cadenas.
+
+Si el espacio aún no existe, créalo con una pestaña y un agente inicial:
 
 ```powershell
-herdr-app do pane.split --direction right --pane "<ID_PANEL>" --argv '<ARGV_JSON>'
+$projectFolder = 'C:\ruta\al\proyecto'
+$agentArgv = '["copilot","--agent","analista-requisitos","--autopilot","--yolo","--name","analista-requisitos"]'
+herdr-app do space.new --name "example8" --folder $projectFolder --tab "analista-requisitos" --argv $agentArgv --focus false
 ```
 
-`pane.split` no admite `--folder`: comprueba con `hc read <TERMINAL_AGENTE>` que el agente arrancó en la carpeta del proyecto. Si no es así, repórtalo al orquestador y no continúes.
+Si el espacio ya existe, crea allí la pestaña del agente:
+
+```powershell
+herdr-app do tab.new --space "<ID_ESPACIO>" --name "analista-requisitos" --folder $projectFolder --argv $agentArgv --focus false
+```
+
+Para iniciar otro agente, crea otra pestaña con el nombre de ese agente; no lo añadas como panel de un agente existente:
+
+```powershell
+$architectArgv = '["copilot","--agent","arquitecto","--autopilot","--yolo","--name","arquitecto"]'
+herdr-app do tab.new --space "<ID_ESPACIO>" --name "arquitecto" --folder $projectFolder --argv $architectArgv --focus false
+```
+
+`pane.split` no se usa para iniciar agentes. Puede dividir un panel para mostrar un mod en un panel contiguo. Este ejemplo usa `file-explorer`, instalado en esta máquina y sin propiedades adicionales:
+
+```powershell
+herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "file-explorer"
+```
+
+Si el mod requiere propiedades, pásalas como objeto JSON con `--props`; sus claves dependen del mod:
+
+```powershell
+herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "<MOD_INSTALADO>" --props '{"file":"C:\\ruta\\archivo.md"}'
+```
+
+El `--pane` omitido usa el panel enfocado. Obtén los IDs reales con `herdr-app ls`; no los inventes ni reutilices de otra sesión. Comprueba con `hc read --lines 50 "<TERMINAL_AGENTE>"` que el agente arrancó en la carpeta del proyecto. Si no es así, repórtalo al orquestador y no continúes.
 
 Reglas:
 
-- Una pestaña por grupo de fases, con el nombre de la tabla de `orquestador.agent.md`.
-- Un agente por panel.
+- Una pestaña por agente, con el nombre del agente indicado en `orquestador.agent.md`.
+- No compartas pestañas entre agentes ni dupliques un agente ya abierto.
 - Si el espacio del proyecto no existe, créalo con `space.new` (`--name`, `--folder`, `--tab`, `--argv`).
 
 ## 3. argv por agente
@@ -52,7 +89,7 @@ Reglas:
 Todos los agentes se inician desde la carpeta del repositorio del proyecto, con el inicio explícito (alternativo al inicio por defecto), que fija agente, modo y nombre:
 
 ```powershell
-copilot --agent <AGENTE> --autopilot --yolo --name <AGENTE>
+copilot --agent "<AGENTE>" --autopilot --yolo --name "<AGENTE>"
 ```
 
 `--autopilot --yolo` aprueba herramientas automáticamente, pero no exime de la confirmación explícita del usuario para commits, push y PR (ver README).
@@ -75,39 +112,47 @@ El orquestador no se abre en otra instancia.
 
 ## 4. Instrucciones iniciales con `hc send`
 
-Tras arrancar cada agente, comprueba con `hc read <TERMINAL_AGENTE>` que su programa está listo. Después envíale las instrucciones iniciales:
+Tras arrancar cada agente, comprueba con `hc read` que su programa está listo. Después envíale las instrucciones iniciales con `hc send`:
 
 ```powershell
-hc send <TERMINAL_AGENTE> "<INSTRUCCIÓN_INICIAL>"
+hc read --lines 50 "<TERMINAL_AGENTE>"
+hc send "<TERMINAL_AGENTE>" 'Lee la especificación aclarada y trabaja solo en la fase asignada.'
 ```
 
 `hc send` pega el texto y pulsa Enter. Una instrucción inicial válida indica:
 
 - El agente y el proyecto.
-- Que lea la especificación aclarada en `<factory-root>\.specs\<NNN-nombre>\`, con la ruta absoluta de la raíz de la fábrica (no del proyecto). Para `analista-requisitos` sin especificación, indica en su lugar que levante los requisitos con el usuario y plantee preguntas; no inventes requisitos en la instrucción.
+- Que lea la especificación aclarada en `<factory-root>\.specs\<NNN-nombre>\`, con la ruta absoluta de la raíz de la fábrica (no del proyecto). Si el usuario asignó explícitamente a `analista-requisitos` el levantamiento de requisitos y aún no hay especificación, indícale que consulte al usuario y plantee preguntas; no inventes requisitos en la instrucción.
 - Que escriba las especificaciones solo en `<factory-root>\.specs\`, nunca en el proyecto.
 - Que trabaje solo en su fase.
-- Que remita bloqueos y solicitudes de permiso al orquestador con `hc send <TERMINAL_ORQUESTADOR>`.
+- Que remita bloqueos y solicitudes de permiso al orquestador con `hc send "<TERMINAL_ORQUESTADOR>"`.
+
+Para esperar a que termine el turno actual del agente y luego leer su salida:
+
+```powershell
+hc wait "<TERMINAL_AGENTE>"
+hc read --lines 50 "<TERMINAL_AGENTE>"
+```
+
+También se puede combinar el envío con la espera usando `hc send --wait "<TERMINAL_AGENTE>" '<TEXTO>'`. `hc wait --children all` espera a que terminen los agentes auxiliares propios; `hc wait --children any` devuelve la siguiente novedad o mensaje. No uses `wait` para comprobar que un programa acaba de arrancar: primero inspecciona su pantalla con `hc read`.
 
 `documentador-codigo` no tiene shell: no uses `hc send` con él. Sus pendientes y bloqueos llegan en su informe final al agente que lo llamó.
 
-## Bloqueo sin especificación
+## Bloqueo sin especificación aclarada
 
-Antes de abrir cualquier fase posterior a la 3, comprueba que existe en `<factory-root>\.specs\` una carpeta `<NNN-nombre>\` con la especificación aclarada, sin preguntas abiertas.
+Antes de ejecutar cualquier fase posterior a la 3, comprueba que existe en `<factory-root>\.specs\` una carpeta `<NNN-nombre>\` con la especificación aclarada, sin preguntas abiertas.
 
-Si no existe o tiene preguntas abiertas:
+Si no existe o tiene preguntas abiertas, no ejecutes ninguna fase. En el flujo normal, abre solo la pestaña `analista-requisitos`; el orquestador informa el bloqueo al usuario y espera su respuesta. No asumas respuestas.
 
-- Abre solo la pestaña `1-3 Requisitos y especificación` con `analista-requisitos`.
-- No abras las pestañas de planificación ni de fases posteriores.
-- El orquestador informa el bloqueo al usuario y espera su respuesta. No asume respuestas.
+Si el usuario pidió preparar todo el equipo, puedes abrir o conservar también las demás pestañas, pero deja todos los agentes en espera con la instrucción anterior. No asignes trabajo ni permitas que comiencen planificación o fases posteriores por estar ya abiertos.
 
 ## 5. Verificación final
 
 1. `herdr-app status`: `errors` vacío.
-2. `herdr-app ls`: existen las pestañas de las fases abiertas, con un agente por panel y sin duplicados.
+2. `herdr-app ls`: cada agente de las fases abiertas tiene su propia pestaña, con el nombre del agente y sin duplicados.
 3. `hc ls --table`: cada agente aparece en su pestaña (`<espacio> / <pestaña>`) con estado vivo, sin errores.
-4. `hc read <TERMINAL_AGENTE>`: el agente muestra la instrucción inicial recibida.
-5. Si el nombre de una pestaña no coincide exactamente con la tabla del orquestador (acentos, p. ej.), repórtalo al orquestador. No lo renombres sin confirmación.
+4. `hc read --lines 50 "<TERMINAL_AGENTE>"`: el agente muestra la instrucción inicial recibida.
+5. Si el nombre de una pestaña no coincide exactamente con el nombre del agente en la tabla del orquestador, repórtalo al orquestador. No lo renombres sin confirmación.
 
 Al terminar, anota qué agentes están listos y cuáles están bloqueados.
 
@@ -129,7 +174,7 @@ Solo cuando el usuario haya pedido **expresamente** cerrar el equipo.
 3. Cierra cada pestaña seleccionada, una a una:
 
    ```powershell
-   herdr-app do tab.close --id <ID_PESTAÑA> --confirmed true
+   herdr-app do tab.close --id "<ID_PESTAÑA>" --confirmed true
    ```
 
    Esto finaliza todos los terminales de la pestaña, incluidos los de todos sus paneles.
