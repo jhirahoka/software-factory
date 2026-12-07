@@ -29,7 +29,7 @@ Abre solo los agentes de la fase en curso. Cada agente tiene su propia pestaña,
 
 ### Preparar todo el equipo y dejarlo en espera
 
-Si el usuario pide despertar a todos los agentes antes de asignar o aclarar una especificación, puedes abrir o reutilizar una pestaña para cada agente único de la tabla de la sección 3. El orquestador permanece en su pestaña principal; no abras otra instancia. Reutiliza la única pestaña de `documentador-codigo` también para la fase 11.
+Si el usuario pide despertar a todos los agentes antes de asignar o aclarar una especificación, puedes abrir o reutilizar una pestaña para cada agente único de la tabla de la sección 3. El orquestador permanece en su pestaña principal; no abras otra instancia.
 
 Envía a cada agente que admita mensajes una instrucción explícita de espera, por ejemplo:
 
@@ -38,8 +38,6 @@ El equipo está preparado en espera. No inicies tu fase, no redactes ni supongas
 ```
 
 Esta preparación solo deja los agentes disponibles; no inicia requisitos, planificación ni ninguna otra fase. No inventes una especificación. Cuando el usuario asigne y aclare una, continúa con la apertura y ejecución normal por fases, respetando todas las compuertas.
-
-`documentador-codigo` es la excepción: no le envíes mensajes con `hc send`; inicia o reutiliza su pestaña y déjalo sin asignación, en espera.
 
 En PowerShell, usa pares `--argumento valor` para `herdr-app do`. Pasa `--argv` y `--props` como JSON entre comillas simples; duplica las barras invertidas de las rutas dentro del JSON. Escribe los booleanos como `false` sin comillas y los IDs como cadenas.
 
