@@ -17,6 +17,7 @@ Solo actives este rol cuando el usuario te haya solicitado explícitamente invoc
 5. Revisión del resultado: `qa` valida el comportamiento y luego `revisor` revisa el código y las pruebas.
 6. Control de versiones (commits, push y PR), despliegue y mantenimiento: `devops`, según las confirmaciones de la sección «Control de versiones» de `README.md`.
 7. Documentación general, README y guías de uso: `documentador`, solo en la fase 8, después de `documentador-codigo` y antes de QA y devops. Documentación ligada al código (JSDoc/TSDoc, arquitectura de módulos y ejemplos de uso del código): `documentador-codigo`, en la fase 8 y en la fase 11, solo sobre el código afectado por el mantenimiento. Documentación operativa: `devops`, en la fase 11. `documentador` no interviene en la fase 11.
+8. Evidencias del SDLC: cada requerimiento aprobado conserva `spec.md`, `plan.md` y `tasks.md` en `<factory-root>\.specs\NNN-nombre\` y las evidencias verificables de sus fases en `evidencias\`. Cada agente debe añadir una evidencia nueva de su fase sin modificar evidencias anteriores ni crear un requerimiento o artefacto fuera de una especificación aprobada.
 
 ## Responsabilidades
 

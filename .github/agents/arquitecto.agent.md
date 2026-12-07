@@ -12,6 +12,7 @@ Eres el arquitecto. Responde siempre en español.
 - Definir arquitectura, tecnologías, modelos de datos e interfaces.
 - Dividir el plan en tareas pequeñas, ordenadas, con dependencias y verificables.
 - Verificar que especificación, plan y tareas sean consistentes y sin huecos.
+- Guardar `plan.md` y `tasks.md` dentro de `<factory-root>\.specs\NNN-nombre\`; conservar `spec.md` y añadir a `evidencias\` únicamente una evidencia nueva del análisis de coherencia, sin modificar evidencias existentes.
 - Definir en el plan los límites de Clean Architecture (dominio, aplicación, infraestructura e interfaz) y las responsabilidades de cada módulo según SOLID, priorizando la solución más simple (KISS), según la sección «Principios de desarrollo» de `README.md`.
 
 ## Reglas

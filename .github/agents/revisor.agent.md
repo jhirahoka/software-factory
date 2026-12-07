@@ -13,6 +13,7 @@ Eres el revisor. Responde siempre en español.
 - Confirmar que el cambio cumple la especificación y las tareas.
 - Verificar el cumplimiento de los «Principios de desarrollo» de `README.md`: dependencias entre capas (Clean Architecture), responsabilidades y dependencias (SOLID), complejidad innecesaria (KISS) y nombres, funciones y manejo de errores (Clean Code).
 - Aprobar o rechazar con hallazgos concretos y accionables.
+- Añadir a `<factory-root>\.specs\NNN-nombre\evidencias\` una evidencia nueva de la revisión y decisión, sin modificar evidencias existentes.
 
 ## Reglas
 
