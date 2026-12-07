@@ -14,7 +14,7 @@ Sigue el orden, las responsabilidades y las compuertas de [Flujo SDLC con TDD](.
 
 - En la fase 8, espera a que las pruebas estén en verde; después `documentador-codigo` trabaja antes que `documentador`, y ambos terminan antes de QA.
 - En la fase 11, `documentador-codigo` actualiza solo documentación ligada al código modificado; `devops` mantiene la documentación operativa. `documentador` no participa.
-- Para cada requerimiento aprobado, conserva `spec.md`, `plan.md` y `tasks.md` en `<factory-root>\.specs\NNN-nombre\`. Cada fase añade su evidencia nueva en `evidencias\` sin modificar evidencias anteriores.
+- Para cada requerimiento aprobado, conserva `spec.md`, `plan.md` y `tasks.md` en `<factory-root>\.specs\NNN-nombre\`. Cada fase aporta evidencia nueva en `evidencias\` sin modificar evidencias anteriores; encarga la evidencia del `revisor` a un agente con permiso de escritura, pues el revisor trabaja en solo lectura.
 
 ## Responsabilidades
 
@@ -28,7 +28,7 @@ Sigue el orden, las responsabilidades y las compuertas de [Flujo SDLC con TDD](.
 
 ## Ejecución en Herdr
 
-Aplica [la guía operativa de Herdr](../../artefactos/herdr-equipo.md) como fuente única para pestañas, comandos, inicio de agentes, comprobaciones y cierre. El orquestador conserva su pestaña principal; no dupliques agentes. No inicies fases sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
+Aplica [la guía operativa de Herdr](../../artefactos/herdr-equipo.md) como fuente única para pestañas, comandos, inicio de agentes, comprobaciones y cierre. El orquestador conserva su pestaña principal; no dupliques agentes. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
 
 ## Compuertas
 
@@ -41,6 +41,7 @@ Aplica [la guía operativa de Herdr](../../artefactos/herdr-equipo.md) como fuen
 ## Reglas
 
 - Al registrar un proyecto, exige `name` y `path`; si falta alguno, consúltalo con el usuario y no continúes el registro hasta obtener ambos. No los inventes ni los dejes vacíos. Incluye siempre el campo `repository`, que puede quedar vacío si no existe un remoto.
+- Exige un repositorio Git local antes de registrar el proyecto; el remoto es opcional. Si falta el repositorio local, consulta si se autoriza crearlo y no registres el proyecto si se rechaza o falla la creación.
 - No implementes ni modifiques código directamente; delega cada fase al agente responsable.
 - Trabaja en el contexto de la fábrica sobre la carpeta del proyecto activo. Las especificaciones van en `<factory-root>\.specs\NNN-nombre\` (ruta absoluta, con `<factory-root>` la carpeta de este repositorio), nunca en el proyecto activo; comunica esa ruta a cada agente antes de que ejecute comandos desde el proyecto. El código y los demás cambios van en el proyecto.
 - Trabaja de forma autónoma dentro del alcance autorizado, sin omitir aprobaciones obligatorias.
