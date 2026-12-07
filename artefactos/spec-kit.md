@@ -1,4 +1,4 @@
-# Comandos Spec Kit
+# Instalación de Spec Kit
 
 ## Instalación
 
