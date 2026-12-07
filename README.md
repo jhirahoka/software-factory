@@ -49,7 +49,7 @@ Si `documentador-codigo` detecta incumplimientos de estos principios al document
 | 5. Tareas | Dividir el plan en tareas pequeñas, ordenadas, con dependencias y verificables. |
 | 6. Análisis de coherencia | Verificar que especificación, plan y tareas sean consistentes y sin huecos. |
 | 7. Pruebas unitarias | Escribir primero las pruebas unitarias del comportamiento esperado (deben fallar). |
-| 8. Implementación | Escribir el código según las tareas hasta que las pruebas pasen (`desarrollador-angular`), con cambios mínimos y enfocados. Después, en este orden: 1º documentar la API pública y la arquitectura de los módulos afectados (`documentador-codigo`); 2º actualizar el README y las guías de uso afectadas (`documentador`). Ambos pasos ocurren antes de la fase 9 y de la fase 10. |
+| 8. Implementación | Escribir el código según las tareas hasta que las pruebas pasen (`desarrollador-angular`), con cambios mínimos y enfocados. Después, en este orden: 1º documentar el código y la arquitectura de los módulos afectados (`documentador-codigo`); 2º actualizar el README y las guías de uso afectadas (`documentador`). Ambos pasos ocurren antes de la fase 9 y de la fase 10. |
 | 9. Revisión | Validar el resultado, revisar código y pruebas, corregir hallazgos y obtener aprobación. |
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
@@ -96,7 +96,7 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 | `analista-requisitos` | 1–3 | Levanta requisitos, redacta la especificación y plantea preguntas de aclaración. |
 | `arquitecto` | 4–6 | Diseña el plan, divide tareas y verifica la coherencia entre especificación, plan y tareas. |
 | `desarrollador-angular` | 8 | Implementa funcionalidades en Angular hasta que las pruebas pasen; no escribe documentación técnica del código. |
-| `documentador-codigo` | 8, 11 | Documenta la API pública con JSDoc/TSDoc, añade comentarios solo para lógica no obvia y mantiene la documentación de arquitectura, módulos y ejemplos de uso. En `.ts` solo añade o edita comentarios; nunca cambia la lógica ni el código. |
+| `documentador-codigo` | 8, 11 | Documenta el código con JSDoc/TSDoc, añade comentarios solo para lógica no obvia y mantiene la documentación de arquitectura, módulos y ejemplos de uso. En `.ts` solo añade o edita comentarios; nunca cambia la lógica ni el código. |
 | `pruebas-unitarias` | 7 | Escribe primero las pruebas unitarias enfocadas del comportamiento esperado. |
 | `qa` | 9 | Valida el resultado contra los criterios de aceptación y reporta fallos. |
 | `revisor` | 9 | Hace revisión de código y de seguridad, y aprueba o rechaza. |
@@ -146,7 +146,7 @@ Para evitar duplicidades, cada tipo de documentación tiene un único responsabl
 | Documentación | Responsable |
 |---|---|
 | Especificaciones en `.specs\` | `analista-requisitos` |
-| JSDoc/TSDoc de la API pública, comentarios de lógica no obvia, arquitectura y módulos, ejemplos de código | `documentador-codigo` |
+| JSDoc/TSDoc del código, comentarios de lógica no obvia, arquitectura y módulos, ejemplos de código | `documentador-codigo` |
 | `README.md`, documentación general del proyecto y guías de uso | `documentador` |
 | Guías operativas, despliegue y Git | `devops` |
 

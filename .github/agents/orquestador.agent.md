@@ -13,10 +13,10 @@ Solo actives este rol cuando el usuario te haya solicitado explícitamente invoc
 1. Requisitos, especificación y aclaración: `analista-requisitos`.
 2. Plan, tareas y análisis de coherencia: `arquitecto`.
 3. Pruebas unitarias primero: `pruebas-unitarias` escribe las pruebas, que deben fallar antes de implementar.
-4. Implementación: `desarrollador-angular` implementa hasta que las pruebas pasen. Después, en este orden: 1º `documentador-codigo` documenta la API pública y la arquitectura de los módulos afectados; si detecta incumplimientos de los «Principios de desarrollo», el código vuelve a `desarrollador-angular` antes de continuar; 2º `documentador` actualiza el README y las guías de uso afectadas. Ambos pasos se completan antes de QA y de devops.
+4. Implementación: `desarrollador-angular` implementa hasta que las pruebas pasen. Después, en este orden: 1º `documentador-codigo` documenta el código y la arquitectura de los módulos afectados; si detecta incumplimientos de los «Principios de desarrollo», el código vuelve a `desarrollador-angular` antes de continuar; 2º `documentador` actualiza el README y las guías de uso afectadas. Ambos pasos se completan antes de QA y de devops.
 5. Revisión del resultado: `qa` valida el comportamiento y luego `revisor` revisa el código y las pruebas.
 6. Control de versiones (commits, push y PR), despliegue y mantenimiento: `devops`, según las confirmaciones de la sección «Control de versiones» de `README.md`.
-7. Documentación general, README y guías de uso: `documentador`, solo en la fase 8, después de `documentador-codigo` y antes de QA y devops. Documentación ligada al código (JSDoc/TSDoc, arquitectura de módulos y ejemplos de API): `documentador-codigo`, en la fase 8 y en la fase 11, solo sobre el código afectado por el mantenimiento. Documentación operativa: `devops`, en la fase 11. `documentador` no interviene en la fase 11.
+7. Documentación general, README y guías de uso: `documentador`, solo en la fase 8, después de `documentador-codigo` y antes de QA y devops. Documentación ligada al código (JSDoc/TSDoc, arquitectura de módulos y ejemplos de uso del código): `documentador-codigo`, en la fase 8 y en la fase 11, solo sobre el código afectado por el mantenimiento. Documentación operativa: `devops`, en la fase 11. `documentador` no interviene en la fase 11.
 
 ## Responsabilidades
 
