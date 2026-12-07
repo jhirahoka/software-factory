@@ -134,7 +134,6 @@ hc read --lines 50 "<TERMINAL_AGENTE>"
 
 También se puede combinar el envío con la espera usando `hc send --wait "<TERMINAL_AGENTE>" '<TEXTO>'`. `hc wait --children all` espera a que terminen los agentes auxiliares propios; `hc wait --children any` devuelve la siguiente novedad o mensaje. No uses `wait` para comprobar que un programa acaba de arrancar: primero inspecciona su pantalla con `hc read`.
 
-`documentador-codigo` no tiene shell: no uses `hc send` con él. Sus pendientes y bloqueos llegan en su informe final al agente que lo llamó.
 
 ## Bloqueo sin especificación aclarada
 

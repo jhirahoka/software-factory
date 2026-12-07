@@ -11,7 +11,7 @@ Herramientas que usa el flujo de la fábrica:
 | **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](artefactos/spec-kit.md) |
 | **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](artefactos/graphify.md) |
 
-Para instalar, inicializar y usar Spec Kit (CLI `specify` y comandos `/speckit-*`), consulta la [Guía de Spec Kit](artefactos/spec-kit.md).
+Para instalar Spec Kit (CLI `specify`), consulta la [guía de instalación](artefactos/spec-kit.md). La ubicación de las especificaciones y su flujo se describen en [Flujo SDLC con TDD](#flujo-sdlc-con-tdd).
 
 ## Control de versiones
 
@@ -135,9 +135,9 @@ El orquestador no declara `tools` para conservar acceso a todas las herramientas
 | `revisor` | `read`, `search`, `shell`, `web` |
 | `devops` | `read`, `search`, `shell`, `edit` |
 | `documentador` | `read`, `search`, `shell`, `edit` |
-| `documentador-codigo` | `read`, `search`, `edit` |
+| `documentador-codigo` | `read`, `search`, `shell`, `edit` |
 
-Para `revisor`, `shell` no proporciona aislamiento de solo lectura; sigue sujeto a las reglas existentes de solo lectura. `documentador-codigo` no tiene `shell`: no ejecuta comandos ni accede a Git, lo que impide commits, push, PR y despliegues. Tampoco envía mensajes con `hc send`; reporta sus pendientes, bloqueos y preguntas al agente llamador en su informe final.
+Para `revisor`, `shell` no proporciona aislamiento de solo lectura; sigue sujeto a las reglas existentes de solo lectura.
 
 ### Reparto de la documentación
 
