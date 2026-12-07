@@ -8,11 +8,11 @@ Herramientas que usa el flujo de la fábrica:
 
 | Herramienta | Propósito | Documentación |
 |---|---|---|
-| **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](docs/guia-spec-kit.md) |
-| **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](docs/guia-graphify.md) |
-| **agenttrail** | Panel local en vivo de `PLAN.md`. Genera o actualiza `AGENTS.md`, `CLAUDE.md`, `PLAN.md` y los hooks de `.claude\settings.local.json`. Requiere `npx` en la terminal. | [Guía rápida de agenttrail](docs/guia-agenttrail.md) |
+| **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](artefactos/spec-kit.md) |
+| **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](artefactos/graphify.md) |
+| **agenttrail** | Panel local en vivo de `PLAN.md`. Genera o actualiza `AGENTS.md`, `CLAUDE.md`, `PLAN.md` y los hooks de `.claude\settings.local.json`. Requiere `npx` en la terminal. | [Guía rápida de agenttrail](artefactos/agenttrail.md) |
 
-Para instalar, inicializar y usar Spec Kit (CLI `specify` y comandos `/speckit-*`), consulta la [Guía de Spec Kit](docs/guia-spec-kit.md).
+Para instalar, inicializar y usar Spec Kit (CLI `specify` y comandos `/speckit-*`), consulta la [Guía de Spec Kit](artefactos/spec-kit.md).
 
 ## Control de versiones
 
@@ -88,6 +88,8 @@ flowchart TD
 ## Agentes
 
 Definidos en `.github\agents\`.
+
+El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada.
 
 | Agente | Fases | Rol |
 |---|---|---|
@@ -170,9 +172,9 @@ El orquestador gestiona la ejecución de agentes en Herdr; las reglas operativas
 
 En la fase 11, si el panel de `documentador-codigo` ya está abierto, se reutiliza; no se duplica el agente.
 
-Para los pasos de uso (inspección, apertura por fases, argv, instrucciones iniciales y verificación), consulta [Despertar el equipo de un proyecto en Herdr](docs/guia-herdr-equipo.md).
+Para los pasos de uso (inspección, apertura por fases, argv, instrucciones iniciales y verificación), consulta [Despertar el equipo de un proyecto en Herdr](artefactos/herdr-equipo.md).
 
-Para arrancar y apagar agenttrail (inicialización, arranque diario, apagado y regeneración de `PLAN.md`), consulta [Guía rápida de agenttrail](docs/guia-agenttrail.md).
+Para arrancar y apagar agenttrail (inicialización, arranque diario, apagado y regeneración de `PLAN.md`), consulta [Guía rápida de agenttrail](artefactos/agenttrail.md).
 
 ## Proyectos registrados
 
