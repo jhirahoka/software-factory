@@ -110,41 +110,7 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 | `devops` | 10–11 | Administra Git (ramas, commits, push y PRs), despliega, define la reversión, monitorea y mantiene la documentación operativa. |
 | `documentador` | 8 | Mantiene el README, la documentación general y las guías de uso del proyecto; actúa después de `documentador-codigo` y antes de QA y devops. Enlaza la documentación de código de `documentador-codigo` sin copiarla. |
 
-### Modelos de los agentes
-
-Todos los agentes configurados en `.github\agents\` usan `model: Auto`:
-
-| Agente | Modelo |
-|---|---|
-| `orquestador` | `Auto` |
-| `analista-requisitos` | `Auto` |
-| `arquitecto` | `Auto` |
-| `pruebas-unitarias` | `Auto` |
-| `desarrollador-angular` | `Auto` |
-| `qa` | `Auto` |
-| `revisor` | `Auto` |
-| `devops` | `Auto` |
-| `documentador` | `Auto` |
-| `documentador-codigo` | `Auto` |
-
-### Herramientas por agente
-
-El orquestador no declara `tools` para conservar acceso a todas las herramientas, incluida la consulta al usuario y la coordinación en Herdr. Los demás agentes tienen estas herramientas explícitas:
-
-| Agente | Herramientas |
-|---|---|
-| `orquestador` | Todas (sin campo `tools` en el frontmatter) |
-| `analista-requisitos` | `read`, `search`, `shell`, `edit`, `web` |
-| `arquitecto` | `read`, `search`, `shell`, `edit`, `web` |
-| `pruebas-unitarias` | `read`, `search`, `shell`, `edit` |
-| `desarrollador-angular` | `read`, `search`, `shell`, `edit`, `web` |
-| `qa` | `read`, `search`, `shell`, `edit` |
-| `revisor` | `read`, `search`, `shell`, `web` |
-| `devops` | `read`, `search`, `shell`, `edit` |
-| `documentador` | `read`, `search`, `shell`, `edit` |
-| `documentador-codigo` | `read`, `search`, `shell`, `edit` |
-
-Para `revisor`, `shell` no proporciona aislamiento de solo lectura; sigue sujeto a las reglas existentes de solo lectura.
+Los modelos y las herramientas se configuran en el frontmatter de cada agente en `.github\agents\`; ese frontmatter es la fuente de verdad y no se replica aquí. El `orquestador` omite `tools` para conservar acceso a todas las herramientas. En `revisor`, `shell` no proporciona aislamiento de solo lectura; sigue sujeto a las reglas existentes de solo lectura.
 
 ### Reparto de la documentación
 
@@ -165,32 +131,13 @@ En archivos `.ts`, `documentador-codigo` solo puede añadir o editar comentarios
 
 ## Ejecución de agentes en Herdr
 
-El orquestador gestiona la ejecución de agentes en Herdr; las reglas operativas están en [orquestador.agent.md](.github/agents/orquestador.agent.md).
+El orquestador gestiona la ejecución de agentes en Herdr conforme a [sus reglas](.github/agents/orquestador.agent.md). La guía operativa única —inspección, apertura por fases, inicio, verificación y cierre— está en [Despertar el equipo de un proyecto en Herdr](artefactos/herdr-equipo.md).
 
-Abre o reutiliza una pestaña independiente para cada agente y nómbrala con el identificador de ese agente. No coloques varios agentes en la misma pestaña ni dupliques un agente.
-
-Si el usuario pide despertar todo el equipo sin una especificación asignada y aclarada, se pueden abrir o reutilizar las pestañas de todos los agentes y dejarlos en espera; el orquestador conserva su pestaña principal. Esto solo prepara el equipo: no inicia requisitos ni fases, no autoriza planificar y no permite inventar una especificación. Las compuertas del flujo SDLC/TDD y las aprobaciones siguen vigentes. Consulta la [guía de Herdr](artefactos/herdr-equipo.md) para las instrucciones de espera.
-
-| Fase | Agente | Pestaña |
-|---|---|---|
-| `1-3 Requisitos y especificación` | `analista-requisitos` | `analista-requisitos` |
-| `4-6 Plan y coherencia` | `arquitecto` | `arquitecto` |
-| `7 Pruebas unitarias` | `pruebas-unitarias` | `pruebas-unitarias` |
-| `8 Implementación` | `desarrollador-angular` | `desarrollador-angular` |
-| `8 Implementación` | `documentador-codigo` | `documentador-codigo` |
-| `8 Implementación` | `documentador` | `documentador` |
-| `9 Revisión` | `qa` | `qa` |
-| `9 Revisión` | `revisor` | `revisor` |
-| `10 Despliegue y mantenimiento` | `devops` | `devops` |
-| `11 Mantenimiento` | `documentador-codigo` | `documentador-codigo` |
-
-En la fase 11, reutiliza la pestaña de `documentador-codigo` abierta en la fase 8; si aún no existe, abre esa pestaña.
-
-Para los pasos de uso (inspección, apertura por fases, argv, instrucciones iniciales y verificación), consulta [Despertar el equipo de un proyecto en Herdr](artefactos/herdr-equipo.md).
+Cada agente usa una pestaña propia, sin duplicados. Si el usuario pide preparar todo el equipo antes de asignar y aclarar una especificación, déjalos en espera: esto no inicia fases ni permite planificar. La guía detalla este caso y las demás compuertas.
 
 ## Proyectos registrados
 
-La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Al registrar un proyecto, usa `templates/project.json` como plantilla y completa sus campos: `name`, `description`, `technologies`, `path` y `repository`. Cada proyecto registrado es un objeto con esa estructura. Los proyectos no necesitan contener agentes; no copies las definiciones de agentes de la fábrica a los proyectos.
+La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Al registrar un proyecto, usa `templates/project.json` como plantilla y completa sus campos: `name`, `description`, `technologies`, `path` y `repository`. `name` y `path` son obligatorios: si falta alguno, consúltalo con el usuario antes de registrar el proyecto; no los inventes ni los dejes vacíos. El campo `repository` también es obligatorio, aunque su valor puede quedar vacío si el proyecto no tiene remoto. Cada proyecto registrado es un objeto con esa estructura. Los proyectos no necesitan contener agentes; no copies las definiciones de agentes de la fábrica a los proyectos.
 
 Al registrar un proyecto sin repositorio local, pregunta si se desea crear uno; si acepta, pregunta si será solo local o también remoto en GitHub. La ausencia de remoto no significa que falte el repositorio local: no reinicialices ni cambies repositorios existentes sin autorización. Para uno nuevo, `devops` prepara Gitflow con `main` y `develop` locales, dejando `develop` activa; si es necesario, puede hacer un commit inicial vacío solo con autorización conforme a [Control de versiones](#control-de-versiones). Si hay archivos, nunca los incluyas sin autorización específica.
 

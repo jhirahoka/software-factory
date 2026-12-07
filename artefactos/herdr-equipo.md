@@ -76,37 +76,15 @@ herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "<MOD_INSTAL
 
 El `--pane` omitido usa el panel enfocado. Obtén los IDs reales con `herdr-app ls`; no los inventes ni reutilices de otra sesión. Comprueba con `hc read --lines 50 "<TERMINAL_AGENTE>"` que el agente arrancó en la carpeta del proyecto. Si no es así, repórtalo al orquestador y no continúes.
 
-Reglas:
+## 3. Inicio del agente
 
-- Una pestaña por agente, con el nombre del agente indicado en `orquestador.agent.md`.
-- No compartas pestañas entre agentes ni dupliques un agente ya abierto.
-- Si el espacio del proyecto no existe, créalo con `space.new` (`--name`, `--folder`, `--tab`, `--argv`).
-
-## 3. argv por agente
-
-Todos los agentes se inician desde la carpeta del repositorio del proyecto, con el inicio explícito (alternativo al inicio por defecto), que fija agente, modo y nombre:
+Inicia cada agente desde la carpeta del repositorio del proyecto. Sustituye `<AGENTE>` por el nombre exacto de la tabla de agentes del [README](../README.md#agentes):
 
 ```powershell
-copilot --agent "<AGENTE>" --autopilot --yolo --name "<AGENTE>"
+$agentArgv = '["copilot","--agent","<AGENTE>","--autopilot","--yolo","--name","<AGENTE>"]'
 ```
 
-`--autopilot --yolo` aprueba herramientas automáticamente, pero no exime de la confirmación explícita del usuario para commits, push y PR (ver README).
-
-En `--argv` se pasa como JSON:
-
-| Agente | argv (`--argv`) |
-|---|---|
-| `analista-requisitos` | `["copilot","--agent","analista-requisitos","--autopilot","--yolo","--name","analista-requisitos"]` |
-| `arquitecto` | `["copilot","--agent","arquitecto","--autopilot","--yolo","--name","arquitecto"]` |
-| `pruebas-unitarias` | `["copilot","--agent","pruebas-unitarias","--autopilot","--yolo","--name","pruebas-unitarias"]` |
-| `desarrollador-angular` | `["copilot","--agent","desarrollador-angular","--autopilot","--yolo","--name","desarrollador-angular"]` |
-| `documentador-codigo` | `["copilot","--agent","documentador-codigo","--autopilot","--yolo","--name","documentador-codigo"]` |
-| `documentador` | `["copilot","--agent","documentador","--autopilot","--yolo","--name","documentador"]` |
-| `qa` | `["copilot","--agent","qa","--autopilot","--yolo","--name","qa"]` |
-| `revisor` | `["copilot","--agent","revisor","--autopilot","--yolo","--name","revisor"]` |
-| `devops` | `["copilot","--agent","devops","--autopilot","--yolo","--name","devops"]` |
-
-El orquestador no se abre en otra instancia.
+Pasa ese valor como `--argv` a `herdr-app do space.new` o `tab.new`. `--autopilot --yolo` no sustituye la confirmación explícita del usuario para commits, push y PR. No abras otra instancia del orquestador.
 
 ## 4. Instrucciones iniciales con `hc send`
 
