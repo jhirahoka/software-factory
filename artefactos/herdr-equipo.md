@@ -10,7 +10,7 @@ Los marcadores `<...>` son placeholders: se sustituyen por valores de la sesión
 
 - Herdr debe estar abierto (`herdr-app`). Los terminales los mantiene `hc` y siguen vivos si se cierra la ventana.
 - Los IDs de espacios, pestañas, paneles y terminales son **temporales**. Obtenlos en cada sesión con `herdr-app ls` y `hc ls --table`. No reutilices IDs de sesiones anteriores ni los supongas.
-- Herdr despierta el equipo de agentes de la fábrica y espera a que estén listos en el contexto del proyecto. La carpeta del proyecto (`path` en `projects.json`, p. ej. `..\projects\example8`, relativa a la fábrica) solo debe existir; no necesita `.github\agents\` y no se copian allí las definiciones de agentes.
+- Herdr despierta el equipo de agentes de la fábrica en el contexto del proyecto. La carpeta (`path` en `projects.json`, p. ej. `..\projects\example8`, relativa a la fábrica) debe existir. Para registrar el proyecto se exige además un repositorio Git local, según [Proyectos registrados](../README.md#proyectos-registrados). No se copian las definiciones de agentes al proyecto.
 
 ## 1. Inspección inicial
 
@@ -29,7 +29,7 @@ Abre solo los agentes de la fase en curso. Cada agente tiene su propia pestaña,
 
 ### Preparar todo el equipo y dejarlo en espera
 
-Si el usuario pide despertar a todos los agentes antes de asignar o aclarar una especificación, puedes abrir o reutilizar una pestaña para cada agente único de la tabla de la sección 3. El orquestador permanece en su pestaña principal; no abras otra instancia.
+Si el usuario pide despertar a todos los agentes antes de asignar o aclarar una especificación, puedes abrir o reutilizar una pestaña para cada agente único de la [tabla de agentes](../README.md#agentes). El orquestador permanece en su pestaña principal; no abras otra instancia.
 
 Envía a cada agente que admita mensajes una instrucción explícita de espera, por ejemplo:
 
@@ -101,7 +101,7 @@ hc send "<TERMINAL_AGENTE>" 'Lee la especificación aclarada y trabaja solo en l
 - Que lea la especificación aclarada en `<factory-root>\.specs\<NNN-nombre>\`, con la ruta absoluta de la raíz de la fábrica (no del proyecto). Si el usuario asignó explícitamente a `analista-requisitos` el levantamiento de requisitos y aún no hay especificación, indícale que consulte al usuario y plantee preguntas; no inventes requisitos en la instrucción.
 - Que escriba las especificaciones solo en `<factory-root>\.specs\`, nunca en el proyecto.
 - Que trabaje solo en su fase.
-- Que remita bloqueos y solicitudes de permiso al orquestador con `hc send "<TERMINAL_ORQUESTADOR>"`.
+- Que remita bloqueos y solicitudes de permiso al orquestador con `hc send "<TERMINAL_ORQUESTADOR>"`. `documentador-codigo` no ejecuta comandos: deja esos mensajes en su informe y el llamador los recoge con `hc read`.
 
 Para esperar a que termine el turno actual del agente y luego leer su salida:
 
@@ -115,9 +115,9 @@ También se puede combinar el envío con la espera usando `hc send --wait "<TERM
 
 ## Bloqueo sin especificación aclarada
 
-Antes de ejecutar cualquier fase posterior a la 3, comprueba que existe en `<factory-root>\.specs\` una carpeta `<NNN-nombre>\` con la especificación aclarada, sin preguntas abiertas.
+Antes de ejecutar cualquier fase posterior a la 3, comprueba que existe en `<factory-root>\.specs\` una carpeta `<NNN-nombre>\` con la especificación aclarada y aprobada, sin preguntas abiertas.
 
-Si no existe o tiene preguntas abiertas, no ejecutes ninguna fase. En el flujo normal, abre solo la pestaña `analista-requisitos`; el orquestador informa el bloqueo al usuario y espera su respuesta. No asumas respuestas.
+Si no existe, tiene preguntas abiertas o no está aprobada, no ejecutes fases posteriores a la aclaración. En el flujo normal, abre solo la pestaña `analista-requisitos` para levantar o aclarar requisitos; el orquestador informa las preguntas al usuario y espera su respuesta y aprobación. No asumas respuestas.
 
 Si el usuario pidió preparar todo el equipo, puedes abrir o conservar también las demás pestañas, pero deja todos los agentes en espera con la instrucción anterior. No asignes trabajo ni permitas que comiencen planificación o fases posteriores por estar ya abiertos.
 
@@ -127,7 +127,7 @@ Si el usuario pidió preparar todo el equipo, puedes abrir o conservar también 
 2. `herdr-app ls`: cada agente de las fases abiertas tiene su propia pestaña, con el nombre del agente y sin duplicados.
 3. `hc ls --table`: cada agente aparece en su pestaña (`<espacio> / <pestaña>`) con estado vivo, sin errores.
 4. `hc read --lines 50 "<TERMINAL_AGENTE>"`: el agente muestra la instrucción inicial recibida.
-5. Si el nombre de una pestaña no coincide exactamente con el nombre del agente en la tabla del orquestador, repórtalo al orquestador. No lo renombres sin confirmación.
+5. Si el nombre de una pestaña no coincide exactamente con el nombre del agente en la [tabla de agentes](../README.md#agentes), repórtalo al orquestador. No lo renombres sin confirmación.
 
 Al terminar, anota qué agentes están listos y cuáles están bloqueados.
 
@@ -144,7 +144,7 @@ Solo cuando el usuario haya pedido **expresamente** cerrar el equipo.
    hc ls --table
    ```
 
-   Selecciona únicamente las pestañas del equipo del proyecto (nombres de la tabla del orquestador y agentes de la sección 3).
+   Selecciona únicamente las pestañas del equipo del proyecto, según la [tabla de agentes](../README.md#agentes).
 2. Si algún agente está trabajando, hay trabajo pendiente o el origen de una pestaña o terminal es dudoso, **no interrumpas ni cierres**. Resuelve el alcance con el usuario o comunica el bloqueo al llamador (orquestador, con `hc send`).
 3. Cierra cada pestaña seleccionada, una a una:
 

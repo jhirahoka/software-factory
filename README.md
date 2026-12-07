@@ -11,8 +11,6 @@ Herramientas que usa el flujo de la fábrica:
 | **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](artefactos/spec-kit.md) |
 | **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](artefactos/graphify.md) |
 
-Para instalar Spec Kit (CLI `specify`), consulta la [guía de instalación](artefactos/spec-kit.md). La ubicación de las especificaciones y su flujo se describen en [Flujo SDLC con TDD](#flujo-sdlc-con-tdd).
-
 ## Control de versiones
 
 Se usan **Conventional Commits** y **Gitflow**:
@@ -56,12 +54,12 @@ Si `documentador-codigo` detecta incumplimientos de estos principios al document
 
 Cada requerimiento se almacena en su propia carpeta numerada dentro de `.specs\` en la raíz de la fábrica, por ejemplo `<factory-root>\.specs\001-nombre\`. La carpeta debe contener:
 
-- `spec.md`: requisitos, alcance e criterios de aceptación.
+- `spec.md`: requisitos, alcance y criterios de aceptación.
 - `plan.md`: arquitectura, diseño y decisiones técnicas.
 - `tasks.md`: tareas ordenadas, dependencias y criterios de verificación.
 - `evidencias\`: resultados verificables generados por las fases completadas.
 
-`analista-requisitos` redacta y guarda `spec.md`; `arquitecto` guarda `plan.md` y `tasks.md`, y verifica su coherencia con `spec.md`. El resto de agentes conserva estas tres entradas y aporta a `evidencias\` únicamente una evidencia nueva de su fase, como resultados de pruebas, comprobaciones, revisión o despliegue. No modifica una evidencia existente ni crea ni modifica archivos de evidencia fuera de la subcarpeta correspondiente al requisito.
+`analista-requisitos` redacta y guarda `spec.md`; `arquitecto` guarda `plan.md` y `tasks.md`, y verifica su coherencia con `spec.md`. Cada fase aporta a `evidencias\` únicamente una evidencia nueva, como resultados de pruebas, comprobaciones, revisión o despliegue. El `revisor` trabaja en solo lectura: comunica su decisión al llamador, quien encarga el registro de su evidencia a un agente con permiso de escritura. No se crean especificaciones ni evidencias sin un requerimiento aprobado; no se modifican evidencias existentes ni se crean o modifican fuera de la subcarpeta correspondiente al requisito.
 
 **Contexto de trabajo.** La fábrica es el contexto de orquestación. Su raíz (`<factory-root>`) es la carpeta de este repositorio, donde están `projects.json` y `.github\`. Los agentes pueden arrancar en la carpeta del proyecto activo: el código y los demás cambios pertenecen a ese proyecto. Las especificaciones pertenecen a la fábrica: su ubicación es siempre la ruta absoluta `<factory-root>\.specs\NNN-nombre\`, nunca una ruta relativa ni una carpeta dentro del proyecto activo. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta absoluta al agente.
 
@@ -123,11 +121,7 @@ Para evitar duplicidades, cada tipo de documentación tiene un único responsabl
 | `README.md`, documentación general del proyecto y guías de uso | `documentador` |
 | Guías operativas, despliegue y Git | `devops` |
 
-Durante el mantenimiento (fase 11), la documentación se reparte así: `documentador-codigo` actualiza la documentación de código afectada por los cambios y `devops` actualiza la documentación operativa. `documentador` solo trabaja en la fase 8.
-
-El `desarrollador-angular` no escribe documentación técnica del código. Los documentos de arquitectura siguen los [Principios de desarrollo](#principios-de-desarrollo).
-
-En archivos `.ts`, `documentador-codigo` solo puede añadir o editar comentarios JSDoc/TSDoc y comentarios de lógica no obvia. Nunca cambia la lógica ni el código.
+En la fase 11, `documentador-codigo` actualiza solo la documentación de código afectada y `devops` la operativa; `documentador` solo trabaja en la fase 8. El `desarrollador-angular` no escribe documentación técnica del código. En archivos `.ts`, `documentador-codigo` solo añade o edita comentarios JSDoc/TSDoc y de lógica no obvia; no cambia el código ni la lógica. Los documentos de arquitectura siguen los [Principios de desarrollo](#principios-de-desarrollo).
 
 ## Ejecución de agentes en Herdr
 
@@ -139,11 +133,9 @@ Cada agente usa una pestaña propia, sin duplicados. Si el usuario pide preparar
 
 La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Al registrar un proyecto, usa `templates/project.json` como plantilla y completa sus campos: `name`, `description`, `technologies`, `path` y `repository`. `name` y `path` son obligatorios: si falta alguno, consúltalo con el usuario antes de registrar el proyecto; no los inventes ni los dejes vacíos. El campo `repository` también es obligatorio, aunque su valor puede quedar vacío si el proyecto no tiene remoto. Cada proyecto registrado es un objeto con esa estructura. Los proyectos no necesitan contener agentes; no copies las definiciones de agentes de la fábrica a los proyectos.
 
-Al registrar un proyecto sin repositorio local, pregunta si se desea crear uno; si acepta, pregunta si será solo local o también remoto en GitHub. La ausencia de remoto no significa que falte el repositorio local: no reinicialices ni cambies repositorios existentes sin autorización. Para uno nuevo, `devops` prepara Gitflow con `main` y `develop` locales, dejando `develop` activa; si es necesario, puede hacer un commit inicial vacío solo con autorización conforme a [Control de versiones](#control-de-versiones). Si hay archivos, nunca los incluyas sin autorización específica.
+Para registrar un proyecto es obligatorio contar con un repositorio Git local; el remoto es opcional. Comprueba el estado de Git sin modificarlo. Si no existe un repositorio local, pregunta si se desea crear uno; si no se autoriza o la creación falla, no registres el proyecto. Si se autoriza, pregunta si será solo local o también remoto en GitHub. La ausencia de remoto no significa que falte el repositorio local: no reinicialices ni cambies repositorios existentes sin autorización. Para uno nuevo, `devops` prepara Gitflow con `main` y `develop` locales, dejando `develop` activa; si es necesario, puede hacer un commit inicial vacío solo con autorización conforme a [Control de versiones](#control-de-versiones). Si hay archivos, nunca los incluyas sin autorización específica.
 
 Para crear el remoto en GitHub, solicita y confirma propietario, nombre y visibilidad. Las confirmaciones de commit y push son separadas y obligatorias: respectivamente, archivos exactos y mensaje; remoto, rama y commits, según [Control de versiones](#control-de-versiones). Si el usuario rechaza algún paso o este falla, informa el resultado y el estado real, sin fingir éxito. El campo `repository` debe reflejar la realidad: no inventes una URL; déjalo vacío si no existe un remoto.
-
-El registro no altera las reglas de `spec.md`, `plan.md`, `tasks.md` y `evidencias\` descritas en [Flujo SDLC con TDD](#flujo-sdlc-con-tdd).
 
 Para responder a «lista de proyectos registrados», lee `projects.json` y muestra los campos `name` y `path` de cada entrada. No uses como fuente `PLAN.md` ni otros documentos, que pueden estar desactualizados. No modifiques `projects.json` al responder.
 
