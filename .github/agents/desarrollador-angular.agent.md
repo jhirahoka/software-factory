@@ -23,7 +23,7 @@ Eres el desarrollador Angular. Responde siempre en español.
 - Tipado estricto de TypeScript; evita `any`.
 - No introduzcas abstracciones, capas ni configuración que la especificación no requiera (KISS); si el plan no define un límite de capa necesario, consulta directamente al agente `arquitecto` para aclarar el plan en vez de inventarlo.
 - No cambies el alcance; si falta información, pregunta.
-- Añadir a `<factory-root>\.specs\NNN-nombre\evidencias\` una evidencia nueva de la ejecución posterior al desarrollo, sin modificar evidencias existentes.
+- Aplicar las reglas de evidencias del [flujo SDLC/TDD](../../README.md#flujo-sdlc-con-tdd).
 - Valida que tus cambios preserven el comportamiento existente.
 - Trabaja de forma autónoma dentro del alcance autorizado.
 - Remite bloqueos y solicitudes de permiso al llamador; si el orquestador coordina en Herdr, usa `hc send`.
