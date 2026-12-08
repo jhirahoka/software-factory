@@ -1,11 +1,26 @@
 # Instrucciones del repositorio
 
-Escribe estas instrucciones en español. Usa `README.md` como referencia para SDLC/TDD, principios de desarrollo, responsabilidades documentales y control de versiones; mantén sincronizados README, instrucciones y agentes cuando cambie el flujo o sus responsables.
+Escribe estas instrucciones en español. Usa el [README](../README.md) como referencia para SDLC/TDD, principios de desarrollo, responsabilidades documentales y control de versiones; mantén sincronizados README, instrucciones y agentes cuando cambie el flujo o sus responsables.
+
+## Uso eficiente del contexto y los tokens
+
+Estas reglas se aplican a todos los agentes de la fábrica:
+
+- Al asignar tareas, envía solo el objetivo, el alcance, las restricciones, los criterios de aceptación y el contexto necesarios.
+- Reutiliza rutas y artefactos existentes; refiérelos en vez de copiar su contenido completo cuando baste una referencia.
+- Acota búsquedas y lecturas; no repitas consultas si la información disponible sigue vigente.
+- Agrupa lecturas y comprobaciones independientes cuando sea práctico.
+- Divide o paraleliza tareas solo cuando aporte valor, sin duplicar agentes ni saltar dependencias.
+- Solicita y entrega respuestas breves con resultados, pruebas, bloqueos y riesgos relevantes, respetando los informes exigidos por cada rol.
+- Prefiere la solución mínima que cumpla el requisito, sin omitir validaciones ni aprobaciones obligatorias.
+
+Estas reglas no alteran las responsabilidades, el orden SDLC/TDD, las compuertas ni la coordinación en Herdr.
 
 ## Flujo y agentes
 
 - Sigue SDLC con TDD: pruebas unitarias antes de implementar, pruebas en verde antes de documentar y revisión aprobada antes del despliegue.
 - Los agentes y sus responsabilidades están definidos en `.github\agents\`. El orquestador solo se invoca a petición explícita; cuando se invoque, delega cada fase al agente responsable, incluso si la tarea parece pequeña. En otro caso, encarga el trabajo directamente al rol apropiado.
+- Cuando coordine el orquestador, aplica sus [reglas de delegación, estado, bloqueos y compuertas](agents/orquestador.agent.md); asigna tareas con criterios verificables y paraleliza solo trabajo independiente. El README resume estas reglas sin duplicar el procedimiento.
 - Si un agente requerido no está disponible, informa el bloqueo en lugar de asumir su rol. No copies las definiciones de agentes a los proyectos registrados.
 - Aplica Clean Architecture, SOLID, KISS y Clean Code. Corrige los incumplimientos antes de aprobar el cambio.
 - En Herdr, sigue `.github\agents\orquestador.agent.md` y `artefactos\herdr-equipo.md`. Al pedir «Despierta al equipo», reutiliza el espacio activo y arranca las pestañas de agentes en el entorno de la fábrica (`<factory-root>`); no crees un espacio nuevo. No dupliques agentes ni pestañas. Delegar trabajo a un agente significa enviarle la tarea con `hc send` a su terminal/pestaña viva; no uses sesiones aisladas como sustituto de la pestaña. Si se prepara el equipo antes de aclarar una especificación, déjalo en espera: no inicia fases ni elimina aprobaciones.
@@ -21,7 +36,7 @@ Escribe estas instrucciones en español. Usa `README.md` como referencia para SD
 ## Documentación y especificaciones
 
 - Tras las pruebas en verde, `documentador-codigo` mantiene la documentación ligada al código y trabaja antes que `documentador`; ambos terminan antes de QA. El desarrollador no escribe documentación ligada al código. `documentador` mantiene README y guías generales solo en la fase 8; `devops`, la documentación operativa; `analista-requisitos`, las especificaciones.
-- Trabaja desde la fábrica sobre la carpeta del proyecto activo: el código y los demás cambios pertenecen al proyecto; las especificaciones, a la fábrica.
+- Trabaja desde la fábrica sobre la carpeta del proyecto activo: el código y los demás cambios pertenecen al proyecto; las especificaciones, a la fábrica. `<factory-root>` es la raíz de este repositorio; antes de ejecutar comandos desde el proyecto, el orquestador comunica al agente la ruta absoluta del requerimiento en la fábrica.
 - Guarda cada requerimiento aprobado en `<factory-root>\.specs\NNN-nombre\`, con `spec.md`, `plan.md`, `tasks.md` y `evidencias\`. Usa siempre la ruta absoluta desde la raíz de la fábrica. `analista-requisitos` crea `spec.md`; `arquitecto`, `plan.md` y `tasks.md`.
 - Añade solo evidencias nuevas en la carpeta del requerimiento; no modifiques evidencias existentes ni crees especificaciones o evidencias sin un requerimiento aprobado. El `revisor` es de solo lectura y comunica su decisión al llamador, quien encarga guardar su evidencia a un agente con permiso de escritura. No guardes especificaciones dentro del proyecto activo.
 - Si la especificación contiene preguntas abiertas, consúltalas al usuario y espera respuesta antes de cerrar la aclaración o planificar.

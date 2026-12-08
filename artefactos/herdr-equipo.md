@@ -25,7 +25,7 @@ Antes de abrir nada, comprueba si ese agente ya está abierto en una pestaña de
 
 Toda delegación se realiza en la pestaña viva del agente responsable. Obtén su terminal con `hc ls --table` y envía el alcance con `hc send "<TERMINAL_AGENTE>" "<TAREA>"`. No delegues mediante una sesión aislada o una pestaña ajena al agente. Confirma que el agente respondió o está trabajando antes de pasar a otra fase.
 
-Al recibir «Despierta al equipo», usa el espacio activo reportado por `herdr-app status` como destino de todas las pestañas. No ejecutes `space.new`. Arranca cada pestaña en la carpeta raíz de la fábrica (`<factory-root>`), no en `path` del proyecto activo. Solo crea o reutiliza pestañas dentro del espacio activo.
+Al recibir «Despierta al equipo», usa el espacio activo reportado por `herdr-app status` como destino de todas las pestañas. No ejecutes `space.new`: si no hay un espacio activo utilizable, informa el bloqueo al orquestador. Arranca cada pestaña en la carpeta raíz de la fábrica (`<factory-root>`), no en `path` del proyecto activo. Solo crea o reutiliza pestañas dentro del espacio activo. Esta regla corresponde a «Despierta al equipo»; para el contexto de arranque ordinario de agentes, aplica la distinción descrita en [Flujo SDLC con TDD](../README.md#flujo-sdlc-con-tdd).
 
 ## 2. Apertura del espacio y las pestañas por agente
 
@@ -45,25 +45,20 @@ Esta preparación solo deja los agentes disponibles; no inicia requisitos, plani
 
 En PowerShell, usa pares `--argumento valor` para `herdr-app do`. Pasa `--argv` y `--props` como JSON entre comillas simples; duplica las barras invertidas de las rutas dentro del JSON. Escribe los booleanos como `false` sin comillas y los IDs como cadenas.
 
-Si el espacio aún no existe, créalo con una pestaña y un agente inicial:
+En «Despierta al equipo», toma el ID del espacio activo de `herdr-app status` y usa la raíz de la fábrica como carpeta de inicio. Crea allí una pestaña para cada agente que falte:
 
 ```powershell
-$projectFolder = 'C:\ruta\al\proyecto'
+$factoryRoot = 'C:\ruta\a\la\fábrica'
+$activeSpaceId = '<ID_ESPACIO_ACTIVO>'
 $agentArgv = '["copilot","--agent","analista-requisitos","--autopilot","--yolo","--name","analista-requisitos"]'
-herdr-app do space.new --name "example8" --folder $projectFolder --tab "analista-requisitos" --argv $agentArgv --focus false
-```
-
-Si el espacio ya existe, crea allí la pestaña del agente:
-
-```powershell
-herdr-app do tab.new --space "<ID_ESPACIO>" --name "analista-requisitos" --folder $projectFolder --argv $agentArgv --focus false
+herdr-app do tab.new --space $activeSpaceId --name "analista-requisitos" --folder $factoryRoot --argv $agentArgv --focus false
 ```
 
 Para iniciar otro agente, crea otra pestaña con el nombre de ese agente; no lo añadas como panel de un agente existente:
 
 ```powershell
 $architectArgv = '["copilot","--agent","arquitecto","--autopilot","--yolo","--name","arquitecto"]'
-herdr-app do tab.new --space "<ID_ESPACIO>" --name "arquitecto" --folder $projectFolder --argv $architectArgv --focus false
+herdr-app do tab.new --space $activeSpaceId --name "arquitecto" --folder $factoryRoot --argv $architectArgv --focus false
 ```
 
 `pane.split` no se usa para iniciar agentes. Puede dividir un panel para mostrar un mod en un panel contiguo. Este ejemplo usa `file-explorer`, instalado en esta máquina y sin propiedades adicionales:
@@ -80,15 +75,9 @@ herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "<MOD_INSTAL
 
 El `--pane` omitido usa el panel enfocado. Obtén los IDs reales con `herdr-app ls`; no los inventes ni reutilices de otra sesión. Comprueba con `hc read --lines 50 "<TERMINAL_AGENTE>"` que el agente arrancó en la carpeta raíz de la fábrica. Si no es así, repórtalo al orquestador y no continúes.
 
-## 3. Inicio del agente
+## 3. Parámetros de inicio
 
-Inicia cada agente desde la carpeta raíz del repositorio de la fábrica, no desde la carpeta del proyecto activo. Sustituye `<AGENTE>` por el nombre exacto de la tabla de agentes del [README](../README.md#agentes):
-
-```powershell
-$agentArgv = '["copilot","--agent","<AGENTE>","--autopilot","--yolo","--name","<AGENTE>"]'
-```
-
-Pasa ese valor como `--argv` a `herdr-app do space.new` o `tab.new`. `--autopilot --yolo` no sustituye la confirmación explícita del usuario para commits, push y PR. No abras otra instancia del orquestador.
+Usa en `--argv` el nombre exacto del agente indicado en la [tabla del README](../README.md#agentes), tanto para `--agent` como para `--name`. `--autopilot --yolo` no sustituye la confirmación explícita del usuario para commits, push y PR. No abras otra instancia del orquestador.
 
 ## 4. Instrucciones iniciales con `hc send`
 

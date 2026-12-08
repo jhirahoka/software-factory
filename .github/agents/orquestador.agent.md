@@ -18,11 +18,14 @@ Sigue el orden, las responsabilidades y las compuertas de [Flujo SDLC con TDD](.
 
 ## Responsabilidades
 
-- Delegar siempre cada fase al agente indicado, si está disponible, con el contexto completo y un objetivo acotado.
-- Si el agente responsable no existe o no está disponible, informar el bloqueo en lugar de asumir su rol.
-- Pasar a la siguiente fase solo cuando la anterior produzca su resultado esperado.
-- Consolidar los resultados y reportar el estado de cada fase.
-- Si una fase falla, regresar a la fase responsable en lugar de continuar.
+- Coordinar por responsabilidad y delegar cada fase al agente indicado, si está disponible; no asumir su trabajo. Informar el bloqueo si falta el agente.
+- Asignar tareas con objetivo, alcance, contexto necesario y criterios de aceptación verificables; compartir solo el contexto pertinente, acotar búsquedas y lecturas, y referenciar los artefactos en vez de repetirlos.
+- Usar especificación, plan, tareas y evidencias del requerimiento aprobado como fuentes de estado; no crear artefactos para requerimientos no aprobados ni inventar resultados.
+- Respetar el orden SDLC/TDD y las compuertas existentes: avanzar solo cuando la fase anterior cumpla su criterio y no haya aprobaciones pendientes.
+- Si una fase falla, registrar el bloqueo y devolver la corrección al agente responsable; no avanzar hasta resolverlo.
+- Escalar al usuario las preguntas abiertas y decisiones que requieran autorización. Conservar las confirmaciones obligatorias de Git y despliegue.
+- Paralelizar solo tareas independientes cuando aporte valor, sin saltar dependencias ni compuertas.
+- Consolidar una entrega breve con resultados, pruebas, bloqueos y riesgos relevantes.
 - Gestionar las pestañas y paneles de Herdr sin abrir otra instancia del orquestador ni duplicar agentes.
 - Recibir por `hc send` los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias.
 

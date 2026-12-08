@@ -1,5 +1,7 @@
 # Software Factory
 
+Versión: 1.1.0
+
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
 ## Requisitos y herramientas
@@ -67,6 +69,8 @@ Cada requerimiento se almacena en su propia carpeta numerada dentro de `.specs\`
 
 En la fase de aclaración, las preguntas abiertas o requisitos por aclarar de una especificación se consultan al usuario; no se asume ninguna respuesta. La aclaración no se cierra ni se avanza a planificación hasta que el usuario responda.
 
+Al coordinar, el orquestador delega por responsabilidad y encarga cada tarea con objetivo, alcance, contexto necesario y criterios verificables. Usa los artefactos del requerimiento aprobado como fuentes de estado, respeta las dependencias y compuertas, y devuelve los fallos al responsable sin inventar resultados. Solo paraleliza trabajo independiente; escala preguntas abiertas o autorizaciones pendientes y comunica una entrega breve con resultados, pruebas, bloqueos y riesgos. Las reglas de coordinación están en [.github/agents/orquestador.agent.md](.github/agents/orquestador.agent.md).
+
 ## Diagrama de flujo
 
 ```mermaid
@@ -85,7 +89,8 @@ flowchart TD
     DC --> DG[Documentación general y guías]
     DG --> J[Revisión del resultado]
     J --> K{Aprobado?}
-    K -- No --> H
+    K -- No --> R[Corrección por el responsable]
+    R -->|Verificaciones necesarias| J
     K -- Sí --> L[Despliegue]
     L --> M[Mantenimiento]
     M -. Nuevas necesidades .-> A
@@ -93,7 +98,9 @@ flowchart TD
 
 ## Agentes
 
-Definidos en `.github\agents\`.
+Definidos en [`.github\agents\`](.github/agents/).
+
+Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.github/copilot-instructions.md#uso-eficiente-del-contexto-y-los-tokens): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
 
 El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada.
 
@@ -123,7 +130,7 @@ Para evitar duplicidades, cada tipo de documentación tiene un único responsabl
 | `README.md`, documentación general del proyecto y guías de uso | `documentador` |
 | Guías operativas, despliegue y Git | `devops` |
 
-En la fase 11, `documentador-codigo` actualiza solo la documentación de código afectada y `devops` la operativa; `documentador` solo trabaja en la fase 8. El `desarrollador-angular` no escribe documentación técnica del código. En archivos `.ts`, `documentador-codigo` solo añade o edita comentarios JSDoc/TSDoc y de lógica no obvia; no cambia el código ni la lógica. Los documentos de arquitectura siguen los [Principios de desarrollo](#principios-de-desarrollo).
+Las fases y los límites de cada responsable figuran en la [tabla de agentes](#agentes); los documentos de arquitectura siguen los [Principios de desarrollo](#principios-de-desarrollo).
 
 ## Ejecución de agentes en Herdr
 
@@ -145,8 +152,10 @@ Para responder a «lista de proyectos registrados», lee `projects.json` y muest
 
 ```mermaid
 flowchart TD
-    U([Usuario]) --> O[orquestador]
-    O --> AR[analista-requisitos]
+    U([Usuario]) --> C[Responsable de la solicitud]
+    C -->|Solo si se solicita| O[orquestador]
+    C -->|Delegación directa| AR[analista-requisitos]
+    O --> AR
     AR -->|Especificación aclarada| AQ[arquitecto]
     AQ -->|Plan y tareas coherentes| PU[pruebas-unitarias]
     PU -->|Pruebas escritas| DA[desarrollador-angular]
@@ -154,10 +163,11 @@ flowchart TD
     DK -->|Incumplimientos| DA
     DK -->|Documentación de código lista| DC[documentador]
     DC -->|Documentación general lista| QA[qa]
-    QA -->|Fallos| DA
+    QA -->|Fallos| R[Responsable de la corrección]
     QA -->|Resultado validado| RV[revisor]
-    RV -->|Rechazado| DA
+    RV -->|Rechazado| R
+    R -->|Verificaciones necesarias| QA
     RV -->|Aprobado| DO[devops]
-    DO --> O
-    O --> U
+    DO --> C
+    C --> U
 ```
