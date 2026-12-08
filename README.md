@@ -8,8 +8,8 @@ Herramientas que usa el flujo de la fábrica:
 
 | Herramienta | Propósito | Documentación |
 |---|---|---|
-| **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](artefactos/spec-kit.md) |
-| **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](artefactos/graphify.md) |
+| **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](guides/spec-kit.md) |
+| **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](guides/graphify.md) |
 
 ## Control de versiones
 
@@ -23,7 +23,9 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
 
-Al solicitar `commit <nombre del proyecto>`, busca primero el proyecto por `name` en `projects.json` y resuelve su `path` desde la raíz de la fábrica. El repositorio de trabajo debe ser el encontrado en esa ruta; no uses la fábrica ni `projects.json` como repositorio del commit. Antes de preparar el commit, verifica en la ruta del proyecto que existe un repositorio Git local y muestra su estado. Si no existe el proyecto o no contiene un repositorio Git local, informa el bloqueo y no actúes. Conserva las confirmaciones existentes: pide y confirma los archivos exactos y el mensaje Conventional Commit antes de ejecutar `git commit`.
+El procedimiento operativo detallado corresponde al [skill de DevOps](skills/devops/SKILL.md).
+
+Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `projects.json` y usa su repositorio local. La ejecución detallada sigue el [skill de DevOps](skills/devops/SKILL.md).
 
 ## Principios de desarrollo
 
@@ -63,11 +65,11 @@ Cada requerimiento se almacena en su propia carpeta numerada dentro de `.specs\`
 
 `analista-requisitos` redacta y guarda `spec.md`; cuando el alcance incluya una interfaz, `disenador-ui-ux` define la experiencia como insumo para el plan; `arquitecto` integra las decisiones UX relevantes, guarda `plan.md` y `tasks.md`, y verifica su coherencia con `spec.md`. Cada fase aporta a `evidencias\` únicamente una evidencia nueva, como resultados de pruebas, comprobaciones, revisión o despliegue. El `revisor` trabaja en solo lectura: comunica su decisión al llamador, quien encarga el registro de su evidencia a un agente con permiso de escritura. No se crean especificaciones ni evidencias sin un requerimiento aprobado; no se modifican evidencias existentes ni se crean o modifican fuera de la subcarpeta correspondiente al requisito.
 
-**Contexto de trabajo.** La fábrica es el contexto de orquestación. Su raíz (`<factory-root>`) es la carpeta de este repositorio, donde están `projects.json` y `.github\`. Los agentes pueden arrancar en la carpeta del proyecto activo: el código y los demás cambios pertenecen a ese proyecto. Las especificaciones pertenecen a la fábrica: su ubicación es siempre la ruta absoluta `<factory-root>\.specs\NNN-nombre\`, nunca una ruta relativa ni una carpeta dentro del proyecto activo. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta absoluta al agente.
+El procedimiento operativo complementario está en el [skill de documentación y especificaciones](skills/documentacion-especificaciones/SKILL.md).
 
-Cuando el usuario solicita un nuevo requerimiento, valida la información proporcionada contra [la plantilla de requerimientos](templates/requirement.json): objetivo, alcance, criterios de aceptación y restricciones. El objetivo y el alcance incluido son el mínimo obligatorio y deben ser concretos y no vacíos. Consulta únicamente los datos faltantes o ambiguos y espera la respuesta; los criterios de aceptación, las restricciones y las exclusiones pueden quedar vacíos si el usuario confirma que aún están pendientes o que no aplican. Valida las respuestas antes de proceder, sin inventar datos ni considerar aprobado el requerimiento por estar completo.
+**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y se guardan en la ruta absoluta `<factory-root>\.specs\NNN-nombre\`, nunca dentro del proyecto. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
 
-En la fase de aclaración, las preguntas abiertas o requisitos por aclarar de una especificación se consultan al usuario; no se asume ninguna respuesta. La aclaración no se cierra ni se avanza a planificación hasta que el usuario responda. Los criterios de aceptación pendientes deben quedar definidos y ser verificables antes de cerrar esta fase.
+Ante un nuevo requerimiento, valida el objetivo y el alcance contra [la plantilla](templates/requirement.json), aclara los datos faltantes y no avances con preguntas abiertas ni criterios de aceptación pendientes de definir y verificar. El procedimiento detallado está en el skill de documentación y especificaciones indicado arriba.
 
 Al coordinar, el orquestador delega por responsabilidad y encarga cada tarea con objetivo, alcance, contexto necesario y criterios verificables. Usa los artefactos del requerimiento aprobado como fuentes de estado, respeta las dependencias y compuertas, y devuelve los fallos al responsable sin inventar resultados. Solo paraleliza trabajo independiente; escala preguntas abiertas o autorizaciones pendientes y comunica una entrega breve con resultados, pruebas, bloqueos y riesgos. Las reglas de coordinación están en [.github/agents/orquestador.agent.md](.github/agents/orquestador.agent.md).
 
@@ -135,19 +137,13 @@ Las fases y los límites de cada responsable figuran en la [tabla de agentes](#a
 
 ## Ejecución de agentes en Herdr
 
-El orquestador gestiona la ejecución de agentes en Herdr conforme a [sus reglas](.github/agents/orquestador.agent.md). La disponibilidad de Herdr determina el canal de delegación; aplica el procedimiento único de [Despertar el equipo de un proyecto en Herdr](artefactos/herdr-equipo.md), que también establece cómo preparar agentes en espera.
+El orquestador gestiona la ejecución de agentes en Herdr conforme a [sus reglas](.github/agents/orquestador.agent.md). La disponibilidad de Herdr determina el canal de delegación; aplica el procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera.
 
 ## Proyectos registrados
 
-La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Al registrar un proyecto, usa `templates/project.json` como plantilla y completa sus campos: `name`, `description`, `technologies`, `path`, `repository` y `active`. `name` y `path` son obligatorios: si falta alguno, consúltalo con el usuario antes de registrar el proyecto; no los inventes ni los dejes vacíos. Los campos `repository` y `active` también son obligatorios: `repository` puede quedar vacío si el proyecto no tiene remoto y `active` comienza en `false` salvo indicación expresa del usuario. Como máximo un proyecto puede tener `active: true`. Cada proyecto registrado es un objeto con esa estructura. Los proyectos no necesitan contener agentes; no copies las definiciones de agentes de la fábrica a los proyectos.
+La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo.
 
-Al registrar un proyecto nuevo, no reemplaces el proyecto activo existente: conserva su `active: true` a menos que el usuario indique explícitamente que el nuevo proyecto será el activo. En ese caso, cambia el proyecto activo anterior a `false` y el nuevo a `true`. Al cambiar solamente el estado `active` para seleccionar otro proyecto, conserva los demás campos y cambia el activo anterior a `false` en la misma operación.
-
-Para registrar un proyecto es obligatorio contar con un repositorio Git local; el remoto es opcional. Comprueba el estado de Git sin modificarlo. Si no existe un repositorio local, pregunta si se desea crear uno; si no se autoriza o la creación falla, no registres el proyecto. Si se autoriza, pregunta si será solo local o también remoto en GitHub. La ausencia de remoto no significa que falte el repositorio local: no reinicialices ni cambies repositorios existentes sin autorización. Para uno nuevo, `devops` prepara Gitflow con `main` y `develop` locales, dejando `develop` activa. Si no existe `README.md`, crea uno predeterminado con el nombre del proyecto y su descripción cuando esté disponible; no sobrescribas un README existente. Una vez autorizada la creación del repositorio, realiza el commit inicial automáticamente con solo `README.md` y el mensaje `docs: add initial README`, sin pedir una confirmación adicional. No incluyas otros archivos existentes en ese commit.
-
-Para crear el remoto en GitHub, solicita y confirma propietario, nombre y visibilidad. Los commits posteriores al inicial requieren confirmación de los archivos exactos y el mensaje; el push siempre requiere una confirmación separada que identifique remoto, rama y commits, según [Control de versiones](#control-de-versiones). Si el usuario rechaza algún paso o este falla, informa el resultado y el estado real, sin fingir éxito. El campo `repository` debe reflejar la realidad: no inventes una URL; déjalo vacío si no existe un remoto.
-
-Para responder a «lista de proyectos registrados», lee `projects.json` y muestra los campos `name`, `path` y `active` de cada entrada. No uses como fuente `PLAN.md` ni otros documentos, que pueden estar desactualizados. No modifiques `projects.json` al responder.
+El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen el [skill de DevOps](skills/devops/SKILL.md).
 
 ## Flujo entre agentes
 
