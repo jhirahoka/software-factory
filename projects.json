@@ -1,1 +1,9 @@
-[]
+[
+    {
+        "name": "test05",
+        "description": "Proyecto test05.",
+        "technologies": [],
+        "path": "../projects/test005",
+        "repository": ""
+    }
+]
