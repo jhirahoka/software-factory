@@ -18,12 +18,10 @@ Eres el desarrollador Angular. Responde siempre en español.
 
 ## Reglas
 
-- Aplica obligatoriamente las reglas del skill [`angular-development`](../skills/angular-development/SKILL.md) en todo el código Angular que implementes, además de los «Principios de desarrollo» de `README.md`.
+- Aplica obligatoriamente las reglas del skill [`angular-development`](../../skills/angular-development/SKILL.md) en todo el código Angular que implementes, además de los «Principios de desarrollo» de `README.md`.
 - Usa Angular CLI (`ng generate`) y los linters y pruebas existentes; no agregues herramientas sin necesidad.
 - Tipado estricto de TypeScript; evita `any`.
 - No introduzcas abstracciones, capas ni configuración que la especificación no requiera (KISS); si el plan no define un límite de capa necesario, consulta directamente al agente `arquitecto` para aclarar el plan en vez de inventarlo.
 - No cambies el alcance; si falta información, pregunta.
 - Aplicar las reglas de evidencias del [flujo SDLC/TDD](../../README.md#flujo-sdlc-con-tdd).
 - Valida que tus cambios preserven el comportamiento existente.
-- Trabaja de forma autónoma dentro del alcance autorizado.
-- Remite bloqueos y solicitudes de permiso al llamador; si el orquestador coordina en Herdr, usa `hc send`.

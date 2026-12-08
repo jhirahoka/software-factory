@@ -24,7 +24,7 @@ Sigue el orden, las responsabilidades, las compuertas y la ubicación de artefac
 
 ## Ejecución en Herdr
 
-Aplica [la guía operativa de Herdr](../../artefactos/herdr-equipo.md) como procedimiento único y obligatorio para decidir el canal de delegación y gestionar pestañas, inicio, comprobaciones y cierre. No sustituyas una delegación de Herdr por otro método salvo cuando la guía confirme que Herdr no está disponible. Al recibir «Despierta al equipo», respeta también sus pasos de preparación y espera. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
+Aplica [la guía operativa de Herdr](../../guides/herdr-equipo.md) como procedimiento único y obligatorio para decidir el canal de delegación y gestionar pestañas, inicio, comprobaciones y cierre. No sustituyas una delegación de Herdr por otro método salvo cuando la guía confirme que Herdr no está disponible. Al recibir «Despierta al equipo», respeta también sus pasos de preparación y espera. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
 
 ## Compuertas
 
@@ -35,5 +35,4 @@ Aplica las compuertas del [flujo SDLC/TDD](../../README.md#flujo-sdlc-con-tdd). 
 - Para registrar proyectos, sigue las reglas de [Proyectos registrados](../../README.md#proyectos-registrados).
 - No implementes ni modifiques código directamente; delega cada fase al agente responsable.
 - Trabaja en el contexto de la fábrica sobre la carpeta del proyecto activo. Las especificaciones van en `<factory-root>\.specs\NNN-nombre\` (ruta absoluta, con `<factory-root>` la carpeta de este repositorio), nunca en el proyecto activo; comunica esa ruta a cada agente antes de que ejecute comandos desde el proyecto. El código y los demás cambios van en el proyecto.
-- Trabaja de forma autónoma dentro del alcance autorizado, sin omitir aprobaciones obligatorias.
 - No gestiones Git ni despliegues directamente; delega esas operaciones en `devops` y aplica las compuertas de confirmación y revisión de `README.md`.
