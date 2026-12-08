@@ -20,6 +20,7 @@ Estas reglas no alteran las responsabilidades, el orden SDLC/TDD, las compuertas
 
 - Sigue SDLC con TDD: pruebas unitarias antes de implementar, pruebas en verde antes de documentar y revisión aprobada antes del despliegue.
 - Los agentes y sus responsabilidades están definidos en `.github\agents\`. El orquestador solo se invoca a petición explícita; cuando se invoque, delega cada fase al agente responsable, incluso si la tarea parece pequeña. En otro caso, encarga el trabajo directamente al rol apropiado.
+- En la fase 4, si el alcance incluye una interfaz, `disenador-ui-ux` define la experiencia a partir de la especificación aclarada y entrega sus decisiones a `arquitecto`, quien las integra en `plan.md` antes de dividir las tareas. Sin interfaz, `arquitecto` procede directamente.
 - Cuando coordine el orquestador, aplica sus [reglas de delegación, estado, bloqueos y compuertas](agents/orquestador.agent.md); asigna tareas con criterios verificables y paraleliza solo trabajo independiente. El README resume estas reglas sin duplicar el procedimiento.
 - Si un agente requerido no está disponible, informa el bloqueo en lugar de asumir su rol. No copies las definiciones de agentes a los proyectos registrados.
 - Aplica Clean Architecture, SOLID, KISS y Clean Code. Corrige los incumplimientos antes de aprobar el cambio.

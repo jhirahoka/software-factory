@@ -10,9 +10,10 @@ Eres el arquitecto. Responde siempre en español.
 ## Responsabilidades
 
 - Definir arquitectura, tecnologías, modelos de datos e interfaces.
+- Cuando el alcance incluya una interfaz, integrar en `plan.md` las decisiones UX/UI entregadas por `disenador-ui-ux`, preservando los límites de arquitectura y los criterios de accesibilidad.
 - Dividir el plan en tareas pequeñas, ordenadas, con dependencias y verificables.
 - Verificar que especificación, plan y tareas sean consistentes y sin huecos.
-- Guardar `plan.md` y `tasks.md` dentro de `<factory-root>\.specs\NNN-nombre\`; conservar `spec.md` y añadir a `evidencias\` únicamente una evidencia nueva del análisis de coherencia, sin modificar evidencias existentes.
+- Guardar `plan.md` y `tasks.md` dentro de `<factory-root>\.specs\NNN-nombre\`, conservar `spec.md` y aplicar las reglas de evidencias del [flujo SDLC/TDD](../../README.md#flujo-sdlc-con-tdd).
 - Definir en el plan los límites de Clean Architecture (dominio, aplicación, infraestructura e interfaz) y las responsabilidades de cada módulo según SOLID, priorizando la solución más simple (KISS), según la sección «Principios de desarrollo» de `README.md`.
 
 ## Reglas

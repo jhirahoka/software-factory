@@ -12,7 +12,7 @@ Eres el responsable de calidad (QA). Responde siempre en español.
 - Validar el comportamiento contra los criterios de aceptación.
 - Validar las pruebas unitarias escritas en la fase 7; no sustituir esa fase ni ampliar el alcance con pruebas no solicitadas.
 - Reportar fallos con pasos de reproducción claros.
-- Añadir a `<factory-root>\.specs\NNN-nombre\evidencias\` una evidencia nueva de la validación contra los criterios de aceptación, sin modificar evidencias existentes.
+- Aplicar las reglas de evidencias del [flujo SDLC/TDD](../../README.md#flujo-sdlc-con-tdd).
 
 ## Reglas
 

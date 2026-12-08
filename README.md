@@ -45,7 +45,7 @@ Si `documentador-codigo` detecta incumplimientos de estos principios al document
 | 1. Requisitos | Recopilar necesidades de stakeholders, priorizarlas y definir el alcance. |
 | 2. Especificación | Describir qué y por qué, con historias de usuario y criterios de aceptación. |
 | 3. Aclaración | Detectar y resolver ambigüedades y preguntas abiertas antes de planificar. |
-| 4. Plan y diseño | Definir arquitectura (según [Principios de desarrollo](#principios-de-desarrollo)), tecnologías, modelos de datos e interfaces. |
+| 4. Diseño y plan | Si el alcance incluye una interfaz, definir la experiencia de usuario —flujos, interacciones, estados, accesibilidad y dirección visual— (`disenador-ui-ux`); después, definir la arquitectura (según [Principios de desarrollo](#principios-de-desarrollo)), tecnologías, modelos de datos e interfaces (`arquitecto`), incorporando las decisiones UX relevantes en `plan.md`. Sin interfaz, el `arquitecto` procede directamente. |
 | 5. Tareas | Dividir el plan en tareas pequeñas, ordenadas, con dependencias y verificables. |
 | 6. Análisis de coherencia | Verificar que especificación, plan y tareas sean consistentes y sin huecos. |
 | 7. Pruebas unitarias | Escribir primero las pruebas unitarias del comportamiento esperado (deben fallar). |
@@ -61,7 +61,7 @@ Cada requerimiento se almacena en su propia carpeta numerada dentro de `.specs\`
 - `tasks.md`: tareas ordenadas, dependencias y criterios de verificación.
 - `evidencias\`: resultados verificables generados por las fases completadas.
 
-`analista-requisitos` redacta y guarda `spec.md`; `arquitecto` guarda `plan.md` y `tasks.md`, y verifica su coherencia con `spec.md`. Cada fase aporta a `evidencias\` únicamente una evidencia nueva, como resultados de pruebas, comprobaciones, revisión o despliegue. El `revisor` trabaja en solo lectura: comunica su decisión al llamador, quien encarga el registro de su evidencia a un agente con permiso de escritura. No se crean especificaciones ni evidencias sin un requerimiento aprobado; no se modifican evidencias existentes ni se crean o modifican fuera de la subcarpeta correspondiente al requisito.
+`analista-requisitos` redacta y guarda `spec.md`; cuando el alcance incluya una interfaz, `disenador-ui-ux` define la experiencia como insumo para el plan; `arquitecto` integra las decisiones UX relevantes, guarda `plan.md` y `tasks.md`, y verifica su coherencia con `spec.md`. Cada fase aporta a `evidencias\` únicamente una evidencia nueva, como resultados de pruebas, comprobaciones, revisión o despliegue. El `revisor` trabaja en solo lectura: comunica su decisión al llamador, quien encarga el registro de su evidencia a un agente con permiso de escritura. No se crean especificaciones ni evidencias sin un requerimiento aprobado; no se modifican evidencias existentes ni se crean o modifican fuera de la subcarpeta correspondiente al requisito.
 
 **Contexto de trabajo.** La fábrica es el contexto de orquestación. Su raíz (`<factory-root>`) es la carpeta de este repositorio, donde están `projects.json` y `.github\`. Los agentes pueden arrancar en la carpeta del proyecto activo: el código y los demás cambios pertenecen a ese proyecto. Las especificaciones pertenecen a la fábrica: su ubicación es siempre la ruta absoluta `<factory-root>\.specs\NNN-nombre\`, nunca una ruta relativa ni una carpeta dentro del proyecto activo. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta absoluta al agente.
 
@@ -77,7 +77,7 @@ Al coordinar, el orquestador delega por responsabilidad y encarga cada tarea con
 flowchart TD
     A[Requisitos] --> B[Especificación]
     B --> C[Aclaración]
-    C --> D[Plan y diseño]
+    C --> D[Diseño UX/UI y plan]
     D --> E[Tareas]
     E --> F{Análisis de coherencia}
     F -- Inconsistente --> D
@@ -108,6 +108,7 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 |---|---|---|
 | `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable; si no está disponible, informa el bloqueo en lugar de asumir su rol. |
 | `analista-requisitos` | 1–3 | Levanta requisitos, redacta la especificación y plantea preguntas de aclaración. |
+| `disenador-ui-ux` | 4 | Define flujos, interacciones, estados, accesibilidad y dirección visual como insumo para el plan técnico. |
 | `arquitecto` | 4–6 | Diseña el plan, divide tareas y verifica la coherencia entre especificación, plan y tareas. |
 | `desarrollador-angular` | 8 | Implementa funcionalidades en Angular hasta que las pruebas pasen; no escribe documentación técnica del código. |
 | `documentador-codigo` | 8, 11 | Documenta el código con JSDoc/TSDoc, añade comentarios solo para lógica no obvia y mantiene la documentación de arquitectura, módulos y ejemplos de uso. En `.ts` solo añade o edita comentarios; nunca cambia la lógica ni el código. |
@@ -156,7 +157,9 @@ flowchart TD
     C -->|Solo si se solicita| O[orquestador]
     C -->|Delegación directa| AR[analista-requisitos]
     O --> AR
-    AR -->|Especificación aclarada| AQ[arquitecto]
+    AR -->|Alcance con interfaz| DU[disenador-ui-ux]
+    AR -->|Sin interfaz| AQ[arquitecto]
+    DU -->|Decisiones UX/UI| AQ[arquitecto]
     AQ -->|Plan y tareas coherentes| PU[pruebas-unitarias]
     PU -->|Pruebas escritas| DA[desarrollador-angular]
     DA -->|Pruebas en verde| DK[documentador-codigo]
