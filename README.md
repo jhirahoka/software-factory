@@ -23,6 +23,8 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
 
+Al solicitar `commit <nombre del proyecto>`, busca primero el proyecto por `name` en `projects.json` y resuelve su `path` desde la raíz de la fábrica. El repositorio de trabajo debe ser el encontrado en esa ruta; no uses la fábrica ni `projects.json` como repositorio del commit. Antes de preparar el commit, verifica en la ruta del proyecto que existe un repositorio Git local y muestra su estado. Si no existe el proyecto o no contiene un repositorio Git local, informa el bloqueo y no actúes. Conserva las confirmaciones existentes: pide y confirma los archivos exactos y el mensaje Conventional Commit antes de ejecutar `git commit`.
+
 ## Principios de desarrollo
 
 Todo el código del proyecto sigue estos principios:
