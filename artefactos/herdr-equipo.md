@@ -23,6 +23,10 @@ hc ls --table        # agentes vivos, su ubicación (espacio / pestaña) y su es
 
 Antes de abrir nada, comprueba si ese agente ya está abierto en una pestaña del proyecto. Si existe, reutiliza la pestaña: no dupliques agentes ni abras otra instancia del orquestador.
 
+Toda delegación se realiza en la pestaña viva del agente responsable. Obtén su terminal con `hc ls --table` y envía el alcance con `hc send "<TERMINAL_AGENTE>" "<TAREA>"`. No delegues mediante una sesión aislada o una pestaña ajena al agente. Confirma que el agente respondió o está trabajando antes de pasar a otra fase.
+
+Al recibir «Despierta al equipo», usa el espacio activo reportado por `herdr-app status` como destino de todas las pestañas. No ejecutes `space.new`. Arranca cada pestaña en la carpeta raíz de la fábrica (`<factory-root>`), no en `path` del proyecto activo. Solo crea o reutiliza pestañas dentro del espacio activo.
+
 ## 2. Apertura del espacio y las pestañas por agente
 
 Abre solo los agentes de la fase en curso. Cada agente tiene su propia pestaña, aunque varios participen en la misma fase. Avanza a la siguiente fase cuando la anterior haya producido su resultado esperado.
@@ -74,11 +78,11 @@ Si el mod requiere propiedades, pásalas como objeto JSON con `--props`; sus cla
 herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "<MOD_INSTALADO>" --props '{"file":"C:\\ruta\\archivo.md"}'
 ```
 
-El `--pane` omitido usa el panel enfocado. Obtén los IDs reales con `herdr-app ls`; no los inventes ni reutilices de otra sesión. Comprueba con `hc read --lines 50 "<TERMINAL_AGENTE>"` que el agente arrancó en la carpeta del proyecto. Si no es así, repórtalo al orquestador y no continúes.
+El `--pane` omitido usa el panel enfocado. Obtén los IDs reales con `herdr-app ls`; no los inventes ni reutilices de otra sesión. Comprueba con `hc read --lines 50 "<TERMINAL_AGENTE>"` que el agente arrancó en la carpeta raíz de la fábrica. Si no es así, repórtalo al orquestador y no continúes.
 
 ## 3. Inicio del agente
 
-Inicia cada agente desde la carpeta del repositorio del proyecto. Sustituye `<AGENTE>` por el nombre exacto de la tabla de agentes del [README](../README.md#agentes):
+Inicia cada agente desde la carpeta raíz del repositorio de la fábrica, no desde la carpeta del proyecto activo. Sustituye `<AGENTE>` por el nombre exacto de la tabla de agentes del [README](../README.md#agentes):
 
 ```powershell
 $agentArgv = '["copilot","--agent","<AGENTE>","--autopilot","--yolo","--name","<AGENTE>"]'

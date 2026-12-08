@@ -129,7 +129,7 @@ En la fase 11, `documentador-codigo` actualiza solo la documentación de código
 
 El orquestador gestiona la ejecución de agentes en Herdr conforme a [sus reglas](.github/agents/orquestador.agent.md). La guía operativa única —inspección, apertura por fases, inicio, verificación y cierre— está en [Despertar el equipo de un proyecto en Herdr](artefactos/herdr-equipo.md).
 
-Cada agente usa una pestaña propia, sin duplicados. Si el usuario pide preparar todo el equipo antes de asignar y aclarar una especificación, déjalos en espera: esto no inicia fases ni permite planificar. La guía detalla este caso y las demás compuertas.
+Cada agente usa una pestaña propia, sin duplicados. Al pedir «Despierta al equipo», reutiliza el espacio activo de Herdr y crea o reutiliza las pestañas de agentes dentro de ese espacio, iniciadas en el entorno de la fábrica (`<factory-root>`); no crees un espacio nuevo. Para delegar una fase, identifica la terminal del agente responsable con `hc ls --table` y envíale la tarea con `hc send "<TERMINAL_AGENTE>" "<TAREA>"`; no uses una sesión aislada en lugar de su pestaña viva. Si el usuario pide preparar todo el equipo antes de asignar y aclarar una especificación, déjalos en espera: esto no inicia fases ni permite planificar. La guía detalla este caso y las demás compuertas.
 
 ## Proyectos registrados
 
