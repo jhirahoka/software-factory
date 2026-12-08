@@ -8,7 +8,7 @@ Escribe estas instrucciones en español. Usa `README.md` como referencia para SD
 - Los agentes y sus responsabilidades están definidos en `.github\agents\`. El orquestador solo se invoca a petición explícita; cuando se invoque, delega cada fase al agente responsable, incluso si la tarea parece pequeña. En otro caso, encarga el trabajo directamente al rol apropiado.
 - Si un agente requerido no está disponible, informa el bloqueo en lugar de asumir su rol. No copies las definiciones de agentes a los proyectos registrados.
 - Aplica Clean Architecture, SOLID, KISS y Clean Code. Corrige los incumplimientos antes de aprobar el cambio.
-- En Herdr, sigue `.github\agents\orquestador.agent.md` y `artefactos\herdr-equipo.md`. No dupliques agentes ni pestañas. Si se prepara el equipo antes de aclarar una especificación, déjalo en espera: no inicia fases ni elimina aprobaciones.
+- En Herdr, sigue `.github\agents\orquestador.agent.md` y `artefactos\herdr-equipo.md`. Al pedir «Despierta al equipo», reutiliza el espacio activo y arranca las pestañas de agentes en el entorno de la fábrica (`<factory-root>`); no crees un espacio nuevo. No dupliques agentes ni pestañas. Delegar trabajo a un agente significa enviarle la tarea con `hc send` a su terminal/pestaña viva; no uses sesiones aisladas como sustituto de la pestaña. Si se prepara el equipo antes de aclarar una especificación, déjalo en espera: no inicia fases ni elimina aprobaciones.
 
 ## Git y proyectos
 
