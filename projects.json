@@ -1,9 +1,8 @@
 [
-    {
-        "name": "test005",
-        "description": "",
-        "technologies": [],
-        "path": "../projects/test005",
-        "repository": ""
-    }
+  {
+    "name": "test004",
+    "path": "../projects/test004",
+    "repository": "",
+    "active": true
+  }
 ]

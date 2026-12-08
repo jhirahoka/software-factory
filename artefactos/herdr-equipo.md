@@ -2,28 +2,37 @@
 
 Pasos de uso para abrir los agentes de la fábrica en Herdr y dejarlos listos para un proyecto (p. ej. `example8`).
 
-Las reglas de pestañas y agentes están en [orquestador.agent.md](../.github/agents/orquestador.agent.md), sección «Ejecución en Herdr», y en el [README](../README.md), sección «Ejecución de agentes en Herdr». Esta guía solo describe los pasos.
+Esta es la guía operativa única para decidir la disponibilidad de Herdr, delegar, preparar pestañas y agentes, verificar y cerrar el equipo. El [orquestador](../.github/agents/orquestador.agent.md) y el [README](../README.md) remiten aquí sin duplicar el procedimiento.
 
 Los marcadores `<...>` son placeholders: se sustituyen por valores de la sesión actual.
 
 ## Antes de empezar
 
-- Herdr debe estar abierto (`herdr-app`). Los terminales los mantiene `hc` y siguen vivos si se cierra la ventana.
-- Los IDs de espacios, pestañas, paneles y terminales son **temporales**. Obtenlos en cada sesión con `herdr-app ls` y `hc ls --table`. No reutilices IDs de sesiones anteriores ni los supongas.
-- Herdr despierta el equipo de agentes de la fábrica en el contexto del proyecto. La carpeta (`path` en `projects.json`, p. ej. `..\projects\example8`, relativa a la fábrica) debe existir. Para registrar el proyecto se exige además un repositorio Git local, según [Proyectos registrados](../README.md#proyectos-registrados). No se copian las definiciones de agentes al proyecto.
+- Que los comandos estén instalados no demuestra que Herdr esté disponible. Comprueba el estado real de la aplicación con `herdr-app status` y `herdr-app ls`.
+- Herdr está disponible cuando `herdr-app status` confirma que la aplicación/instancia está en ejecución; no se requiere que ya exista un espacio o una pestaña utilizable. Herdr no está disponible solo cuando el estado informa explícitamente que la aplicación/instancia no se ejecuta o no hay conexión con ella. La falta de espacio o de pestaña válida es un bloqueo de delegación, no prueba de que Herdr no esté disponible. Si los comandos no se pueden ejecutar, la inspección falla o el estado es ambiguo, informa el bloqueo: no uses el método alternativo.
+- Si Herdr está disponible, delega exclusivamente con `hc send` a la terminal viva del agente responsable en su pestaña existente. Si no hay una pestaña viva válida o falla el envío, informa el bloqueo y no delegues por una sesión aislada ni por un task/subagent alternativo. Solo si Herdr está confirmado como no disponible se permite el método alternativo de delegación de la plataforma, respetando los roles de la [tabla de agentes](../README.md#agentes).
+- Los IDs de espacios, pestañas, paneles y terminales son **temporales**. Obtenlos de nuevo en cada sesión; no reutilices IDs anteriores ni los supongas.
+- Herdr ejecuta agentes de la fábrica en el contexto del proyecto. La carpeta (`path` en `projects.json`, p. ej. `..\projects\example8`, relativa a la fábrica) debe existir. Para registrar el proyecto se exige además un repositorio Git local, según [Proyectos registrados](../README.md#proyectos-registrados). No se copian las definiciones de agentes al proyecto.
 
-## 1. Inspección inicial
+## 1. Inspección antes de delegar
+
+Ejecuta estas comprobaciones antes de cada delegación y en este orden:
 
 ```powershell
-herdr-app status     # ventana, espacio y pestaña enfocados; "errors" debe estar vacío
-herdr-app ls         # espacios, pestañas y terminales abiertos
-herdr-app commands   # comandos disponibles y sus argumentos; consultar antes de usar "do"
-hc ls --table        # agentes vivos, su ubicación (espacio / pestaña) y su estado
+herdr-app status     # estado real de la instancia/sesión y errores reportados
+herdr-app ls         # espacios, pestañas y terminales presentes
+hc ls --table        # agentes vivos, ubicación (espacio / pestaña) y estado
 ```
 
-Antes de abrir nada, comprueba si ese agente ya está abierto en una pestaña del proyecto. Si existe, reutiliza la pestaña: no dupliques agentes ni abras otra instancia del orquestador.
+Decide la disponibilidad solo con el estado en vivo descrito arriba, nunca por la instalación de los comandos. Después, valida que `hc ls --table` muestre vivo al agente del rol responsable y que su ubicación corresponda a su pestaña existente en el entorno esperado. Reutiliza esa pestaña; no dupliques agentes ni abras otra instancia del orquestador. Envía la tarea y comprueba la respuesta o que el agente está trabajando antes de avanzar:
 
-Toda delegación se realiza en la pestaña viva del agente responsable. Obtén su terminal con `hc ls --table` y envía el alcance con `hc send "<TERMINAL_AGENTE>" "<TAREA>"`. No delegues mediante una sesión aislada o una pestaña ajena al agente. Confirma que el agente respondió o está trabajando antes de pasar a otra fase.
+```powershell
+hc send "<TERMINAL_AGENTE>" "<TAREA>"
+```
+
+Si Herdr está disponible pero no existe esa terminal viva válida, si hay errores que impiden verificarla o si `hc send` falla, bloquea la delegación e informa el motivo al llamador. No abras una pestaña nueva ni recurras a una sesión aislada o task/subagent alternativo para sortear ese bloqueo. El aprovisionamiento de pestañas descrito más abajo solo aplica cuando el usuario pide «Despierta al equipo». Si Herdr está confirmado como no disponible, delega por el método alternativo de la plataforma al agente del rol definido para la fase.
+
+Consulta los comandos y sus argumentos con `herdr-app commands` cuando sea necesario antes de usar `herdr-app do`.
 
 Al recibir «Despierta al equipo», usa el espacio activo reportado por `herdr-app status` como destino de todas las pestañas. No ejecutes `space.new`: si no hay un espacio activo utilizable, informa el bloqueo al orquestador. Arranca cada pestaña en la carpeta raíz de la fábrica (`<factory-root>`), no en `path` del proyecto activo. Solo crea o reutiliza pestañas dentro del espacio activo. Esta regla corresponde a «Despierta al equipo»; para el contexto de arranque ordinario de agentes, aplica la distinción descrita en [Flujo SDLC con TDD](../README.md#flujo-sdlc-con-tdd).
 

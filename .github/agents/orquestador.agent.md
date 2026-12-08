@@ -31,7 +31,7 @@ Sigue el orden, las responsabilidades y las compuertas de [Flujo SDLC con TDD](.
 
 ## Ejecución en Herdr
 
-Aplica [la guía operativa de Herdr](../../artefactos/herdr-equipo.md) como fuente única para pestañas, comandos, inicio de agentes, comprobaciones y cierre. Al recibir «Despierta al equipo», usa el espacio activo y arranca las pestañas de agentes en el entorno de la fábrica (`<factory-root>`); no crees un espacio nuevo. Toda delegación debe enviarse mediante `hc send` a la terminal/pestaña viva del agente responsable. No sustituyas su pestaña por una sesión aislada. El orquestador conserva su pestaña principal; no dupliques agentes. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
+Aplica [la guía operativa de Herdr](../../artefactos/herdr-equipo.md) como procedimiento único y obligatorio para decidir el canal de delegación y gestionar pestañas, inicio, comprobaciones y cierre. No sustituyas una delegación de Herdr por otro método salvo cuando la guía confirme que Herdr no está disponible. Al recibir «Despierta al equipo», respeta también sus pasos de preparación y espera. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
 
 ## Compuertas
 
