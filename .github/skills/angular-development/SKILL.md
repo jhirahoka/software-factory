@@ -5,7 +5,7 @@ description: Reglas de desarrollo seguro, manipulación del DOM, desarrollo reac
 
 # Skill: Desarrollo Angular
 
-Reglas que aplica el agente `desarrollador-angular` al implementar código Angular. Complementan los «Principios de desarrollo» de `README.md` (Clean Architecture, SOLID, KISS y Clean Code); no los sustituyen.
+Reglas que aplica el agente `desarrollador-angular` al implementar código Angular. Complementan los [principios de desarrollo](../principios-desarrollo/SKILL.md) (Clean Architecture, SOLID, KISS y Clean Code); no los sustituyen.
 
 ## Desarrollo seguro
 

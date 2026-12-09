@@ -5,7 +5,7 @@ description: Reglas de estilo para pruebas unitarias, agnósticas al framework, 
 
 # Skill: Pruebas unitarias
 
-Reglas de estilo que aplican los agentes de pruebas al escribir o revisar pruebas unitarias. Complementan los «Principios de desarrollo» de `README.md` (Clean Code, KISS); no los sustituyen.
+Reglas de estilo que aplican los agentes de pruebas al escribir o revisar pruebas unitarias. Complementan los [principios de desarrollo](../principios-desarrollo/SKILL.md) (Clean Code, KISS); no los sustituyen.
 
 Estas reglas son agnósticas al framework concreto. Adapta los ejemplos a las utilidades de mocking y spies permitidas en el alcance, sin introducir frameworks no autorizados.
 

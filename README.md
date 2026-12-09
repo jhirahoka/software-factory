@@ -29,7 +29,12 @@ Las reglas reutilizables están separadas del resumen público:
 
 ## Configuración de la fábrica
 
-`settings.json` en la raíz controla dos opciones booleanas: `herdr` permite abrir pestañas nuevas para agentes delegados; `ux-designer` incluye `disenador-ui-ux` en fase 4 cuando el alcance tiene interfaz. Con `herdr: false` no se abren pestañas nuevas; con `ux-designer: false` el arquitecto procede directamente.
+`settings.json` en la raíz controla dos opciones booleanas:
+
+| Opción | `true` | `false` |
+|---|---|---|
+| `herdr` | Permite abrir pestañas nuevas para agentes delegados; la coordinación sigue la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
+| `ux-designer` | `disenador-ui-ux` participa en la fase 4 cuando el alcance incluye interfaz. | `arquitecto` procede directamente. |
 
 ## Control de versiones
 
@@ -37,21 +42,28 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 - Commits: `<tipo>(<ámbito opcional>): <descripción>`, con el mensaje en inglés, por ejemplo `feat(auth): add login`. El título y el ámbito, si corresponde, se infieren de los diffs de los archivos que se incluirán. Tipos habituales: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci` y `chore`. Los cambios incompatibles se indican con `!` o `BREAKING CHANGE:` en el pie.
 - `main` contiene las versiones publicadas; `develop` integra el trabajo para la próxima versión.
-- `feature/<nombre>` parte de `develop` y se integra de vuelta en `develop`.
-- `release/<versión>` parte de `develop` y se integra en `main` y `develop`.
-- `hotfix/<nombre>` parte de `main` y se integra en `main` y `develop`.
+
+| Rama | Parte de | Se integra en |
+|---|---|---|
+| `feature/<nombre>` | `develop` | `develop` |
+| `release/<versión>` | `develop` | `main` y `develop` |
+| `hotfix/<nombre>` | `main` | `main` y `develop` |
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
 
-El procedimiento operativo detallado corresponde al [skill de DevOps](.github/skills/devops/SKILL.md).
-
-Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `projects.json` y usa su repositorio local. La ejecución detallada sigue el [skill de DevOps](.github/skills/devops/SKILL.md).
+Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en el [skill de DevOps](.github/skills/devops/SKILL.md).
 
 ## Principios de desarrollo
 
 Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code**. El procedimiento completo y la aplicación por rol están en el [skill de principios de desarrollo](.github/skills/principios-desarrollo/SKILL.md).
 
-`arquitecto` define límites y responsabilidades; `desarrollador-angular` los aplica; `pruebas-unitarias` los aplica a las pruebas; y `revisor` verifica su cumplimiento. Si `documentador-codigo` detecta un incumplimiento, devuelve el hallazgo al llamador antes de QA y revisión.
+| Rol | Función |
+|---|---|
+| `arquitecto` | Define límites y responsabilidades. |
+| `desarrollador-angular` | Los aplica al implementar. |
+| `pruebas-unitarias` | Los aplica a las pruebas. |
+| `documentador-codigo` | Si detecta un incumplimiento, lo devuelve al llamador antes de QA y revisión; no corrige código. |
+| `revisor` | Verifica su cumplimiento. |
 
 ## Flujo SDLC con TDD
 
@@ -69,15 +81,11 @@ Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
-Cada requerimiento aprobado tiene una carpeta numerada dentro de `.specs\` en la fábrica, por ejemplo `<factory-root>\.specs\001-nombre\`, con `spec.md`, `plan.md`, `tasks.md` y `evidencias\`. Las reglas completas de ubicación, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.github/skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.github/skills/sdlc-tdd/SKILL.md).
+**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado tiene una carpeta numerada, por ejemplo `<factory-root>\.specs\001-nombre\` (ruta absoluta), con `spec.md`, `plan.md`, `tasks.md` y `evidencias\`. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
 
-El procedimiento operativo complementario está en el [skill de documentación y especificaciones](.github/skills/documentacion-especificaciones/SKILL.md).
+Ante un nuevo requerimiento, se valida el objetivo y el alcance contra [la plantilla](templates/requirement.json), se aclaran los datos faltantes y no se avanza con preguntas abiertas ni criterios de aceptación pendientes de definir y verificar.
 
-**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y se guardan en la ruta absoluta `<factory-root>\.specs\NNN-nombre\`, nunca dentro del proyecto. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
-
-Ante un nuevo requerimiento, valida el objetivo y el alcance contra [la plantilla](templates/requirement.json), aclara los datos faltantes y no avances con preguntas abiertas ni criterios de aceptación pendientes de definir y verificar. El procedimiento detallado está en el skill de documentación y especificaciones indicado arriba.
-
-Al coordinar, el orquestador delega por responsabilidad y encarga cada tarea con objetivo, alcance, contexto necesario y criterios verificables. Usa los artefactos del requerimiento aprobado como fuentes de estado, respeta las dependencias y compuertas, y devuelve los fallos al responsable sin inventar resultados. Solo paraleliza trabajo independiente; escala preguntas abiertas o autorizaciones pendientes y comunica una entrega breve con resultados, pruebas, bloqueos y riesgos. Las reglas de coordinación están en [.github/agents/orquestador.agent.md](.github/agents/orquestador.agent.md).
+Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.github/skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.github/skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.github/agents/orquestador.agent.md).
 
 ## Diagrama de flujo
 
@@ -129,7 +137,7 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 | `devops` | 10–11 | Administra Git (ramas, commits, push y PRs), despliega, define la reversión, monitorea y mantiene la documentación operativa. |
 | `documentador` | 8 | Mantiene el README, la documentación general y las guías de uso del proyecto; actúa después de `documentador-codigo` y antes de QA y devops. Enlaza la documentación de código de `documentador-codigo` sin copiarla. |
 
-Los modelos y las herramientas se configuran en el frontmatter de cada agente en `.github\agents\`; ese frontmatter es la fuente de verdad y no se replica aquí. El `orquestador` omite `tools` para conservar acceso a todas las herramientas. En `revisor`, `shell` no proporciona aislamiento de solo lectura; sigue sujeto a las reglas existentes de solo lectura.
+Los modelos y las herramientas se configuran en el frontmatter de cada agente en `.github\agents\`; ese frontmatter es la fuente de verdad y no se replica aquí. El `orquestador` omite `tools` para conservar acceso a todas las herramientas. El `revisor` es de solo lectura.
 
 ### Reparto de la documentación
 
@@ -146,7 +154,7 @@ Las fases y los límites de cada responsable figuran en la [tabla de agentes](#a
 
 ## Ejecución de agentes en Herdr
 
-El orquestador gestiona la ejecución de agentes en Herdr conforme a [sus reglas](.github/agents/orquestador.agent.md). La disponibilidad de Herdr determina el canal de delegación; aplica el procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera.
+El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.github/agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr: true`, la disponibilidad de Herdr determina el canal de delegación; con `herdr: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
 
 ## Proyectos registrados
 

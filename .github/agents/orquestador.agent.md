@@ -22,12 +22,17 @@ Sigue el skill [`sdlc-tdd`](../skills/sdlc-tdd/SKILL.md) y el resumen público d
 - Usar especificación, plan, tareas y evidencias del requerimiento aprobado como fuentes de estado; no crear artefactos para requerimientos no aprobados ni inventar resultados.
 - Si una fase falla, registrar el bloqueo y devolver la corrección al agente responsable; no avanzar hasta resolverlo.
 - Escalar al usuario las preguntas abiertas y decisiones que requieran autorización; conservar las confirmaciones obligatorias descritas en el README.
-- Gestionar las pestañas y paneles de Herdr sin abrir otra instancia del orquestador ni duplicar agentes.
-- Recibir por `hc send` los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias.
+- Con `herdr: true`, gestionar las pestañas y paneles de Herdr sin abrir otra instancia del orquestador ni duplicar agentes.
+- Recoger los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias: con coordinación en Herdr (`herdr: true` y Herdr disponible) los reciben por `hc send` según la guía operativa; en sesión (`herdr: false`), por el canal de delegación, es decir, el informe o la respuesta del agente delegado.
 
 ## Ejecución en Herdr
 
-Aplica [la guía operativa de Herdr](../../guides/herdr-equipo.md) como procedimiento único y obligatorio para decidir el canal de delegación y gestionar pestañas, inicio, comprobaciones y cierre. No sustituyas una delegación de Herdr por otro método salvo cuando la guía confirme que Herdr no está disponible. Al recibir «Despierta al equipo», respeta también sus pasos de preparación y espera. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
+| `herdr` en `settings.json` | Comportamiento |
+|---|---|
+| `false` | Delega al rol responsable mediante agentes de la sesión (task/subagent de la plataforma); no abras pestañas nuevas de Herdr ni bloquees la delegación por tener la bandera desactivada. |
+| `true` | Aplica [la guía operativa de Herdr](../../guides/herdr-equipo.md) como procedimiento único y obligatorio para decidir el canal de delegación y gestionar pestañas, inicio, comprobaciones y cierre. No sustituyas una delegación de Herdr por otro método salvo cuando la guía confirme que Herdr no está disponible. |
+
+Al recibir «Despierta al equipo», respeta también los pasos de preparación y espera de la guía. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
 
 ## Compuertas
 

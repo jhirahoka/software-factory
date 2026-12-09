@@ -32,14 +32,16 @@ Aplica este flujo a requerimientos aprobados. Las especificaciones son artefacto
 
 ## Responsabilidades
 
-- `analista-requisitos`: fases 1-3 y `spec.md`.
-- `disenador-ui-ux`: fase 4 de UX/UI solo si `settings.json` contiene `"ux-designer": true` y el alcance incluye interfaz.
-- `arquitecto`: fases 4-6 y `plan.md`, `tasks.md`.
-- `pruebas-unitarias`: fase 7.
-- `desarrollador-angular`: fase 8.
-- `documentador-codigo`, luego `documentador`: fase 8 de documentación.
-- `qa` y `revisor`: fase 9.
-- `devops`: fases 10-11.
+| Agente | Fases y artefactos |
+|---|---|
+| `analista-requisitos` | 1-3; `spec.md` |
+| `disenador-ui-ux` | 4 (UX/UI), solo si `settings.json` contiene `"ux-designer": true` y el alcance incluye interfaz |
+| `arquitecto` | 4-6; `plan.md`, `tasks.md` |
+| `pruebas-unitarias` | 7 |
+| `desarrollador-angular` | 8 (implementación) |
+| `documentador-codigo`, luego `documentador` | 8 (documentación, antes de QA) |
+| `qa` y `revisor` | 9 |
+| `devops` | 10-11 |
 
 ## Artefactos
 
