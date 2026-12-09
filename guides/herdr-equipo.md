@@ -1,61 +1,64 @@
 # Despertar el equipo de un proyecto en Herdr
 
-Pasos de uso para abrir los agentes de la fábrica en Herdr y dejarlos listos para un proyecto (p. ej. `example8`).
+Guía operativa única para elegir el canal de delegación, preparar, verificar y cerrar el equipo. El [orquestador](../.github/agents/orquestador.agent.md) y el [README](../README.md) remiten aquí sin duplicar el procedimiento.
 
-Esta es la guía operativa única para decidir la disponibilidad de Herdr, delegar, preparar pestañas y agentes, verificar y cerrar el equipo. El [orquestador](../.github/agents/orquestador.agent.md) y el [README](../README.md) remiten aquí sin duplicar el procedimiento.
-
-Los marcadores `<...>` son placeholders: se sustituyen por valores de la sesión actual.
+Los marcadores `<...>` se sustituyen por valores de la sesión actual.
 
 ## Antes de empezar
 
-- Lee `settings.json` en la raíz de la fábrica. Solo si `herdr` es `true` puedes abrir pestañas nuevas para agentes delegados; si es `false`, no abras pestañas nuevas. Cuando no esté permitido abrirlas, reutiliza agentes vivos y pestañas existentes si la guía lo permite; si no hay un canal válido, informa el bloqueo.
-- Que los comandos estén instalados no demuestra que Herdr esté disponible. Comprueba el estado real de la aplicación con `herdr-app status` y `herdr-app ls`.
-- Herdr está disponible cuando `herdr-app status` confirma que la aplicación/instancia está en ejecución; no se requiere que ya exista un espacio o una pestaña utilizable. Herdr no está disponible solo cuando el estado informa explícitamente que la aplicación/instancia no se ejecuta o no hay conexión con ella. La falta de espacio o de pestaña válida es un bloqueo de delegación, no prueba de que Herdr no esté disponible. Si los comandos no se pueden ejecutar, la inspección falla o el estado es ambiguo, informa el bloqueo: no uses el método alternativo.
-- Si Herdr está disponible, delega exclusivamente con `hc send` a la terminal viva del agente responsable, reutilizando su pestaña existente. Si no existe una pestaña válida y `herdr` está activo, puedes abrir una pestaña para ese agente y continuar; si está inactivo, informa el bloqueo y no abras una pestaña nueva ni recurras a una sesión aislada o task/subagent alternativo. Solo si Herdr está confirmado como no disponible se permite el método alternativo de delegación de la plataforma, respetando los roles de la [tabla de agentes](../README.md#agentes).
-- Los IDs de espacios, pestañas, paneles y terminales son **temporales**. Obtenlos de nuevo en cada sesión; no reutilices IDs anteriores ni los supongas.
-- Herdr ejecuta agentes de la fábrica en el contexto del proyecto. La carpeta (`path` en `projects.json`, p. ej. `..\projects\example8`, relativa a la fábrica) debe existir. Para registrar el proyecto se exige además un repositorio Git local, según [Proyectos registrados](../README.md#proyectos-registrados). No se copian las definiciones de agentes al proyecto.
+- Usa los roles de la [tabla de agentes](../README.md#agentes). No dupliques agentes ni abras otra instancia del orquestador.
+- La carpeta del proyecto (`path` en `projects.json`, relativa a la fábrica) debe existir. Su registro exige Git local según [Proyectos registrados](../README.md#proyectos-registrados). No copies definiciones de agentes al proyecto.
+- Conserva alcance, fases, compuertas SDLC/TDD y aprobaciones, independientemente del canal de delegación.
 
 ## 1. Inspección antes de delegar
 
-Ejecuta estas comprobaciones antes de cada delegación y en este orden:
+Lee `settings.json` antes de cada delegación y decide el canal:
+
+| Configuración y estado | Acción |
+|---|---|
+| `herdr: false` | Delega al rol responsable mediante agentes de la sesión (task/subagent), sin abrir pestañas ni inspeccionar Herdr. Su disponibilidad no bloquea esta delegación. |
+| `herdr: true`, Herdr disponible | Usa exclusivamente `hc send` a la terminal viva del responsable. Reutiliza su pestaña válida; si falta, prepárala en el espacio activo según la sección 2. |
+| `herdr: true`, Herdr explícitamente no disponible | Delega al mismo rol mediante el método alternativo de la plataforma. |
+| `herdr: true`, inspección fallida o estado ambiguo | Informa el bloqueo; no uses el método alternativo. |
+
+Con `herdr: true`, inspecciona en este orden:
 
 ```powershell
-herdr-app status     # estado real de la instancia/sesión y errores reportados
-herdr-app ls         # espacios, pestañas y terminales presentes
-hc ls --table        # agentes vivos, ubicación (espacio / pestaña) y estado
+herdr-app status     # estado real de la instancia/sesión y errores
+herdr-app ls         # espacios, pestañas y terminales
+hc ls --table        # agentes vivos, ubicación y estado
 ```
 
-Decide la disponibilidad solo con el estado en vivo descrito arriba, nunca por la instalación de los comandos. Después, valida que `hc ls --table` muestre vivo al agente del rol responsable y que su ubicación corresponda a su pestaña existente en el entorno esperado. Reutiliza esa pestaña; no dupliques agentes ni abras otra instancia del orquestador. Envía la tarea y comprueba la respuesta o que el agente está trabajando antes de avanzar:
+Decide la disponibilidad por `herdr-app status`, no por tener los comandos instalados:
 
-```powershell
-hc send "<TERMINAL_AGENTE>" "<TAREA>"
-```
+| Estado observado | Interpretación |
+|---|---|
+| Aplicación/instancia en ejecución | Disponible, aunque aún no haya espacio o pestaña utilizable |
+| Estado explícito de aplicación detenida o sin conexión | No disponible |
+| Falta de espacio o terminal válida con la aplicación disponible | No demuestra indisponibilidad; prepara la pestaña si es posible o informa el bloqueo, sin habilitar task/subagent alternativo |
+| Comandos no ejecutables, inspección fallida o estado ambiguo | Bloqueo de inspección; no demuestra indisponibilidad |
 
-Si Herdr está disponible pero no existe esa terminal viva válida, aplica el ajuste `herdr`: si está activo, abre una pestaña nueva para el agente responsable en el espacio activo; si está inactivo, bloquea la delegación e informa el motivo al llamador. No uses una sesión aislada o task/subagent alternativo para sortear un bloqueo cuando Herdr está disponible. Si Herdr está confirmado como no disponible, delega por el método alternativo de la plataforma al agente del rol definido para la fase.
+Valida con `hc ls --table` que el responsable esté vivo en la pestaña y entorno esperados. Los IDs de espacios, pestañas, paneles y terminales son **temporales**: obtén los actuales, no los inventes ni reutilices de otra sesión. Consulta `herdr-app commands` si necesitas confirmar argumentos de `herdr-app do`.
 
-Consulta los comandos y sus argumentos con `herdr-app commands` cuando sea necesario antes de usar `herdr-app do`.
-
-Al recibir «Despierta al equipo», usa el espacio activo reportado por `herdr-app status` como destino de todas las pestañas. No ejecutes `space.new`: si no hay un espacio activo utilizable, informa el bloqueo al orquestador. Arranca cada pestaña en la carpeta raíz de la fábrica (`<factory-root>`), no en `path` del proyecto activo. Solo crea o reutiliza pestañas dentro del espacio activo. Respeta el flag `herdr`: si está inactivo, no crees pestañas nuevas aunque se haya solicitado preparar el equipo; informa qué agentes no pudieron prepararse.
+Por cualquier canal, comprueba la respuesta o el estado de trabajo antes de avanzar y recoge resultados, bloqueos y permisos por ese mismo canal.
 
 ## 2. Apertura del espacio y las pestañas por agente
 
-Abre pestañas nuevas solo si `settings.json` tiene `herdr: true`. Si está en `false`, no abras pestañas nuevas; reutiliza pestañas válidas existentes o informa el bloqueo según corresponda. Cuando esté permitido abrirlas, abre solo los agentes de la fase en curso. Cada agente tiene su propia pestaña, aunque varios participen en la misma fase. Avanza a la siguiente fase cuando la anterior haya producido su resultado esperado.
+Con `herdr: false`, prepara al equipo mediante agentes de la sesión, sin depender de pestañas existentes. Los comandos Herdr siguientes solo aplican al flujo `herdr: true` disponible.
+
+En el flujo normal, prepara solo a los responsables de la fase actual; avanza cuando la anterior produzca el resultado esperado. En Herdr, cada agente tiene su propia pestaña, aunque compartan fase.
 
 ### Preparar todo el equipo y dejarlo en espera
 
-Si el usuario pide despertar a todos los agentes antes de asignar o aclarar una especificación, puedes abrir o reutilizar una pestaña para cada agente único de la [tabla de agentes](../README.md#agentes) solo si `herdr` está activo. Si no está activo, no abras pestañas nuevas; conserva las existentes y comunica cualquier bloqueo. El orquestador permanece en su pestaña principal; no abras otra instancia.
-
-Envía a cada agente que admita mensajes una instrucción explícita de espera, por ejemplo:
+Si el usuario pide «Despierta al equipo» antes de asignar o aclarar una especificación, prepara cada agente único de la tabla del README por el canal configurado. No inicies ninguna fase ni inventes una especificación. Envía a cada agente que admita mensajes:
 
 ```text
 El equipo está preparado en espera. No inicies tu fase, no redactes ni supongas una especificación, y no crees planes, tareas, pruebas ni cambios. Espera a que el usuario asigne y aclare la especificación y a que el orquestador te indique explícitamente tu fase. Se mantienen todas las compuertas SDLC/TDD y aprobaciones.
 ```
 
-Esta preparación solo deja los agentes disponibles; no inicia requisitos, planificación ni ninguna otra fase. No inventes una especificación. Cuando el usuario asigne y aclare una, continúa con la apertura y ejecución normal por fases, respetando todas las compuertas.
+Con Herdr, usa exclusivamente el espacio activo de `herdr-app status`; no ejecutes `space.new`. Sin espacio activo utilizable, informa el bloqueo al orquestador. Crea o reutiliza allí las pestañas y arráncalas en `<factory-root>`, no en `path` del proyecto. El orquestador permanece en su pestaña principal.
 
-En PowerShell, usa pares `--argumento valor` para `herdr-app do`. Pasa `--argv` y `--props` como JSON entre comillas simples; duplica las barras invertidas de las rutas dentro del JSON. Escribe los booleanos como `false` sin comillas y los IDs como cadenas.
-
-En «Despierta al equipo», toma el ID del espacio activo de `herdr-app status` y usa la raíz de la fábrica como carpeta de inicio. Crea allí una pestaña para cada agente que falte:
+En PowerShell, usa pares `--argumento valor`. Pasa `--argv` y `--props` como JSON entre comillas simples, con barras invertidas duplicadas en rutas, booleanos sin comillas e IDs como cadenas:
 
 ```powershell
 $factoryRoot = 'C:\ruta\a\la\fábrica'
@@ -64,101 +67,89 @@ $agentArgv = '["copilot","--agent","analista-requisitos","--autopilot","--yolo",
 herdr-app do tab.new --space $activeSpaceId --name "analista-requisitos" --folder $factoryRoot --argv $agentArgv --focus false
 ```
 
-Para iniciar otro agente, crea otra pestaña con el nombre de ese agente; no lo añadas como panel de un agente existente:
-
-```powershell
-$architectArgv = '["copilot","--agent","arquitecto","--autopilot","--yolo","--name","arquitecto"]'
-herdr-app do tab.new --space $activeSpaceId --name "arquitecto" --folder $factoryRoot --argv $architectArgv --focus false
-```
-
-`pane.split` no se usa para iniciar agentes. Puede dividir un panel para mostrar un mod en un panel contiguo. Este ejemplo usa `file-explorer`, instalado en esta máquina y sin propiedades adicionales:
+Repite para cada agente que falte, sustituyendo su nombre en `--name` y `--argv`. No uses `pane.split` para iniciar agentes: solo para mostrar un mod instalado en un panel contiguo, por ejemplo `file-explorer` (instalado en esta máquina, sin propiedades adicionales):
 
 ```powershell
 herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "file-explorer"
-```
-
-Si el mod requiere propiedades, pásalas como objeto JSON con `--props`; sus claves dependen del mod:
-
-```powershell
 herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "<MOD_INSTALADO>" --props '{"file":"C:\\ruta\\archivo.md"}'
 ```
 
-El `--pane` omitido usa el panel enfocado. Obtén los IDs reales con `herdr-app ls`; no los inventes ni reutilices de otra sesión. Comprueba con `hc read --lines 50 "<TERMINAL_AGENTE>"` que el agente arrancó en la carpeta raíz de la fábrica. Si no es así, repórtalo al orquestador y no continúes.
+Las claves de `--props` dependen del mod; omitir `--pane` usa el panel enfocado. Obtén los IDs con `herdr-app ls`. Comprueba con `hc read --lines 50 "<TERMINAL_AGENTE>"` que el agente arrancó en la raíz de la fábrica; de lo contrario, informa al orquestador y no continúes.
 
 ## 3. Parámetros de inicio
 
-Usa en `--argv` el nombre exacto del agente indicado en la [tabla del README](../README.md#agentes), tanto para `--agent` como para `--name`. `--autopilot --yolo` no sustituye la confirmación explícita del usuario para commits, push y PR. No abras otra instancia del orquestador.
+En `--argv`, usa el nombre exacto de la tabla del README para `--agent` y `--name`. `--autopilot --yolo` no sustituye las confirmaciones explícitas del usuario para commits, push y PR del [skill DevOps](../.github/skills/devops/SKILL.md#confirmaciones-obligatorias).
 
 ## 4. Instrucciones iniciales con `hc send`
 
-Tras arrancar cada agente, comprueba con `hc read` que su programa está listo. Después envíale las instrucciones iniciales con `hc send`:
+Por cualquier canal, la instrucción inicial debe indicar:
+
+| Dato | Regla |
+|---|---|
+| Responsable y contexto | Agente, proyecto y fase asignada; trabajar solo en esa fase |
+| Especificación | Ruta absoluta `<factory-root>\.specs\<NNN-nombre>\` de la especificación aclarada, nunca relativa al proyecto |
+| Escritura de especificaciones | Solo en `<factory-root>\.specs\`, nunca en el proyecto |
+| Levantamiento sin especificación | Solo si se asignó explícitamente a `analista-requisitos`: consultar al usuario y plantear preguntas, sin inventar requisitos |
+| Bloqueos y permisos | Devolverlos al llamador por el canal de delegación |
+
+En Herdr, comprueba primero con `hc read` que el programa esté listo; después envía las instrucciones completas:
 
 ```powershell
 hc read --lines 50 "<TERMINAL_AGENTE>"
-hc send "<TERMINAL_AGENTE>" 'Lee la especificación aclarada y trabaja solo en la fase asignada.'
+hc send "<TERMINAL_AGENTE>" "<INSTRUCCIONES_INICIALES>"
 ```
 
-`hc send` pega el texto y pulsa Enter. Una instrucción inicial válida indica:
+`hc send` pega el texto y pulsa Enter. El agente remite bloqueos y permisos al orquestador con `hc send "<TERMINAL_ORQUESTADOR>" "<MENSAJE>"`. Excepción: `documentador-codigo` no ejecuta comandos; deja los mensajes en su informe y el llamador los recoge con `hc read`.
 
-- El agente y el proyecto.
-- Que lea la especificación aclarada en `<factory-root>\.specs\<NNN-nombre>\`, con la ruta absoluta de la raíz de la fábrica (no del proyecto). Si el usuario asignó explícitamente a `analista-requisitos` el levantamiento de requisitos y aún no hay especificación, indícale que consulte al usuario y plantee preguntas; no inventes requisitos en la instrucción.
-- Que escriba las especificaciones solo en `<factory-root>\.specs\`, nunca en el proyecto.
-- Que trabaje solo en su fase.
-- Que remita bloqueos y solicitudes de permiso al orquestador con `hc send "<TERMINAL_ORQUESTADOR>"`. `documentador-codigo` no ejecuta comandos: deja esos mensajes en su informe y el llamador los recoge con `hc read`.
-
-Para esperar a que termine el turno actual del agente y luego leer su salida:
+Para esperar el fin del turno y leer la salida:
 
 ```powershell
 hc wait "<TERMINAL_AGENTE>"
 hc read --lines 50 "<TERMINAL_AGENTE>"
 ```
 
-También se puede combinar el envío con la espera usando `hc send --wait "<TERMINAL_AGENTE>" '<TEXTO>'`. `hc wait --children all` espera a que terminen los agentes auxiliares propios; `hc wait --children any` devuelve la siguiente novedad o mensaje. No uses `wait` para comprobar que un programa acaba de arrancar: primero inspecciona su pantalla con `hc read`.
+| Variante | Uso |
+|---|---|
+| `hc send --wait "<TERMINAL_AGENTE>" "<TEXTO>"` | Enviar y esperar |
+| `hc wait --children all` | Esperar a todos los agentes auxiliares propios |
+| `hc wait --children any` | Recibir la siguiente novedad o mensaje |
 
+No uses `wait` para comprobar el arranque: inspecciona primero la pantalla con `hc read`.
 
 ## Bloqueo sin especificación aclarada
 
-Antes de ejecutar cualquier fase posterior a la 3, comprueba que existe en `<factory-root>\.specs\` una carpeta `<NNN-nombre>\` con la especificación aclarada y aprobada, sin preguntas abiertas.
+Antes de ejecutar fases posteriores a la 3, exige una carpeta `<factory-root>\.specs\<NNN-nombre>\` con especificación aclarada y aprobada, sin preguntas abiertas.
 
-Si no existe, tiene preguntas abiertas o no está aprobada, no ejecutes fases posteriores a la aclaración. En el flujo normal, abre solo la pestaña `analista-requisitos` para levantar o aclarar requisitos; el orquestador informa las preguntas al usuario y espera su respuesta y aprobación. No asumas respuestas.
+Si falta alguna condición, delega solo a `analista-requisitos` para levantar o aclarar requisitos por el canal configurado. El orquestador comunica las preguntas al usuario y espera respuestas y aprobación; no las asumas ni avances a planificación.
 
-Si el usuario pidió preparar todo el equipo, puedes abrir o conservar también las demás pestañas, pero deja todos los agentes en espera con la instrucción anterior. No asignes trabajo ni permitas que comiencen planificación o fases posteriores por estar ya abiertos.
+Si el usuario pidió preparar todo el equipo, los demás agentes pueden quedar disponibles, pero permanecen en espera hasta su asignación y el cumplimiento de las compuertas.
 
 ## 5. Verificación final
 
-1. `herdr-app status`: `errors` vacío.
-2. `herdr-app ls`: cada agente de las fases abiertas tiene su propia pestaña, con el nombre del agente y sin duplicados.
-3. `hc ls --table`: cada agente aparece en su pestaña (`<espacio> / <pestaña>`) con estado vivo, sin errores.
-4. `hc read --lines 50 "<TERMINAL_AGENTE>"`: el agente muestra la instrucción inicial recibida.
-5. Si el nombre de una pestaña no coincide exactamente con el nombre del agente en la [tabla de agentes](../README.md#agentes), repórtalo al orquestador. No lo renombres sin confirmación.
+Por cualquier canal, verifica la recepción de instrucciones y comunica qué agentes están listos o bloqueados. En Herdr, comprueba además:
 
-Al terminar, anota qué agentes están listos y cuáles están bloqueados.
+| Comando | Resultado requerido |
+|---|---|
+| `herdr-app status` | `errors` vacío |
+| `herdr-app ls` | Una pestaña por agente de las fases abiertas, con su nombre exacto y sin duplicados |
+| `hc ls --table` | Cada agente vivo, sin errores y en su ubicación esperada (`<espacio> / <pestaña>`) |
+| `hc read --lines 50 "<TERMINAL_AGENTE>"` | Instrucción inicial recibida |
 
-No cierres terminales (`hc kill`, `tab.close`) para «reiniciar» un agente sin confirmación del usuario.
+Si un nombre de pestaña no coincide con la tabla del README, informa al orquestador; no lo renombres sin confirmación. Tampoco cierres terminales (`hc kill`, `tab.close`) para reiniciar agentes sin confirmación del usuario.
 
 ## 6. Cierre del equipo
 
-Solo cuando el usuario haya pedido **expresamente** cerrar el equipo.
+Solo cierra el equipo cuando el usuario lo pida **expresamente**. Con agentes de sesión, gestiona el cierre por ese canal; los comandos siguientes solo aplican a Herdr.
 
-1. Identifica en vivo qué cerrar (los IDs son temporales, no reutilices los de sesiones anteriores):
-
-   ```powershell
-   herdr-app ls
-   hc ls --table
-   ```
-
-   Selecciona únicamente las pestañas del equipo del proyecto, según la [tabla de agentes](../README.md#agentes).
-2. Si algún agente está trabajando, hay trabajo pendiente o el origen de una pestaña o terminal es dudoso, **no interrumpas ni cierres**. Resuelve el alcance con el usuario o comunica el bloqueo al llamador (orquestador, con `hc send`).
-3. Cierra cada pestaña seleccionada, una a una:
+1. Identifica en vivo las pestañas del equipo del proyecto con `herdr-app ls` y `hc ls --table`, según la tabla de agentes.
+2. Si hay agentes trabajando, trabajo pendiente u origen dudoso de pestañas o terminales, **no interrumpas ni cierres**. Resuelve el alcance con el usuario o comunica el bloqueo al llamador (al orquestador, con `hc send`).
+3. Cierra las pestañas seleccionadas una a una:
 
    ```powershell
    herdr-app do tab.close --id "<ID_PESTAÑA>" --confirmed true
    ```
 
-   Esto finaliza todos los terminales de la pestaña, incluidos los de todos sus paneles.
-4. Verifica con `herdr-app ls` y `hc ls --table` que las pestañas y agentes del equipo ya no aparecen y que el resto sigue intacto.
+   Esto finaliza todos los terminales de la pestaña, incluidos los de sus paneles.
+4. Verifica con `herdr-app ls` y `hc ls --table` que el equipo ya no aparece y el resto sigue intacto.
 
-No cierres:
-
-- La sesión principal (pestaña del orquestador) ni pestañas o procesos ajenos al equipo.
-- Herdr ni el espacio completo.
+No cierres la sesión principal del orquestador, pestañas o procesos ajenos, Herdr ni el espacio completo.

@@ -7,21 +7,17 @@ description: Procedimiento para redactar y mantener especificaciones, documentac
 
 Aplica este procedimiento junto con las responsabilidades del agente y el [flujo SDLC/TDD](../../../README.md#flujo-sdlc-con-tdd). No sustituye las instrucciones compartidas del repositorio.
 
-## Responsabilidades y secuencia
+## Responsabilidades y reparto
 
-- `analista-requisitos` recopila, aclara y redacta `spec.md`; describe el qué y el porqué, no la solución técnica.
-- `arquitecto` integra las decisiones de diseño y redacta `plan.md` y `tasks.md`.
-- Después de que las pruebas estén en verde, `documentador-codigo` actualiza la documentación ligada al código. Luego `documentador` mantiene el README y las guías generales; ambos terminan antes de QA.
-- El desarrollador no escribe documentación ligada al código. `devops` mantiene la documentación operativa.
+| Agente | Documentación y secuencia |
+|---|---|
+| `analista-requisitos` | Recopila, aclara y redacta `spec.md` (el qué y el porqué, no la solución técnica) y las aclaraciones dentro de `.specs\`. |
+| `arquitecto` | Integra las decisiones de diseño y redacta `plan.md` y `tasks.md`. |
+| `documentador-codigo` | Tras las pruebas en verde: JSDoc/TSDoc, comentarios de lógica no obvia, arquitectura y módulos, y ejemplos de uso del código. No corrige código. |
+| `documentador` | Después de `documentador-codigo`: `README.md`, documentación general y guías de uso. No modifica JSDoc/TSDoc ni documentación operativa. |
+| `devops` | Documentación operativa, despliegue, reversión y Git. |
 
-## Reparto de la documentación
-
-- `analista-requisitos`: especificación y aclaraciones dentro de `.specs\`.
-- `documentador-codigo`: JSDoc/TSDoc, comentarios de lógica no obvia, arquitectura y módulos, y ejemplos de uso del código.
-- `documentador`: `README.md`, documentación general y guías de uso del proyecto.
-- `devops`: documentación operativa, despliegue, reversión y Git.
-
-Cada responsable enlaza la documentación de otros roles en lugar de copiarla. `documentador-codigo` actúa antes que `documentador`; ambos actúan antes de QA. `documentador-codigo` no corrige código. `documentador` no modifica JSDoc/TSDoc ni documentación operativa.
+`documentador-codigo` y `documentador` terminan antes de QA. El desarrollador no escribe documentación ligada al código. Cada responsable enlaza la documentación de otros roles en lugar de copiarla.
 
 ## Aclarar y validar un requerimiento
 
