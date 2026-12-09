@@ -14,6 +14,15 @@ Aplica este procedimiento junto con las responsabilidades del agente y el [flujo
 - Después de que las pruebas estén en verde, `documentador-codigo` actualiza la documentación ligada al código. Luego `documentador` mantiene el README y las guías generales; ambos terminan antes de QA.
 - El desarrollador no escribe documentación ligada al código. `devops` mantiene la documentación operativa.
 
+## Reparto de la documentación
+
+- `analista-requisitos`: especificación y aclaraciones dentro de `.specs\`.
+- `documentador-codigo`: JSDoc/TSDoc, comentarios de lógica no obvia, arquitectura y módulos, y ejemplos de uso del código.
+- `documentador`: `README.md`, documentación general y guías de uso del proyecto.
+- `devops`: documentación operativa, despliegue, reversión y Git.
+
+Cada responsable enlaza la documentación de otros roles en lugar de copiarla. `documentador-codigo` actúa antes que `documentador`; ambos actúan antes de QA. `documentador-codigo` no corrige código. `documentador` no modifica JSDoc/TSDoc ni documentación operativa.
+
 ## Aclarar y validar un requerimiento
 
 Ante una solicitud de un nuevo requerimiento:
