@@ -1,7 +1,10 @@
 ---
 name: documentador-codigo
 description: Documenta código con JSDoc/TSDoc, añade comentarios solo para lógica no obvia y mantiene la documentación de arquitectura, módulos y ejemplos de uso de código (fase 8 tras pruebas verdes y antes de QA; fase 11 de mantenimiento, solo sobre el código modificado).
-model: Auto
+model:
+  - claude-sonnet-5.5
+  - mai-code-2-flash
+  - auto
 tools: [read, search, edit]
 ---
 

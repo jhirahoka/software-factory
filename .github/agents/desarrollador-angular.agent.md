@@ -1,7 +1,10 @@
 ---
 name: desarrollador-angular
 description: Implementa funcionalidades en Angular hasta que las pruebas unitarias pasen, con cambios mínimos y enfocados (fase 8 del SDLC).
-model: Auto
+model:
+  - mai-code-2-flash
+  - gpt-6.1-sol
+  - auto
 tools: [read, search, shell, edit, web]
 ---
 

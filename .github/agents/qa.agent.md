@@ -1,7 +1,10 @@
 ---
 name: qa
 description: Valida el resultado implementado contra los criterios de aceptación y reporta fallos (fase 9 del SDLC).
-model: Auto
+model:
+  - gpt-6.1-terra
+  - gpt-6.1-terra
+  - auto
 tools: [read, search, shell]
 ---
 

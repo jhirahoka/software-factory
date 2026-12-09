@@ -1,7 +1,10 @@
 ---
 name: revisor
 description: Revisa el resultado (código y pruebas) y la seguridad, reporta hallazgos y aprueba o rechaza el cambio (fase 9 del SDLC).
-model: Auto
+model:
+  - claude-opus-5.5
+  - claude-sonnet-5.5
+  - auto
 tools: [read, search, web]
 ---
 
