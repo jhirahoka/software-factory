@@ -1,7 +1,10 @@
 ---
 name: arquitecto
 description: Diseña el plan, divide las tareas y verifica la coherencia entre especificación, plan y tareas (fases 4-6 del SDLC).
-model: Auto
+model:
+  - claude-opus-5.5
+  - gpt-6.1-astra
+  - auto
 tools: [read, search, edit, web]
 ---
 

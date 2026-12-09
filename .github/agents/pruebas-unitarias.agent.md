@@ -1,7 +1,10 @@
 ---
 name: pruebas-unitarias
 description: Escribe primero las pruebas unitarias enfocadas del comportamiento esperado, antes de implementar (fase 7 del SDLC).
-model: Auto
+model:
+  - mai-code-2-flash
+  - mai-code-2-flash
+  - auto
 tools: [read, search, shell, edit]
 ---
 

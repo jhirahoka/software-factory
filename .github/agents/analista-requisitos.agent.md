@@ -1,7 +1,10 @@
 ---
 name: analista-requisitos
 description: Levanta requisitos, redacta la especificación y resuelve ambigüedades (fases 1-3 del SDLC).
-model: Auto
+model:
+  - claude-sonnet-5.5
+  - claude-sonnet-5.5
+  - auto
 tools: [read, search, edit, web]
 ---
 

@@ -1,7 +1,10 @@
 ---
 name: disenador-ui-ux
 description: Diseña interfaces accesibles cuando el alcance lo requiera y entrega decisiones UX/UI al arquitecto para el plan técnico (fase 4 del SDLC).
-model: Auto
+model:
+  - claude-sonnet-5.5
+  - claude-sonnet-5.5
+  - auto
 tools: [read, search, web]
 ---
 
