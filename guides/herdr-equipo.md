@@ -8,9 +8,10 @@ Los marcadores `<...>` son placeholders: se sustituyen por valores de la sesión
 
 ## Antes de empezar
 
+- Lee `settings.json` en la raíz de la fábrica. Solo si `herdr` es `true` puedes abrir pestañas nuevas para agentes delegados; si es `false`, no abras pestañas nuevas. Cuando no esté permitido abrirlas, reutiliza agentes vivos y pestañas existentes si la guía lo permite; si no hay un canal válido, informa el bloqueo.
 - Que los comandos estén instalados no demuestra que Herdr esté disponible. Comprueba el estado real de la aplicación con `herdr-app status` y `herdr-app ls`.
 - Herdr está disponible cuando `herdr-app status` confirma que la aplicación/instancia está en ejecución; no se requiere que ya exista un espacio o una pestaña utilizable. Herdr no está disponible solo cuando el estado informa explícitamente que la aplicación/instancia no se ejecuta o no hay conexión con ella. La falta de espacio o de pestaña válida es un bloqueo de delegación, no prueba de que Herdr no esté disponible. Si los comandos no se pueden ejecutar, la inspección falla o el estado es ambiguo, informa el bloqueo: no uses el método alternativo.
-- Si Herdr está disponible, delega exclusivamente con `hc send` a la terminal viva del agente responsable en su pestaña existente. Si no hay una pestaña viva válida o falla el envío, informa el bloqueo y no delegues por una sesión aislada ni por un task/subagent alternativo. Solo si Herdr está confirmado como no disponible se permite el método alternativo de delegación de la plataforma, respetando los roles de la [tabla de agentes](../README.md#agentes).
+- Si Herdr está disponible, delega exclusivamente con `hc send` a la terminal viva del agente responsable, reutilizando su pestaña existente. Si no existe una pestaña válida y `herdr` está activo, puedes abrir una pestaña para ese agente y continuar; si está inactivo, informa el bloqueo y no abras una pestaña nueva ni recurras a una sesión aislada o task/subagent alternativo. Solo si Herdr está confirmado como no disponible se permite el método alternativo de delegación de la plataforma, respetando los roles de la [tabla de agentes](../README.md#agentes).
 - Los IDs de espacios, pestañas, paneles y terminales son **temporales**. Obtenlos de nuevo en cada sesión; no reutilices IDs anteriores ni los supongas.
 - Herdr ejecuta agentes de la fábrica en el contexto del proyecto. La carpeta (`path` en `projects.json`, p. ej. `..\projects\example8`, relativa a la fábrica) debe existir. Para registrar el proyecto se exige además un repositorio Git local, según [Proyectos registrados](../README.md#proyectos-registrados). No se copian las definiciones de agentes al proyecto.
 
@@ -30,19 +31,19 @@ Decide la disponibilidad solo con el estado en vivo descrito arriba, nunca por l
 hc send "<TERMINAL_AGENTE>" "<TAREA>"
 ```
 
-Si Herdr está disponible pero no existe esa terminal viva válida, si hay errores que impiden verificarla o si `hc send` falla, bloquea la delegación e informa el motivo al llamador. No abras una pestaña nueva ni recurras a una sesión aislada o task/subagent alternativo para sortear ese bloqueo. El aprovisionamiento de pestañas descrito más abajo solo aplica cuando el usuario pide «Despierta al equipo». Si Herdr está confirmado como no disponible, delega por el método alternativo de la plataforma al agente del rol definido para la fase.
+Si Herdr está disponible pero no existe esa terminal viva válida, aplica el ajuste `herdr`: si está activo, abre una pestaña nueva para el agente responsable en el espacio activo; si está inactivo, bloquea la delegación e informa el motivo al llamador. No uses una sesión aislada o task/subagent alternativo para sortear un bloqueo cuando Herdr está disponible. Si Herdr está confirmado como no disponible, delega por el método alternativo de la plataforma al agente del rol definido para la fase.
 
 Consulta los comandos y sus argumentos con `herdr-app commands` cuando sea necesario antes de usar `herdr-app do`.
 
-Al recibir «Despierta al equipo», usa el espacio activo reportado por `herdr-app status` como destino de todas las pestañas. No ejecutes `space.new`: si no hay un espacio activo utilizable, informa el bloqueo al orquestador. Arranca cada pestaña en la carpeta raíz de la fábrica (`<factory-root>`), no en `path` del proyecto activo. Solo crea o reutiliza pestañas dentro del espacio activo. Esta regla corresponde a «Despierta al equipo»; para el contexto de arranque ordinario de agentes, aplica la distinción descrita en [Flujo SDLC con TDD](../README.md#flujo-sdlc-con-tdd).
+Al recibir «Despierta al equipo», usa el espacio activo reportado por `herdr-app status` como destino de todas las pestañas. No ejecutes `space.new`: si no hay un espacio activo utilizable, informa el bloqueo al orquestador. Arranca cada pestaña en la carpeta raíz de la fábrica (`<factory-root>`), no en `path` del proyecto activo. Solo crea o reutiliza pestañas dentro del espacio activo. Respeta el flag `herdr`: si está inactivo, no crees pestañas nuevas aunque se haya solicitado preparar el equipo; informa qué agentes no pudieron prepararse.
 
 ## 2. Apertura del espacio y las pestañas por agente
 
-Abre solo los agentes de la fase en curso. Cada agente tiene su propia pestaña, aunque varios participen en la misma fase. Avanza a la siguiente fase cuando la anterior haya producido su resultado esperado.
+Abre pestañas nuevas solo si `settings.json` tiene `herdr: true`. Si está en `false`, no abras pestañas nuevas; reutiliza pestañas válidas existentes o informa el bloqueo según corresponda. Cuando esté permitido abrirlas, abre solo los agentes de la fase en curso. Cada agente tiene su propia pestaña, aunque varios participen en la misma fase. Avanza a la siguiente fase cuando la anterior haya producido su resultado esperado.
 
 ### Preparar todo el equipo y dejarlo en espera
 
-Si el usuario pide despertar a todos los agentes antes de asignar o aclarar una especificación, puedes abrir o reutilizar una pestaña para cada agente único de la [tabla de agentes](../README.md#agentes). El orquestador permanece en su pestaña principal; no abras otra instancia.
+Si el usuario pide despertar a todos los agentes antes de asignar o aclarar una especificación, puedes abrir o reutilizar una pestaña para cada agente único de la [tabla de agentes](../README.md#agentes) solo si `herdr` está activo. Si no está activo, no abras pestañas nuevas; conserva las existentes y comunica cualquier bloqueo. El orquestador permanece en su pestaña principal; no abras otra instancia.
 
 Envía a cada agente que admita mensajes una instrucción explícita de espera, por ejemplo:
 

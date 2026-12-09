@@ -5,7 +5,7 @@ description: Procedimiento para redactar y mantener especificaciones, documentac
 
 # Skill: Documentación y especificaciones
 
-Aplica este procedimiento junto con las responsabilidades del agente y el [flujo SDLC/TDD](../../README.md#flujo-sdlc-con-tdd). No sustituye las instrucciones compartidas del repositorio.
+Aplica este procedimiento junto con las responsabilidades del agente y el [flujo SDLC/TDD](../../../README.md#flujo-sdlc-con-tdd). No sustituye las instrucciones compartidas del repositorio.
 
 ## Responsabilidades y secuencia
 

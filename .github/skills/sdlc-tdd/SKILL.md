@@ -12,7 +12,7 @@ Aplica este flujo a requerimientos aprobados. Las especificaciones son artefacto
 1. **Requisitos:** recopilar y priorizar necesidades y definir alcance.
 2. **Especificación:** describir el qué y el porqué, con historias y criterios de aceptación.
 3. **Aclaración:** resolver ambigüedades y preguntas abiertas.
-4. **Diseño y plan:** definir UX/UI cuando corresponda y después arquitectura, tecnologías, datos e interfaces.
+4. **Diseño y plan:** si el alcance tiene interfaz y `settings.json` contiene `"ux-designer": true`, `disenador-ui-ux` define la experiencia y entrega sus decisiones al arquitecto; en caso contrario, el arquitecto procede directamente con arquitectura, tecnologías, datos e interfaces.
 5. **Tareas:** dividir el plan en tareas pequeñas, ordenadas, con dependencias y verificables.
 6. **Coherencia:** comprobar que especificación, plan y tareas no tengan contradicciones ni huecos.
 7. **Pruebas unitarias:** escribir primero las pruebas del comportamiento esperado y confirmar que fallan por el motivo correcto.
@@ -33,7 +33,7 @@ Aplica este flujo a requerimientos aprobados. Las especificaciones son artefacto
 ## Responsabilidades
 
 - `analista-requisitos`: fases 1-3 y `spec.md`.
-- `disenador-ui-ux`: fase 4 de UX/UI y entrega al arquitecto.
+- `disenador-ui-ux`: fase 4 de UX/UI solo si `settings.json` contiene `"ux-designer": true` y el alcance incluye interfaz.
 - `arquitecto`: fases 4-6 y `plan.md`, `tasks.md`.
 - `pruebas-unitarias`: fase 7.
 - `desarrollador-angular`: fase 8.

@@ -1,6 +1,6 @@
 ---
 name: principios-desarrollo
-description: Principios transversales de arquitectura y calidad: Clean Architecture, SOLID, KISS y Clean Code. Úsalos al diseñar, implementar, probar, documentar o revisar código.
+description: "Principios transversales de arquitectura y calidad: Clean Architecture, SOLID, KISS y Clean Code. Úsalos al diseñar, implementar, probar, documentar o revisar código."
 ---
 
 # Principios de desarrollo
