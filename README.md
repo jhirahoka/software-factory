@@ -11,6 +11,22 @@ Herramientas que usa el flujo de la fábrica:
 | **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](guides/spec-kit.md) |
 | **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](guides/graphify.md) |
 
+## Skills operativos
+
+Las reglas reutilizables están separadas del resumen público:
+
+| Skill | Uso |
+|---|---|
+| [`sdlc-tdd`](skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
+| [`principios-desarrollo`](skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
+| [`qa-revision`](skills/qa-revision/SKILL.md) | Validación contra criterios de aceptación y revisión de código y seguridad. |
+| [`documentacion-especificaciones`](skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
+| [`diseno-frontend`](skills/diseno-frontend/SKILL.md) | Dirección visual, UX/UI y entrega de decisiones al arquitecto. |
+| [`devops`](skills/devops/SKILL.md) | Gitflow, commits, proyectos, despliegue y documentación operativa. |
+| [`angular-development`](skills/angular-development/SKILL.md) | Implementación Angular segura y reactiva. |
+| [`unit-testing`](skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
+| [`uso-eficiente-contexto`](skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
+
 ## Control de versiones
 
 Se usan **Conventional Commits** y **Gitflow**:
@@ -29,16 +45,9 @@ Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `p
 
 ## Principios de desarrollo
 
-Todo el código del proyecto sigue estos principios:
+Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code**. El procedimiento completo y la aplicación por rol están en el [skill de principios de desarrollo](skills/principios-desarrollo/SKILL.md).
 
-- **Clean Architecture**: el dominio (reglas de negocio) no depende de la interfaz de usuario ni de la infraestructura; las dependencias apuntan hacia el dominio. En Angular, la lógica de negocio no vive en componentes ni plantillas, sino en servicios o casos de uso de la capa de dominio.
-- **SOLID**: cada clase o módulo tiene una sola responsabilidad, se extiende sin modificar código existente, depende de abstracciones y tiene interfaces pequeñas y específicas.
-- **KISS**: se elige la solución más simple que cumpla la especificación. No se añaden abstracciones, configuración ni funcionalidades anticipadas.
-- **Clean Code**: nombres que revelan la intención, funciones pequeñas y con un solo propósito, sin código muerto ni comentarios que repitan lo que el código ya expresa, y errores tratados de forma explícita.
-
-El `arquitecto` define los límites entre capas y las responsabilidades en el plan (fase 4); el `desarrollador-angular` los aplica (fase 8); el `pruebas-unitarias` los aplica también a las pruebas (fase 7); y el `revisor` verifica su cumplimiento (fase 9).
-
-Si `documentador-codigo` detecta incumplimientos de estos principios al documentar el código (fase 8), el hallazgo vuelve al `desarrollador-angular` antes de QA y de la revisión. `documentador-codigo` no corrige el código ni acepta el incumplimiento.
+`arquitecto` define límites y responsabilidades; `desarrollador-angular` los aplica; `pruebas-unitarias` los aplica a las pruebas; y `revisor` verifica su cumplimiento. Si `documentador-codigo` detecta un incumplimiento, devuelve el hallazgo al llamador antes de QA y revisión.
 
 ## Flujo SDLC con TDD
 
@@ -56,14 +65,7 @@ Si `documentador-codigo` detecta incumplimientos de estos principios al document
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
-Cada requerimiento se almacena en su propia carpeta numerada dentro de `.specs\` en la raíz de la fábrica, por ejemplo `<factory-root>\.specs\001-nombre\`. La carpeta debe contener:
-
-- `spec.md`: requisitos, alcance y criterios de aceptación.
-- `plan.md`: arquitectura, diseño y decisiones técnicas.
-- `tasks.md`: tareas ordenadas, dependencias y criterios de verificación.
-- `evidencias\`: resultados verificables generados por las fases completadas.
-
-`analista-requisitos` redacta y guarda `spec.md`; cuando el alcance incluya una interfaz, `disenador-ui-ux` define la experiencia como insumo para el plan; `arquitecto` integra las decisiones UX relevantes, guarda `plan.md` y `tasks.md`, y verifica su coherencia con `spec.md`. Cada fase aporta a `evidencias\` únicamente una evidencia nueva, como resultados de pruebas, comprobaciones, revisión o despliegue. El `revisor` trabaja en solo lectura: comunica su decisión al llamador, quien encarga el registro de su evidencia a un agente con permiso de escritura. No se crean especificaciones ni evidencias sin un requerimiento aprobado; no se modifican evidencias existentes ni se crean o modifican fuera de la subcarpeta correspondiente al requisito.
+Cada requerimiento aprobado tiene una carpeta numerada dentro de `.specs\` en la fábrica, por ejemplo `<factory-root>\.specs\001-nombre\`, con `spec.md`, `plan.md`, `tasks.md` y `evidencias\`. Las reglas completas de ubicación, responsabilidades y evidencias están en el [skill de documentación y especificaciones](skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](skills/sdlc-tdd/SKILL.md).
 
 El procedimiento operativo complementario está en el [skill de documentación y especificaciones](skills/documentacion-especificaciones/SKILL.md).
 

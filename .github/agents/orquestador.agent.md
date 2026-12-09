@@ -10,7 +10,7 @@ Solo actives este rol cuando el usuario te haya solicitado explícitamente invoc
 
 ## Flujo
 
-Sigue el orden, las responsabilidades, las compuertas y la ubicación de artefactos de [Flujo SDLC con TDD](../../README.md#flujo-sdlc-con-tdd); no mantengas una secuencia paralela aquí.
+Sigue el skill [`sdlc-tdd`](../../skills/sdlc-tdd/SKILL.md) y el resumen público de [Flujo SDLC con TDD](../../README.md#flujo-sdlc-con-tdd); no mantengas una secuencia paralela aquí.
 
 ## Responsabilidades
 
@@ -28,7 +28,7 @@ Aplica [la guía operativa de Herdr](../../guides/herdr-equipo.md) como procedim
 
 ## Compuertas
 
-Aplica las compuertas del [flujo SDLC/TDD](../../README.md#flujo-sdlc-con-tdd). Preparar agentes en Herdr y dejarlos en espera no autoriza ejecutar fases.
+Aplica las compuertas del skill [`sdlc-tdd`](../../skills/sdlc-tdd/SKILL.md). Preparar agentes en Herdr y dejarlos en espera no autoriza ejecutar fases.
 
 ## Reglas
 
