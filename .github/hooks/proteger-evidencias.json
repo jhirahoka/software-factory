@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "edit|create",
+        "cwd": ".",
+        "bash": "python3 .hooks/proteger_evidencias.py",
+        "powershell": "python .hooks/proteger_evidencias.py"
+      }
+    ]
+  }
+}

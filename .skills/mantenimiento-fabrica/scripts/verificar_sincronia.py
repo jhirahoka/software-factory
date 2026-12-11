@@ -52,32 +52,44 @@ Carga y sigue el skill portable en [../../../.skills/{name}/SKILL.md](../../../.
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.
 """
 
-HOOK_ADAPTADORES = ".hooks/proteger_adaptadores.py"
+# Hooks previos a editar: `.hooks/<nombre con guiones bajos>.py`.
+HOOKS = ("proteger-adaptadores", "proteger-evidencias")
+MODULO_COMUN = ".hooks/comun.py"
+
+
+def script_hook(nombre: str) -> str:
+    return f".hooks/{nombre.replace('-', '_')}.py"
+
 
 # Claude Code sustituye ${CLAUDE_PROJECT_DIR} antes de la shell: sirve en Bash y PowerShell.
 HOOKS_CLAUDE = {
     "PreToolUse": [
         {
             "matcher": "Edit|Write",
-            "hooks": [{"type": "command", "command": f'python "${{CLAUDE_PROJECT_DIR}}/{HOOK_ADAPTADORES}"'}],
+            "hooks": [
+                {"type": "command", "command": f'python "${{CLAUDE_PROJECT_DIR}}/{script_hook(n)}"'} for n in HOOKS
+            ],
         }
     ]
 }
 
-HOOKS_COPILOT = {
-    "version": 1,
-    "hooks": {
-        "preToolUse": [
-            {
-                "type": "command",
-                "matcher": "edit|create",
-                "cwd": ".",
-                "bash": f"python3 {HOOK_ADAPTADORES}",
-                "powershell": f"python {HOOK_ADAPTADORES}",
-            }
-        ]
-    },
-}
+
+def hooks_copilot(nombre: str) -> dict:
+    return {
+        "version": 1,
+        "hooks": {
+            "preToolUse": [
+                {
+                    "type": "command",
+                    "matcher": "edit|create",
+                    "cwd": ".",
+                    "bash": f"python3 {script_hook(nombre)}",
+                    "powershell": f"python {script_hook(nombre)}",
+                }
+            ]
+        },
+    }
+
 
 EXCLUIDOS = {".git", "node_modules", "graphify-out", ".specs", ".tmp"}
 ENLACE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
@@ -152,14 +164,15 @@ def verificar_adaptadores(raiz: Path, regenerar: bool) -> list[str]:
 
 
 def verificar_hooks(raiz: Path, regenerar: bool) -> list[str]:
-    if not (raiz / HOOK_ADAPTADORES).exists():
-        # Sin el script, la configuración fallaría y bloquearía las ediciones.
-        return [f"falta el script del hook: {HOOK_ADAPTADORES}"]
+    ausentes = [r for r in (MODULO_COMUN, *map(script_hook, HOOKS)) if not (raiz / r).exists()]
+    if ausentes:
+        # Sin sus scripts, la configuración fallaría y bloquearía las ediciones.
+        return [f"falta el script del hook: {r}" for r in ausentes]
     problemas = []
     # En Claude Code la configuración comparte archivo con otros ajustes: solo se toca «hooks».
     for relativa, esperado, solo_hooks in (
         (".claude/settings.json", HOOKS_CLAUDE, True),
-        (".github/hooks/proteger-adaptadores.json", HOOKS_COPILOT, False),
+        *((f".github/hooks/{n}.json", hooks_copilot(n), False) for n in HOOKS),
     ):
         ruta = raiz / relativa
         try:
