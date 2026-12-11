@@ -166,15 +166,14 @@ flowchart TD
     J --> K{Aprobado?}
     K -- No --> R
     R -->|Verificaciones necesarias| Q
-    K -- Sí --> CC{Usuario confirma el commit?}
-    CC -- No --> R
-    CC -- Sí --> CP{Usuario confirma el push?}
-    CP -- No --> R
-    CP -- Sí --> CR{Usuario confirma el PR?}
-    CR -- No --> R
-    CR -- Sí --> CD{Usuario confirma el despliegue?}
-    CD -- No --> R
-    CD -- Sí --> L[Despliegue]
+    K -- Sí --> OP{Usuario solicita commit, push, PR o despliegue?}
+    OP -- Ninguna --> W[Espera la decisión del usuario]
+    OP -- Una operación --> CF{Usuario confirma esa operación?}
+    CF -- Rechaza --> W
+    CF -- Pide cambios --> R
+    CF -- Sí --> EX[Se ejecuta solo esa operación]
+    EX --> OP
+    EX -- Despliegue --> L[Despliegue]
     L --> M[Mantenimiento]
     M -. Nuevas necesidades .-> A
     X[Rol desactivado: se omite su fase] -.-> Q
@@ -242,9 +241,11 @@ flowchart TD
     QA -->|Resultado validado| RV[revisor]
     RV -->|Rechazado| R
     R -->|Verificaciones necesarias| QA
-    RV -->|Aprobado| CU{Usuario confirma por separado commit, push, PR y despliegue?}
-    CU -->|No| R
-    CU -->|Sí| DO[devops]
+    RV -->|Aprobado| CU{Usuario solicita una operación: commit, push, PR o despliegue?}
+    CU -->|Ninguna| W[Espera la decisión del usuario]
+    CU -->|Solicita y confirma esa operación| DO[devops ejecuta solo esa operación]
+    CU -->|Rechaza| W
+    CU -->|Pide cambios| R
     DO --> C
     C --> U
 ```
