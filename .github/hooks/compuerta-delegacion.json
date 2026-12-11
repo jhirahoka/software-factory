@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "task",
+        "cwd": ".",
+        "bash": "python3 .hooks/compuerta_delegacion.py",
+        "powershell": "python .hooks/compuerta_delegacion.py"
+      }
+    ]
+  }
+}
