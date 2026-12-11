@@ -41,13 +41,13 @@ def verificar() -> str | None:
 
 
 def main() -> int:
-    entrada = leer_entrada()
-    if entrada is None or not esta_vigilada(entrada[1]):
+    datos, rutas = leer_entrada()
+    if not any(map(esta_vigilada, rutas)):
         return 0
     informe = verificar()
     if informe is None:
         return 0
-    if "toolArgs" in entrada[0]:
+    if "toolArgs" in datos:
         sys.stdout.reconfigure(encoding="utf-8")
         print(json.dumps({"additionalContext": informe}, ensure_ascii=False))
         return 0

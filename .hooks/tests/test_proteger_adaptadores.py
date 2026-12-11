@@ -121,7 +121,7 @@ class ConfiguracionTest(unittest.TestCase):
         copilot = json.loads(self.sincronia.read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(list(copilot), ["postToolUse"])
         [entrada] = copilot["postToolUse"]
-        self.assertEqual(entrada["matcher"], "edit|create")
+        self.assertEqual(entrada["matcher"], "edit|create|apply_patch")
         for shell in ("bash", "powershell"):
             self.assertIn(".hooks/comprobar_sincronia.py", entrada[shell])
         for previo in (self.copilot, self.evidencias):

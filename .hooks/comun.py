@@ -2,46 +2,71 @@
 
 import json
 import os
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
+# Admite espacios previos y el envoltorio heredoc (`<<'EOF'`).
+INICIO_PARCHE = re.compile(r"""\s*(?:<<-?['"]?\w+['"]?\s+)?\*\*\* Begin Patch""")
+CABECERA_PARCHE = re.compile(r"\*\*\* (Add File|Update File|Delete File|Move to): (.+)")
 
 
 def normalizar(ruta: str) -> str:
     return os.path.normcase(os.path.realpath(ruta))
 
 
-def ruta_de(datos: dict) -> str | None:
+def rutas_de_parche(parche: str) -> list[str]:
+    """Rutas de las cabeceras. Dentro de un `Update File`, una línea sangrada es contexto."""
+    rutas, actualizando = [], False
+    for linea in parche.splitlines():
+        cabecera = CABECERA_PARCHE.match(linea if actualizando else linea.lstrip())
+        if cabecera:
+            tipo, ruta = cabecera.groups()
+            rutas.append(ruta)
+            actualizando = tipo in ("Update File", "Move to")
+    return rutas
+
+
+def rutas_de(datos: dict) -> list[str]:
+    """Rutas que toca la edición: la del argumento o todas las de un `apply_patch`."""
     argumentos = datos.get("tool_input") or datos.get("toolArgs")
-    if isinstance(argumentos, str):
+    if isinstance(argumentos, str) and not INICIO_PARCHE.match(argumentos):
         argumentos = json.loads(argumentos)
+    if isinstance(argumentos, str):
+        argumentos = {"patch": argumentos}
     if not isinstance(argumentos, dict):
-        return None
+        return []
     ruta = argumentos.get("file_path") or argumentos.get("filePath") or argumentos.get("path")
-    if not isinstance(ruta, str) or not ruta:
-        return None
-    return os.path.join(datos.get("cwd") or os.getcwd(), ruta.replace("\\", "/"))
+    if isinstance(ruta, str) and ruta:
+        # Una escritura normal: su contenido no se interpreta aunque parezca un parche.
+        rutas = [ruta]
+    else:
+        parches = (v for v in argumentos.values() if isinstance(v, str) and INICIO_PARCHE.match(v))
+        rutas = [r for parche in parches for r in rutas_de_parche(parche)]
+    cwd = datos.get("cwd") or os.getcwd()
+    return [os.path.join(cwd, r.strip().replace("\\", "/")) for r in rutas]
 
 
-def leer_entrada() -> tuple[dict, str] | None:
-    """Devuelve la entrada del hook y su ruta, o None si es ilegible o no tiene ruta."""
+def leer_entrada() -> tuple[dict, list[str]]:
+    """Devuelve la entrada del hook y sus rutas, ambas vacías si es ilegible."""
     try:
         datos = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
-        ruta = ruta_de(datos) if isinstance(datos, dict) else None
+        if isinstance(datos, dict):
+            return datos, rutas_de(datos)
     except ValueError:
-        return None
-    return None if ruta is None else (datos, ruta)
+        pass
+    return {}, []
 
 
 def bloquear_si(esta_protegida: Callable[[str], bool], motivo: str) -> int:
-    """Devuelve 2, con el motivo en stderr, si la ruta de la entrada está protegida.
+    """Devuelve 2, con el motivo en stderr, si alguna ruta de la entrada está protegida.
 
     En cualquier otro caso, incluida una entrada ilegible, devuelve 0.
     """
-    entrada = leer_entrada()
-    if entrada is None or not esta_protegida(entrada[1]):
+    _, rutas = leer_entrada()
+    if not any(map(esta_protegida, rutas)):
         return 0
     sys.stderr.reconfigure(encoding="utf-8")
     print(motivo, file=sys.stderr)
