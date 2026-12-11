@@ -92,7 +92,7 @@ class ModeloPorRol(unittest.TestCase):
         self.assertEqual(self.verificar(), ["adaptador desincronizado: .claude/agents/revisor.md"])
 
     def test_sin_ajuste_no_se_fija_modelo(self):
-        for ajustes in (None, {"ux-designer": True}):
+        for ajustes in (None, {"roles": {}}):
             with self.subTest(ajustes=ajustes):
                 if ajustes:
                     self.ajustar(ajustes)

@@ -23,11 +23,13 @@ Aplica este flujo a requerimientos aprobados.
 
 ### Compuertas
 
+Con [roles desactivados](../../README.md#roles-desactivados), sus fases, compuertas y evidencias siguen esa tabla.
+
 - No planifiques con preguntas abiertas.
-- No implementes antes de las pruebas.
+- No implementes antes de las pruebas, si `pruebas-unitarias` está activo.
 - No declares éxito sin pruebas en verde.
 - No pases a documentación antes de pruebas verdes.
-- No despliegues sin aprobación.
+- No despliegues sin aprobación de `revisor`, si está activo, ni sin las confirmaciones del usuario.
 
 ## Responsabilidades y artefactos
 

@@ -5,11 +5,11 @@ description: Despliegue aprobado, reversión, verificación posterior, mantenimi
 
 # Skill: Despliegue y mantenimiento
 
-Aplica estas reglas a operaciones de despliegue y mantenimiento después de una revisión aprobada.
+Aplica estas reglas a operaciones de despliegue y mantenimiento después de una revisión aprobada, si `revisor` está [activo](../../README.md#roles-desactivados).
 
 ## Despliegue
 
-- Despliega solo tras la revisión aprobada.
+- Despliega solo tras la revisión aprobada (con `revisor` activo).
 - Define el plan de reversión antes de desplegar.
 - Verifica el estado posterior al despliegue.
 - Comunica el resultado real sin fingir éxito ante cualquier fallo.
