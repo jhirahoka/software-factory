@@ -100,7 +100,7 @@ def hooks_copilot(nombre: str) -> dict:
             evento[0].lower() + evento[1:]: [
                 {
                     "type": "command",
-                    "matcher": "edit|create",
+                    "matcher": "edit|create|apply_patch",
                     "cwd": ".",
                     "bash": f"python3 {script_hook(nombre)}",
                     "powershell": f"python {script_hook(nombre)}",
