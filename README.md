@@ -182,6 +182,7 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 | [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas. Tiene las mismas limitaciones. |
 | [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `.agents\`, `.skills\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea ni regenera. Tampoco intercepta escrituras por shell. |
 | [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
+| [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr` y `ux-designer` de `settings.json` y el proyecto activo con sus specs; no bloquea ni modifica. |
 
 Pruebas: `python -m unittest discover -s .hooks/tests`.
 

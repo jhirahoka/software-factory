@@ -52,12 +52,13 @@ Carga y sigue el skill portable en [../../../.skills/{name}/SKILL.md](../../../.
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.
 """
 
-# Evento de cada hook de edición: `.hooks/<nombre con guiones bajos>.py`.
+# Evento de cada hook: `.hooks/<nombre con guiones bajos>.py`.
 HOOKS = {
     "proteger-adaptadores": "PreToolUse",
     "proteger-evidencias": "PreToolUse",
     "comprobar-sincronia": "PostToolUse",
     "validar-proyectos": "PostToolUse",
+    "cargar-contexto": "SessionStart",
 }
 MODULO_COMUN = ".hooks/comun.py"
 
@@ -78,10 +79,15 @@ def comando_claude(nombre: str) -> str:
     )
 
 
+def matcher(evento: str, herramientas: str) -> dict:
+    """Solo los eventos de herramientas filtran por nombre."""
+    return {"matcher": herramientas} if evento.endswith("ToolUse") else {}
+
+
 HOOKS_CLAUDE = {
     evento: [
         {
-            "matcher": "Edit|Write",
+            **matcher(evento, "Edit|Write"),
             "hooks": [
                 {"type": "command", "command": comando_claude(n)}
                 for n, e in HOOKS.items()
@@ -101,7 +107,7 @@ def hooks_copilot(nombre: str) -> dict:
             evento[0].lower() + evento[1:]: [
                 {
                     "type": "command",
-                    "matcher": "edit|create|apply_patch",
+                    **matcher(evento, "edit|create|apply_patch"),
                     "cwd": ".",
                     "bash": f"python3 {script_hook(nombre)}",
                     "powershell": f"python {script_hook(nombre)}",
