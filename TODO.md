@@ -55,7 +55,7 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 ## Pendientes: coste
 
 - [ ] Mejorar el coste de la fábrica (tokens y cuota), empezando por evaluar la delegación obligatoria del orquestador en tareas pequeñas.
-  - [ ] Medir el consumo de tokens por agente y fase, para saber dónde está el coste antes de cambiar nada.
+  - [x] Medir el consumo de tokens por agente y fase, para saber dónde está el coste antes de cambiar nada.
   - [ ] Evaluar la delegación obligatoria del orquestador en tareas pequeñas.
   - [ ] Recortar el contexto que carga cada sesión o agente: definiciones de agentes, skills e instrucciones.
   - [ ] Probar la medición y los cambios de coste en Claude Code y en Copilot.
