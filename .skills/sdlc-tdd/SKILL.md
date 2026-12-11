@@ -9,3 +9,4 @@ Aplica este flujo a requerimientos aprobados.
 
 - [Fases y compuertas](references/fases-compuertas.md)
 - [Responsabilidades y artefactos](references/responsabilidades-artefactos.md)
+- [Reglas de evidencias](../documentacion-especificaciones/references/artefactos-evidencias.md)

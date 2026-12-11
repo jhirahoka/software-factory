@@ -22,6 +22,14 @@ DevOps mantiene las entradas y su fase real con evidencia, sin alterar las compu
 
 1. Si falta `name` o `path`, consulta y espera ambos.
 2. Verifica el repositorio local sin modificarlo.
-3. Si no existe Git, solicita autorización para crearlo.
+3. Si no existe Git, solicita autorización para crearlo. Si se rechaza o falla la creación, no registres el proyecto.
 4. Registra con la plantilla; no se requiere ni se solicita un repositorio remoto.
 5. Conserva el proyecto activo salvo indicación expresa.
+
+Al activar otro proyecto, desmarca el anterior en la misma operación y conserva todos los demás campos.
+
+## Crear un repositorio nuevo
+
+1. Inicializa Gitflow con las ramas locales `main` y `develop`, y deja `develop` activa.
+2. Crea `README.md` con el nombre y la descripción disponible solo si no existe; nunca lo sobrescribas.
+3. Crea el commit inicial según las [confirmaciones](../../flujos-git/references/confirmaciones.md).
