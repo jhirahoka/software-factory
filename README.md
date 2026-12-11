@@ -4,7 +4,6 @@ Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software
 
 ## Índice
 
-- [Requisitos y herramientas](#requisitos-y-herramientas)
 - [Configuración de la fábrica](#configuración-de-la-fábrica)
 - [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)
 - [Agentes](#agentes)
@@ -14,15 +13,6 @@ Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software
 - [Control de versiones](#control-de-versiones)
 - [Proyectos registrados](#proyectos-registrados)
 - [Estado de la fábrica](#estado-de-la-fábrica)
-
-## Requisitos y herramientas
-
-Herramientas que usa el flujo de la fábrica:
-
-| Herramienta | Propósito | Documentación |
-|---|---|---|
-| **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\<nombre-proyecto>\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](guides/spec-kit.md) |
-| **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](guides/graphify.md) |
 
 ## Configuración de la fábrica
 
@@ -219,7 +209,7 @@ Las reglas reutilizables están separadas del resumen público:
 | [`angular-new-app`](.skills/angular-new-app/SKILL.md) | Creación de aplicaciones con Angular CLI (externo, en `skills-lock.json`). |
 | [`unit-testing`](.skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
 | [`uso-eficiente-contexto`](.skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
-| [`mantenimiento-fabrica`](.skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores; actualización del grafo. |
+| [`mantenimiento-fabrica`](.skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores. |
 
 ## Hooks
 
