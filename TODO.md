@@ -38,7 +38,7 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 
 ## Pendientes: Herdr
 
-- [ ] Optimizar el uso de Herdr en la fábrica.
+- [x] Optimizar el uso de Herdr en la fábrica.
   - [x] Simplificar el arranque: un script que abra cada agente en su pestaña, con una terminal con el nombre del rol (sin IDs temporales). Con `herdr: true` siempre se usan pestañas.
   - [x] Probar en Copilot real el script de arranque: ejecutado desde Copilot en PowerShell, abre el rol en su pestaña como agente de Copilot. Probado también desde Claude Code; no se probó el equipo completo.
   - [x] Hacer configurable en `settings.json` la CLI (Claude Code o Copilot) y el modelo de cada agente.
@@ -47,7 +47,8 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
   - [x] Probar en Copilot real la espera sin sondeo: como llamador, abre el rol, espera con `hc wait`, envía con `hc send --wait` y recibe el informe sin leer la pantalla. Desde Claude Code también se probó `hc wait --children all`. No se probaron `--children any`, varios agentes en paralelo, un agente bloqueado ni Claude Code como agente delegado.
   - [x] Acelerar el equipo: delegar en paralelo el trabajo independiente y reutilizar los agentes vivos.
   - [x] Probar en Copilot real el paralelo y la reutilización: como llamador, abre `qa` y `revisor`, envía a ambos sin `--wait`, recibe los dos informes tras `hc wait --children all` y el script reutiliza `qa`. La prueba mostró que `/clear` y `/new` quitan el rol, y la guía ya lo prohíbe; esa regla final no se volvió a probar. No se probaron `--children any`, un agente bloqueado ni Claude Code como agente delegado.
-  - [ ] Cerrar el hueco de la compuerta de delegación: aplicarla también a `hc send`.
+  - [x] Cerrar el hueco de la compuerta de delegación: aplicarla también a `hc send`.
+  - [x] Probar en Copilot real la compuerta con `hc send`: un envío a `arquitecto` sin carpeta de requerimiento se bloquea y con una spec sin preguntas abiertas se permite. También se bloqueó en Claude Code. `desarrollador-angular` y el mensaje de espera solo se probaron con pruebas unitarias.
   - [x] Aplicar el límite por rol en las pestañas de Copilot: como `--agent` no llega al hook, el script pasa el rol en `FACTORY_ROL`.
   - [x] Probar en Copilot real el límite por rol en pestañas: bloquea `git add --dry-run` en `qa`, lo permite en `devops` y bloquea un subagente `qa` dentro de `devops`. El bloqueo de ediciones del `revisor` solo se probó con pruebas unitarias.
 
@@ -59,9 +60,11 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
   - [ ] Recortar el contexto que carga cada sesión o agente: definiciones de agentes, skills e instrucciones.
   - [ ] Probar la medición y los cambios de coste en Claude Code y en Copilot.
 
+- [ ] Cuando el `revisor` termine y el requerimiento esté listo para commit, añadir un resumen de coste en sus `evidencias/`, con la plantilla [`templates/reporte.md`](templates/reporte.md).
+
 ## Pendientes: delegación
 
-- [ ] Optimizar la delegación, en coste (tokens y cuota) y en velocidad.
+- [ ] Optimizar la delegación, en coste (tokens y cuota) y en velocidad, tanto con Herdr como sin él (agentes de la sesión).
   - [ ] Valorar no delegarlo todo: hacer directamente lo breve y mecánico (como commits o ediciones pequeñas) y delegar la revisión y QA, el trabajo paralelo y las tareas largas, sin quitar compuertas ni confirmaciones.
 
 ## Pendientes: velocidad
