@@ -1,23 +1,22 @@
-"""Hook previo a usar una herramienta: limita las escrituras según el rol del subagente.
+"""Hook previo a usar una herramienta: limita las escrituras según el rol del agente.
 
-Solo `devops` ejecuta escrituras Git y `revisor` no edita archivos. La sesión principal y los
+Solo `devops` ejecuta escrituras Git y `revisor` no edita archivos. El rol llega en la entrada
+o, en las pestañas de Copilot, en `FACTORY_ROL`. La sesión principal sin rol y los
 agentes ajenos a `.agents/` no se restringen. Sale con código 2 para bloquear y con 0 en otro caso.
 Solo reconoce los comandos de la lista; no detecta otras escrituras por shell ni alias.
 """
 
 import json
+import os
 import re
 import sys
 
 sys.dont_write_bytecode = True
 
-from comun import RAIZ, leer_entrada  # noqa: E402
+from comun import INICIO, RAIZ, VALOR, leer_entrada  # noqa: E402
 
 EDICION = {"edit", "write", "notebookedit", "create", "apply_patch"}
 SHELL = {"bash", "powershell"}
-VALOR = r"""(?:"[^"]*"|'[^']*'|[^\s;&|]+)"""
-# Solo en posición de comando, para no bloquear búsquedas o textos que citan un comando.
-INICIO = r"(?:^|[;&|({`])[ \t]*(?:(?:sudo|time|then|do|else|xargs)[ \t]+|\w+=[^\s;&|]*[ \t]+)*"
 # `git`, con o sin ruta y extensión; la ruta puede ir entre comillas.
 GIT = r"""(?:["'][^"'\n]*[\\/]git(?:\.exe)?["']|(?:[^\s"';&|]*[\\/])?git(?:\.exe)?)"""
 OPCIONES = rf"(?:[ \t]+(?:(?:-[Cc]|--git-dir|--work-tree|--namespace)[ \t]+{VALOR}|--?[\w-]+(?:={VALOR})?))*"
@@ -39,7 +38,7 @@ ESCRITURA = re.compile(
 
 
 def motivo_de_bloqueo(datos: dict) -> str | None:
-    rol = datos.get("agent_type") or datos.get("agentType")
+    rol = datos.get("agent_type") or datos.get("agentType") or os.environ.get("FACTORY_ROL")
     roles = {p.name.removesuffix(".agent.md") for p in (RAIZ / ".agents").glob("*.agent.md")}
     if rol not in roles - {"devops"}:
         return None

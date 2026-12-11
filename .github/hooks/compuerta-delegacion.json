@@ -4,7 +4,7 @@
     "preToolUse": [
       {
         "type": "command",
-        "matcher": "task",
+        "matcher": "task|bash|powershell",
         "cwd": ".",
         "bash": "python3 .hooks/compuerta_delegacion.py",
         "powershell": "python .hooks/compuerta_delegacion.py"

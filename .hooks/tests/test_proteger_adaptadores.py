@@ -224,7 +224,7 @@ class ComandoClaudeTest(unittest.TestCase):
                     env=self.entorno(CLAUDE_PROJECT_DIR=str(RAIZ)),
                 )
                 self.assertEqual(resultado.returncode, 0)
-                self.assertIn(b"herdr=", resultado.stdout)
+                self.assertIn(b"herdr.enabled=", resultado.stdout)
 
 
 if __name__ == "__main__":

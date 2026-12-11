@@ -11,6 +11,10 @@ RAIZ = Path(__file__).resolve().parents[1]
 # Admite espacios previos y el envoltorio heredoc (`<<'EOF'`).
 INICIO_PARCHE = re.compile(r"""\s*(?:<<-?['"]?\w+['"]?\s+)?\*\*\* Begin Patch""")
 CABECERA_PARCHE = re.compile(r"\*\*\* (Add File|Update File|Delete File|Move to): (.+)")
+# Argumento de shell, con o sin comillas.
+VALOR = r"""(?:"[^"]*"|'[^']*'|[^\s;&|]+)"""
+# Solo en posición de comando, para no bloquear búsquedas o textos que citan un comando.
+INICIO = r"(?:^|[;&|({`])[ \t]*(?:(?:sudo|time|then|do|else|xargs)[ \t]+|\w+=[^\s;&|]*[ \t]+)*"
 
 
 def normalizar(ruta: str) -> str:

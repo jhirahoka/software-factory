@@ -18,12 +18,12 @@ Sigue el skill [`sdlc-tdd`](../.skills/sdlc-tdd/SKILL.md) y el resumen público 
 - Usar especificación, plan, tareas y evidencias del requerimiento aprobado como fuentes de estado; no crear artefactos para requerimientos no aprobados ni inventar resultados.
 - Si una fase falla, registrar el bloqueo y devolver la corrección al agente responsable; no avanzar hasta resolverlo.
 - Escalar al usuario las preguntas abiertas y decisiones que requieran autorización; conservar las confirmaciones obligatorias descritas en el README.
-- Con `herdr: true`, gestionar las pestañas y paneles de Herdr sin abrir otra instancia del orquestador ni duplicar agentes.
-- Recoger los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias: con coordinación en Herdr (`herdr: true` y Herdr disponible) los reciben por `hc send` según la guía operativa; en sesión (`herdr: false`), por el canal de delegación, es decir, el informe o la respuesta del agente delegado.
+- Con `herdr.enabled: true`, gestionar las pestañas y paneles de Herdr sin abrir otra instancia del orquestador ni duplicar agentes.
+- Recoger los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias: con coordinación en Herdr (`herdr.enabled: true` y Herdr disponible) los reciben por `hc send` según la guía operativa; en sesión (`herdr.enabled: false`), por el canal de delegación, es decir, el informe o la respuesta del agente delegado.
 
 ## Ejecución en Herdr
 
-Lee `settings.json` ([efecto de cada opción](../README.md#configuración-de-la-fábrica)). Con `herdr: false`, delega mediante agentes de la sesión sin abrir pestañas ni bloquear la delegación. Con `herdr: true`, la [guía operativa de Herdr](../guides/herdr-equipo.md) es el procedimiento único y obligatorio para elegir el canal y gestionar pestañas, inicio, comprobaciones y cierre; no la sustituyas por otro método salvo que la guía confirme que Herdr no está disponible.
+Lee `settings.json` ([efecto de cada opción](../README.md#configuración-de-la-fábrica)). Con `herdr.enabled: false`, delega mediante agentes de la sesión sin abrir pestañas ni bloquear la delegación. Con `herdr.enabled: true`, la [guía operativa de Herdr](../guides/herdr-equipo.md) es el procedimiento único y obligatorio para elegir el canal y gestionar pestañas, inicio, comprobaciones y cierre; no la sustituyas por otro método: si Herdr no está disponible, informa el bloqueo.
 
 Al recibir «Despierta al equipo», respeta también los pasos de preparación y espera de la guía. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
 

@@ -26,12 +26,32 @@ Herramientas que usa el flujo de la fábrica:
 
 ## Configuración de la fábrica
 
-`settings.json` en la raíz controla dos opciones booleanas:
+`settings.json` en la raíz controla el uso de Herdr y la fase de diseño UX.
 
 | Opción | `true` | `false` |
 |---|---|---|
-| `herdr` | Permite abrir pestañas nuevas para agentes delegados; la coordinación sigue la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
+| `herdr.enabled` | Cada agente delegado se ejecuta siempre en su propia pestaña; la coordinación sigue la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
 | `ux-designer` | `disenador-ui-ux` participa en la fase 4 cuando el alcance incluye interfaz. | `arquitecto` procede directamente. |
+
+Dentro de `herdr`, `defaults` y `roles` definen con qué se abre la pestaña de cada rol: `defaults` vale para todos y `roles` cambia solo lo que difiera. Los agentes de la sesión no los usan.
+
+```json
+"herdr": {
+  "enabled": true,
+  "defaults": { "cli": "copilot", "model": "auto" },
+  "roles": {
+    "arquitecto": { "cli": "claude", "model": "opus" },
+    "qa": { "model": "claude-haiku-5.5" }
+  }
+}
+```
+
+| Clave | Valores | Si falta |
+|---|---|---|
+| `cli` | `copilot` (GitHub Copilot CLI) o `claude` (Claude Code). | `copilot` |
+| `model` | Nombre de modelo que admita la CLI elegida; se pasa con `--model`. Con `claude`, `auto` equivale a no indicarlo. | El predeterminado de la CLI. |
+
+Un rol que cambia de `cli` no hereda el `model` de `defaults`, porque cada CLI usa sus propios nombres. Los roles son los de la [tabla de agentes](#agentes) salvo el orquestador, que no se abre con el script.
 
 ## Flujo SDLC con TDD
 
@@ -148,7 +168,9 @@ flowchart TD
 
 ### Ejecución de agentes en Herdr
 
-El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr: true`, la disponibilidad de Herdr determina el canal de delegación; con `herdr: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
+El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr.enabled: true`, se delega siempre en pestañas, abiertas con [`despertar_equipo.py`](scripts/despertar_equipo.py), y si Herdr no está disponible se informa el bloqueo; con `herdr.enabled: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
+
+Pruebas del script: `python -m unittest discover -s scripts/tests`.
 
 ## Skills operativos
 
@@ -180,11 +202,11 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 |---|---|
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. Revisa también las rutas de `apply_patch`; no intercepta escrituras por shell. |
 | [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas. Tiene las mismas limitaciones. |
-| [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: dentro de un subagente de `.agents\`, solo `devops` ejecuta escrituras Git (`add`, `commit`, `push`, etc. y `gh pr create` o `merge`) y `revisor` no edita archivos. No restringe la sesión principal ni los agentes genéricos. Solo reconoce esos comandos: no detecta otras escrituras por shell ni alias. En Copilot depende de `agentType`, un campo que envía pero no documenta. |
-| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar en `arquitecto` o `desarrollador-angular`: exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias. No intercepta la delegación por Herdr (`hc send`) ni los mensajes a un agente ya abierto. |
+| [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` ejecuta escrituras Git (`add`, `commit`, `push`, etc. y `gh pr create` o `merge`) y `revisor` no edita archivos. No restringe la sesión principal sin rol ni los agentes genéricos. Solo reconoce esos comandos: no detecta otras escrituras por shell ni alias. En Copilot depende de `agentType` (subagentes), un campo que envía pero no documenta, o de `FACTORY_ROL` (pestañas abiertas con `despertar_equipo.py`). |
+| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar en `arquitecto` o `desarrollador-angular`: exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias. Cubre los agentes de la sesión y `hc send` por nombre de rol (salvo el mensaje de espera del equipo). No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea. |
 | [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `.agents\`, `.skills\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea ni regenera. Tampoco intercepta escrituras por shell. |
 | [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
-| [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr` y `ux-designer` de `settings.json` y el proyecto activo con sus specs; no bloquea ni modifica. |
+| [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y `ux-designer` de `settings.json` y el proyecto activo con sus specs; no bloquea ni modifica. |
 
 Pruebas: `python -m unittest discover -s .hooks/tests`.
 

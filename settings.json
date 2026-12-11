@@ -1,4 +1,8 @@
 {
-  "herdr": false,
+  "herdr": {
+    "enabled": false,
+    "defaults": { "cli": "copilot", "model": "auto" },
+    "roles": {}
+  },
   "ux-designer": true
 }
