@@ -58,6 +58,11 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
   - [ ] Recortar el contexto que carga cada sesión o agente: definiciones de agentes, skills e instrucciones.
   - [ ] Probar la medición y los cambios de coste en Claude Code y en Copilot.
 
+## Pendientes: delegación
+
+- [ ] Optimizar la delegación, en coste (tokens y cuota) y en velocidad.
+  - [ ] Valorar no delegarlo todo: hacer directamente lo breve y mecánico (como commits o ediciones pequeñas) y delegar la revisión y QA, el trabajo paralelo y las tareas largas, sin quitar compuertas ni confirmaciones.
+
 ## Pendientes: velocidad
 
 - [ ] Mejorar la velocidad de la fábrica (tiempo de respuesta de agentes, delegación y hooks), midiendo primero dónde se va el tiempo.
