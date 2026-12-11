@@ -67,15 +67,7 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 
 ## Pendientes: delegación
 
-- [ ] Optimizar la delegación, en coste (tokens y cuota) y en velocidad, tanto con Herdr como sin él (agentes de la sesión).
+- [x] Optimizar la delegación, en coste (tokens y cuota) y en velocidad, tanto con Herdr como sin él (agentes de la sesión).
   - [x] Valorar no delegarlo todo: la sesión principal y el orquestador pueden hacer sin delegar commits, push, PR, ediciones pequeñas y cambios pequeños de código (hasta 2 archivos y unas 30 líneas), según el [trabajo directo](AGENTS.md#trabajo-directo); el resto se sigue delegando y se mantienen compuertas y confirmaciones. El hook de límites por rol ya no restringe las escrituras Git del orquestador. El ahorro no se ha medido.
   - [x] Probar en Claude Code y en Copilot el trabajo directo: en ambos, un commit se preparó sin delegar, una edición pequeña se hizo directamente, la revisión fue a `revisor` y el orquestador ejecutó `git add --dry-run`. Copilot intentó `git commit` antes de pedir confirmación; tras aclarar en `flujos-git` que la solicitud no es la confirmación, preguntó primero (una prueba). No se probaron un cambio pequeño de código, push, PR, el reporte de coste en un commit directo, Herdr ni VS Code.
   - [x] Hacer que con `herdr.enabled: true` la delegación use siempre pestañas de Herdr: la [compuerta de delegación](README.md#hooks) bloquea los agentes de sesión de la fábrica, salvo `orquestador`, y en Copilot entrega ahora el motivo en su formato. El bloqueo se probó en Copilot y Claude Code, y en Copilot un encargo de revisión abrió la pestaña de `revisor`, que revisó el cambio. La compuerta no impide que la sesión haga ella misma lo que debe delegar: en una prueba Copilot revisó sin delegar. No se probó que Claude Code abra pestañas.
-
-## Pendientes: velocidad
-
-- [ ] Mejorar la velocidad de la fábrica (tiempo de respuesta de agentes, delegación y hooks), midiendo primero dónde se va el tiempo.
-  - [ ] Medir el tiempo de los agentes, la delegación y los hooks, para saber dónde se va antes de cambiar nada.
-  - [ ] Reducir el tiempo de los hooks: hoy cada uno arranca su propio proceso de Python en cada uso de herramienta que le corresponde.
-  - [ ] Reducir el tiempo de delegación y de respuesta de los agentes según lo medido.
-  - [ ] Probar la medición y los cambios de velocidad en Claude Code y en Copilot.
