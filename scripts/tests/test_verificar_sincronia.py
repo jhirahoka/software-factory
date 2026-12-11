@@ -1,4 +1,4 @@
-"""Pruebas del modelo por rol que `verificar_sincronia.py` lee de `settings.json`."""
+"""Pruebas de los adaptadores de agente que genera `verificar_sincronia.py`."""
 
 import contextlib
 import io
@@ -38,6 +38,21 @@ class ModeloPorRol(unittest.TestCase):
 
     def modelo(self, relativa: str) -> str | None:
         return verificar_sincronia.leer_frontmatter(self.raiz / relativa).get("model")
+
+    def test_el_adaptador_incluye_la_definicion_con_los_enlaces_ajustados(self):
+        fuente = self.raiz / ".agents/qa.agent.md"
+        cuerpo = "Eres qa {x}.\n\n- Sigue [esto](../.skills/uno/SKILL.md) y [aquello](../README.md#a).\n"
+        fuente.write_text("---\nname: qa\ndescription: Algo.\n---\n\n" + cuerpo, encoding="utf-8")
+        self.verificar(regenerar=True)
+        for ruta in (".claude/agents/qa.md", ".github/agents/qa.agent.md"):
+            with self.subTest(ruta):
+                texto = (self.raiz / ruta).read_text(encoding="utf-8")
+                self.assertIn("Eres qa {x}.", texto)
+                self.assertIn("[esto](../../.skills/uno/SKILL.md) y [aquello](../../README.md#a)", texto)
+                self.assertTrue(texto.endswith(".\n"))
+        self.assertEqual(self.verificar(), [])
+        fuente.write_text(fuente.read_text(encoding="utf-8") + "- Otra regla.\n", encoding="utf-8")
+        self.assertEqual(len(self.verificar()), 2)
 
     def test_claude_lleva_el_modelo_configurado(self):
         self.ajustar({"claude": {"models": MODELOS}})

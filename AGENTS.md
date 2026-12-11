@@ -21,6 +21,7 @@ Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orde
 ## Git y proyectos
 
 - Delega commits, push, PR, despliegues y administración de proyectos en `devops`.
+- Al encargar a `devops` que prepare un commit, no le prohíbas escribir archivos: crear el reporte de coste del requerimiento es parte de ese paso.
 - Aplica obligatoriamente [`flujos-git`](.skills/flujos-git/SKILL.md), [`gestion-proyectos`](.skills/gestion-proyectos/SKILL.md) y [`despliegue-mantenimiento`](.skills/despliegue-mantenimiento/SKILL.md) según la operación.
 - Conserva las confirmaciones obligatorias de [Control de versiones](README.md#control-de-versiones) y [Proyectos registrados](README.md#proyectos-registrados); no reescribas el historial.
 
