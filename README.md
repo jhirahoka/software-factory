@@ -2,6 +2,18 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
+## Índice
+
+- [Requisitos y herramientas](#requisitos-y-herramientas)
+- [Configuración de la fábrica](#configuración-de-la-fábrica)
+- [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)
+- [Agentes](#agentes)
+- [Skills operativos](#skills-operativos)
+- [Principios de desarrollo](#principios-de-desarrollo)
+- [Control de versiones](#control-de-versiones)
+- [Proyectos registrados](#proyectos-registrados)
+- [Estado de la fábrica](#estado-de-la-fábrica)
+
 ## Requisitos y herramientas
 
 Herramientas que usa el flujo de la fábrica:
@@ -11,28 +23,6 @@ Herramientas que usa el flujo de la fábrica:
 | **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\<nombre-proyecto>\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](guides/spec-kit.md) |
 | **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](guides/graphify.md) |
 
-## Skills operativos
-
-Las reglas reutilizables están separadas del resumen público:
-
-| Skill | Uso |
-|---|---|
-| [`sdlc-tdd`](.skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
-| [`principios-desarrollo`](.skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
-| [`validacion-qa`](.skills/validacion-qa/SKILL.md) | Validación funcional contra criterios de aceptación. |
-| [`revision-codigo`](.skills/revision-codigo/SKILL.md) | Revisión de código y seguridad en solo lectura. |
-| [`documentacion-especificaciones`](.skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
-| [`diseno-frontend`](.skills/diseno-frontend/SKILL.md) | Dirección visual, UX/UI y entrega de decisiones al arquitecto. |
-| [`flujos-git`](.skills/flujos-git/SKILL.md) | Gitflow, commits, push y pull requests. |
-| [`gestion-proyectos`](.skills/gestion-proyectos/SKILL.md) | Registro, consulta y administración de proyectos y repositorios. |
-| [`despliegue-mantenimiento`](.skills/despliegue-mantenimiento/SKILL.md) | Despliegue aprobado, reversión, mantenimiento y documentación operativa. |
-| [`angular-developer`](.skills/angular-developer/SKILL.md) | Guías y referencias de Angular moderno (externo, en `skills-lock.json`). |
-| [`desarrollo-angular`](.skills/desarrollo-angular/SKILL.md) | Reglas propias de implementación Angular segura y reactiva. |
-| [`angular-new-app`](.skills/angular-new-app/SKILL.md) | Creación de aplicaciones con Angular CLI (externo, en `skills-lock.json`). |
-| [`unit-testing`](.skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
-| [`uso-eficiente-contexto`](.skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
-| [`mantenimiento-fabrica`](.skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores; actualización del grafo. |
-
 ## Configuración de la fábrica
 
 `settings.json` en la raíz controla dos opciones booleanas:
@@ -41,35 +31,6 @@ Las reglas reutilizables están separadas del resumen público:
 |---|---|---|
 | `herdr` | Permite abrir pestañas nuevas para agentes delegados; la coordinación sigue la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
 | `ux-designer` | `disenador-ui-ux` participa en la fase 4 cuando el alcance incluye interfaz. | `arquitecto` procede directamente. |
-
-## Control de versiones
-
-Se usan **Conventional Commits** y **Gitflow**:
-
-- Commits: `<tipo>(<ámbito opcional>): <descripción>`, con el mensaje en inglés, por ejemplo `feat(auth): add login`. El título y el ámbito, si corresponde, se infieren de los diffs de los archivos que se incluirán. Tipos habituales: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci` y `chore`. Los cambios incompatibles se indican con `!` o `BREAKING CHANGE:` en el pie.
-- `main` contiene las versiones publicadas; `develop` integra el trabajo para la próxima versión.
-
-| Rama | Parte de | Se integra en |
-|---|---|---|
-| `feature/<nombre>` | `develop` | `develop` |
-| `release/<versión>` | `develop` | `main` y `develop` |
-| `hotfix/<nombre>` | `main` | `main` y `develop` |
-
-Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
-
-Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.skills/flujos-git/SKILL.md).
-
-## Principios de desarrollo
-
-Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code**. El procedimiento completo y la aplicación por rol están en el [skill de principios de desarrollo](.skills/principios-desarrollo/SKILL.md).
-
-| Rol | Función |
-|---|---|
-| `arquitecto` | Define límites y responsabilidades. |
-| `desarrollador-angular` | Los aplica al implementar. |
-| `pruebas-unitarias` | Los aplica a las pruebas. |
-| `documentador-codigo` | Si detecta un incumplimiento, lo devuelve al llamador antes de QA y revisión; no corrige código. |
-| `revisor` | Verifica su cumplimiento. |
 
 ## Flujo SDLC con TDD
 
@@ -93,7 +54,7 @@ Ante un nuevo requerimiento, se valida el objetivo y el alcance contra [la plant
 
 Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.agents/orquestador.agent.md).
 
-## Diagrama de flujo
+### Diagrama de flujo
 
 ```mermaid
 flowchart TD
@@ -158,17 +119,7 @@ Para evitar duplicidades, cada tipo de documentación tiene un único responsabl
 
 Las fases y los límites de cada responsable figuran en la [tabla de agentes](#agentes); los documentos de arquitectura siguen los [Principios de desarrollo](#principios-de-desarrollo).
 
-## Ejecución de agentes en Herdr
-
-El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr: true`, la disponibilidad de Herdr determina el canal de delegación; con `herdr: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
-
-## Proyectos registrados
-
-La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo. El campo opcional `design-system` referencia un sistema de diseño (por ejemplo, los de `design-systems\`) que `disenador-ui-ux` debe respetar. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La coordinación y gestión detalladas están en [el registro de proyectos](.skills/gestion-proyectos/references/registro.md).
-
-El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen [Gestión de proyectos](.skills/gestion-proyectos/SKILL.md).
-
-## Flujo entre agentes
+### Flujo entre agentes
 
 ```mermaid
 flowchart TD
@@ -193,3 +144,68 @@ flowchart TD
     DO --> C
     C --> U
 ```
+
+### Ejecución de agentes en Herdr
+
+El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr: true`, la disponibilidad de Herdr determina el canal de delegación; con `herdr: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
+
+## Skills operativos
+
+Las reglas reutilizables están separadas del resumen público:
+
+| Skill | Uso |
+|---|---|
+| [`sdlc-tdd`](.skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
+| [`principios-desarrollo`](.skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
+| [`validacion-qa`](.skills/validacion-qa/SKILL.md) | Validación funcional contra criterios de aceptación. |
+| [`revision-codigo`](.skills/revision-codigo/SKILL.md) | Revisión de código y seguridad en solo lectura. |
+| [`documentacion-especificaciones`](.skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
+| [`diseno-frontend`](.skills/diseno-frontend/SKILL.md) | Dirección visual, UX/UI y entrega de decisiones al arquitecto. |
+| [`flujos-git`](.skills/flujos-git/SKILL.md) | Gitflow, commits, push y pull requests. |
+| [`gestion-proyectos`](.skills/gestion-proyectos/SKILL.md) | Registro, consulta y administración de proyectos y repositorios. |
+| [`despliegue-mantenimiento`](.skills/despliegue-mantenimiento/SKILL.md) | Despliegue aprobado, reversión, mantenimiento y documentación operativa. |
+| [`angular-developer`](.skills/angular-developer/SKILL.md) | Guías y referencias de Angular moderno (externo, en `skills-lock.json`). |
+| [`desarrollo-angular`](.skills/desarrollo-angular/SKILL.md) | Reglas propias de implementación Angular segura y reactiva. |
+| [`angular-new-app`](.skills/angular-new-app/SKILL.md) | Creación de aplicaciones con Angular CLI (externo, en `skills-lock.json`). |
+| [`unit-testing`](.skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
+| [`uso-eficiente-contexto`](.skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
+| [`mantenimiento-fabrica`](.skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores; actualización del grafo. |
+
+## Principios de desarrollo
+
+Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code**. El procedimiento completo y la aplicación por rol están en el [skill de principios de desarrollo](.skills/principios-desarrollo/SKILL.md).
+
+| Rol | Función |
+|---|---|
+| `arquitecto` | Define límites y responsabilidades. |
+| `desarrollador-angular` | Los aplica al implementar. |
+| `pruebas-unitarias` | Los aplica a las pruebas. |
+| `documentador-codigo` | Si detecta un incumplimiento, lo devuelve al llamador antes de QA y revisión; no corrige código. |
+| `revisor` | Verifica su cumplimiento. |
+
+## Control de versiones
+
+Se usan **Conventional Commits** y **Gitflow**:
+
+- Commits: `<tipo>(<ámbito opcional>): <descripción>`, con el mensaje en inglés, por ejemplo `feat(auth): add login`. El título y el ámbito, si corresponde, se infieren de los diffs de los archivos que se incluirán. Tipos habituales: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci` y `chore`. Los cambios incompatibles se indican con `!` o `BREAKING CHANGE:` en el pie.
+- `main` contiene las versiones publicadas; `develop` integra el trabajo para la próxima versión.
+
+| Rama | Parte de | Se integra en |
+|---|---|---|
+| `feature/<nombre>` | `develop` | `develop` |
+| `release/<versión>` | `develop` | `main` y `develop` |
+| `hotfix/<nombre>` | `main` | `main` y `develop` |
+
+Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
+
+Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.skills/flujos-git/SKILL.md).
+
+## Proyectos registrados
+
+La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo. El campo opcional `design-system` referencia un sistema de diseño (por ejemplo, los de `design-systems\`) que `disenador-ui-ux` debe respetar. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La coordinación y gestión detalladas están en [el registro de proyectos](.skills/gestion-proyectos/references/registro.md).
+
+El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen [Gestión de proyectos](.skills/gestion-proyectos/SKILL.md).
+
+## Estado de la fábrica
+
+Tareas completadas y pendientes: [TODO.md](TODO.md).
