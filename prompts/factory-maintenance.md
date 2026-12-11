@@ -1,9 +1,6 @@
-Tasks in order:
+Tareas en orden:
 
-- Primero: mantener agentes, guias, skills, instrucciones y README.md:
-  - Simplificar y ser conciso.
-  - Sincronizar responsabilidades y flujo.
-  - Organizar la documentación.
-  - Eliminar duplicación.
-  - Usar tablas para comparaciones, datos estructurados y estructuras consistentes.
-- Segundo: ejecutar `/graphify update .`.
+1. Mantén agentes, guías, skills e instrucciones concisos, organizados y sincronizados.
+2. Elimina duplicación y conserva responsabilidades y flujo consistentes.
+3. Usa tablas para comparaciones, datos estructurados y estructuras repetitivas.
+4. Ejecuta el comando graphify para actualizar el grafo del repositorio.

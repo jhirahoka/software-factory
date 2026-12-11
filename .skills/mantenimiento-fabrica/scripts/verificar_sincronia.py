@@ -1,0 +1,219 @@
+"""Verifica la sincronía de la fábrica y, opcionalmente, regenera los adaptadores.
+
+Uso (desde cualquier directorio):
+    python .skills/mantenimiento-fabrica/scripts/verificar_sincronia.py [--raiz RUTA] [--regenerar] [--grafo]
+
+Comprueba:
+  1. Cada agente de `.agents/` tiene adaptador en `.claude/agents/` y `.github/agents/`
+     con el mismo nombre y descripción.
+  2. Cada skill de `.skills/` tiene adaptador en `.claude/skills/` y `.github/skills/`
+     con el mismo nombre y descripción.
+  3. No hay adaptadores huérfanos (sin fuente portable).
+  4. La tabla «Skills operativos» del README enumera todos los skills de `.skills/`.
+  5. La tabla «Agentes» del README enumera exactamente los agentes de `.agents/`.
+  6. El frontmatter de cada agente contiene solo `name` y `description`.
+  7. Los enlaces relativos de los Markdown de la fábrica apuntan a archivos existentes.
+
+Con --regenerar reescribe los adaptadores desde las fuentes (no borra huérfanos).
+Con --grafo, si no hay problemas, actualiza el grafo de graphify (con el intérprete de
+`graphify-out/.graphify_python` si el ejecutable falla, como indica guides/graphify.md).
+Sale con código 1 si quedan problemas o si graphify falla.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+PLANTILLA_AGENTE = """---
+name: {name}
+description: {description}
+---
+
+# {name}
+
+Carga y sigue la definicion portable en [../../.agents/{name}.agent.md](../../.agents/{name}.agent.md).
+No dupliques ni mantengas una version independiente de esta definicion.
+"""
+
+PLANTILLA_SKILL = """---
+name: {name}
+description: {description}
+---
+
+# {name}
+
+Carga y sigue el skill portable en [../../../.skills/{name}/SKILL.md](../../../.skills/{name}/SKILL.md).
+Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.
+"""
+
+EXCLUIDOS = {".git", "node_modules", "graphify-out", ".specs", ".tmp"}
+ENLACE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def leer_frontmatter(ruta: Path) -> dict[str, str]:
+    texto = ruta.read_text(encoding="utf-8")
+    if not texto.startswith("---"):
+        return {}
+    bloque = texto.split("---", 2)[1]
+    datos = {}
+    for linea in bloque.splitlines():
+        if ":" in linea:
+            clave, valor = linea.split(":", 1)
+            datos[clave.strip()] = valor.strip()
+    return datos
+
+
+def escribir(ruta: Path, contenido: str) -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_bytes(contenido.encode("utf-8"))
+
+
+def fuentes(raiz: Path) -> tuple[dict[str, dict], dict[str, dict]]:
+    agentes = {
+        p.name.removesuffix(".agent.md"): leer_frontmatter(p)
+        for p in sorted((raiz / ".agents").glob("*.agent.md"))
+    }
+    skills = {
+        p.parent.name: leer_frontmatter(p)
+        for p in sorted((raiz / ".skills").glob("*/SKILL.md"))
+    }
+    return agentes, skills
+
+
+def adaptadores() -> list[tuple[str, str, str]]:
+    """Devuelve (tipo, patrón de ruta, plantilla) de cada familia de adaptadores."""
+    return [
+        ("agente", ".claude/agents/{n}.md", PLANTILLA_AGENTE),
+        ("agente", ".github/agents/{n}.agent.md", PLANTILLA_AGENTE),
+        ("skill", ".claude/skills/{n}/SKILL.md", PLANTILLA_SKILL),
+        ("skill", ".github/skills/{n}/SKILL.md", PLANTILLA_SKILL),
+    ]
+
+
+def verificar_adaptadores(raiz: Path, regenerar: bool) -> list[str]:
+    problemas = []
+    agentes, skills = fuentes(raiz)
+    por_tipo = {"agente": agentes, "skill": skills}
+    for tipo, patron, plantilla in adaptadores():
+        origen = por_tipo[tipo]
+        for nombre, meta in origen.items():
+            ruta = raiz / patron.format(n=nombre)
+            esperado = plantilla.format(name=nombre, description=meta.get("description", ""))
+            if regenerar:
+                if not ruta.exists() or ruta.read_text(encoding="utf-8") != esperado:
+                    escribir(ruta, esperado)
+                    print(f"regenerado: {ruta.relative_to(raiz).as_posix()}")
+                continue
+            if not ruta.exists():
+                problemas.append(f"falta adaptador de {tipo} '{nombre}': {patron.format(n=nombre)}")
+            elif ruta.read_text(encoding="utf-8") != esperado:
+                problemas.append(f"adaptador desincronizado: {ruta.relative_to(raiz).as_posix()}")
+        # Huérfanos: adaptadores cuyo nombre no existe en las fuentes.
+        base = raiz / patron.split("{n}")[0]
+        if base.is_dir():
+            for entrada in base.iterdir():
+                nombre = entrada.name.removesuffix(".agent.md").removesuffix(".md")
+                if nombre not in origen:
+                    problemas.append(f"adaptador huérfano sin fuente: {entrada.relative_to(raiz).as_posix()}")
+    return problemas
+
+
+def verificar_readme(raiz: Path) -> list[str]:
+    readme = raiz / "README.md"
+    if not readme.exists():
+        return ["no existe README.md"]
+    texto = readme.read_text(encoding="utf-8")
+    _, skills = fuentes(raiz)
+    return [
+        f"README no enumera el skill '{n}' en «Skills operativos»"
+        for n in skills
+        if f".skills/{n}/SKILL.md" not in texto
+    ]
+
+
+def verificar_tabla_agentes(raiz: Path) -> list[str]:
+    readme = raiz / "README.md"
+    if not readme.exists():
+        return []
+    seccion = re.search(r"^## Agentes\n(.*?)(?=^## |\Z)", readme.read_text(encoding="utf-8"), re.S | re.M)
+    if not seccion:
+        return ["README no tiene la sección «Agentes»"]
+    en_tabla = set(re.findall(r"^\| `([^`]+)` \|", seccion.group(1), re.M))
+    agentes, _ = fuentes(raiz)
+    return [f"README no enumera el agente '{n}' en «Agentes»" for n in agentes if n not in en_tabla] + [
+        f"README enumera el agente '{n}', que no existe en .agents/" for n in sorted(en_tabla - set(agentes))
+    ]
+
+
+def verificar_frontmatter_agentes(raiz: Path) -> list[str]:
+    agentes, _ = fuentes(raiz)
+    return [
+        f"frontmatter de .agents/{n}.agent.md con campos extra: {', '.join(sorted(set(meta) - {'name', 'description'}))}"
+        for n, meta in agentes.items()
+        if set(meta) - {"name", "description"}
+    ]
+
+
+def actualizar_grafo(raiz: Path) -> bool:
+    comando = ["update", "."]
+    try:
+        if subprocess.run(["graphify", *comando], cwd=raiz).returncode == 0:
+            return True
+    except OSError:
+        pass
+    marcador = raiz / "graphify-out" / ".graphify_python"
+    python = marcador.read_text(encoding="utf-8").strip() if marcador.exists() else sys.executable
+    print(f"graphify falló; reintento con {python} -m graphify")
+    return subprocess.run([python, "-m", "graphify", *comando], cwd=raiz).returncode == 0
+
+
+def verificar_enlaces(raiz: Path) -> list[str]:
+    problemas = []
+    for md in sorted(raiz.rglob("*.md")):
+        if EXCLUIDOS & set(md.relative_to(raiz).parts):
+            continue
+        for destino in ENLACE.findall(md.read_text(encoding="utf-8")):
+            if re.match(r"^[a-z]+:", destino) or destino.startswith("#"):
+                continue
+            ruta = destino.split("#", 1)[0].replace("\\", "/")
+            if ruta and not (md.parent / ruta).exists():
+                problemas.append(f"enlace roto en {md.relative_to(raiz).as_posix()}: {destino}")
+    return problemas
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--raiz", type=Path, default=Path(__file__).resolve().parents[3])
+    parser.add_argument("--regenerar", action="store_true", help="reescribe los adaptadores desde las fuentes")
+    parser.add_argument("--grafo", action="store_true", help="actualiza el grafo de graphify si no hay problemas")
+    args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+    raiz = args.raiz.resolve()
+
+    problemas = (
+        verificar_adaptadores(raiz, args.regenerar)
+        + verificar_readme(raiz)
+        + verificar_tabla_agentes(raiz)
+        + verificar_frontmatter_agentes(raiz)
+        + verificar_enlaces(raiz)
+    )
+    if problemas:
+        print(f"{len(problemas)} problema(s):")
+        for p in problemas:
+            print(f"- {p}")
+        if args.grafo:
+            print("Grafo no actualizado: corrige primero los problemas.")
+        return 1
+    print("Sin problemas de sincronía.")
+    if args.grafo and not actualizar_grafo(raiz):
+        print("graphify no pudo actualizar el grafo.")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
