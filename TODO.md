@@ -29,10 +29,15 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 - [x] Probar en Copilot real el hook de comprobación de sincronía: tras una edición con problemas, el aviso por `additionalContext` debe llegar al agente.
 - [x] Después de editar (Claude Code: `PostToolUse`, `Edit|Write`): validar `projects.json` (JSON válido, campos obligatorios, como máximo un `active: true`, rutas de specs existentes y `state` válido).
 - [x] Probar en Copilot real el hook de validación de `projects.json`: tras una edición inválida, el aviso por `additionalContext` debe llegar al agente.
-- [ ] Al iniciar sesión (Claude Code: `SessionStart`): cargar en contexto `settings.json` (`herdr`, `ux-designer`) y el proyecto activo; no bloquea nada.
+- [x] Al iniciar sesión (Claude Code: `SessionStart`): cargar en contexto `settings.json` (`herdr`, `ux-designer`) y el proyecto activo; no bloquea nada.
+- [x] Probar en Copilot real el hook de inicio de sesión: el contexto debe llegar al agente una sola vez.
 - [ ] Antes de usar una herramienta (Claude Code: `PreToolUse`): limitar por rol (`revisor` no escribe; solo `devops` ejecuta escrituras Git, en las shells `Bash` y `PowerShell`). Frágil: depende de que la entrada del hook indique el tipo de agente y las escrituras por shell son difíciles de detectar.
 - [ ] Antes de delegar (Claude Code: `PreToolUse`, `Agent`): bloquear `arquitecto` si `spec.md` tiene preguntas abiertas, o `desarrollador-angular` sin evidencia de pruebas. Requiere antes un marcador fijo en specs y evidencias.
 
 ## Pendientes: coste
 
 - [ ] Mejorar el coste de la fábrica (tokens y cuota), empezando por evaluar la delegación obligatoria del orquestador en tareas pequeñas.
+
+## Pendientes: velocidad
+
+- [ ] Mejorar la velocidad de la fábrica (tiempo de respuesta de agentes, delegación y hooks), midiendo primero dónde se va el tiempo.

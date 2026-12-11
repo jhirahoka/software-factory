@@ -92,13 +92,14 @@ class ConfiguracionTest(unittest.TestCase):
         self.copilot = self.raiz / ".github" / "hooks" / "proteger-adaptadores.json"
         self.evidencias = self.copilot.with_name("proteger-evidencias.json")
         self.sincronia = self.copilot.with_name("comprobar-sincronia.json")
+        self.contexto = self.copilot.with_name("cargar-contexto.json")
 
     def verificar(self, regenerar: bool = False) -> list[str]:
         with contextlib.redirect_stdout(io.StringIO()):
             return verificar_sincronia.verificar_hooks(self.raiz, regenerar)
 
     def test_informa_configuraciones_ausentes_y_las_genera(self):
-        self.assertEqual(len(self.verificar()), 5)
+        self.assertEqual(len(self.verificar()), 6)
         self.assertEqual(self.verificar(regenerar=True), [])
         self.assertEqual(self.verificar(), [])
         self.assertIn("Edit|Write", self.claude.read_text(encoding="utf-8"))
@@ -128,6 +129,21 @@ class ConfiguracionTest(unittest.TestCase):
         for previo in (self.copilot, self.evidencias):
             self.assertEqual(list(json.loads(previo.read_text(encoding="utf-8"))["hooks"]), ["preToolUse"])
 
+    def test_genera_la_carga_de_contexto_al_iniciar_sesion_sin_matcher(self):
+        self.verificar(regenerar=True)
+        hooks = json.loads(self.claude.read_text(encoding="utf-8"))["hooks"]
+        self.assertIn("SessionStart", hooks)
+        [inicio] = hooks["SessionStart"]
+        self.assertEqual(list(inicio), ["hooks"])
+        [comando] = [h["command"] for h in inicio["hooks"]]
+        self.assertIn("cargar_contexto.py", comando)
+        copilot = json.loads(self.contexto.read_text(encoding="utf-8"))["hooks"]
+        self.assertEqual(list(copilot), ["sessionStart"])
+        [entrada] = copilot["sessionStart"]
+        self.assertNotIn("matcher", entrada)
+        for shell in ("bash", "powershell"):
+            self.assertIn(".hooks/cargar_contexto.py", entrada[shell])
+
     def test_detecta_y_repara_una_configuracion_alterada(self):
         self.verificar(regenerar=True)
         self.copilot.write_text("{}", encoding="utf-8")
@@ -151,7 +167,7 @@ class ConfiguracionTest(unittest.TestCase):
 
     def test_no_genera_configuracion_si_falta_un_script(self):
         for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py", "comprobar_sincronia.py",
-                       "validar_proyectos.py"):
+                       "validar_proyectos.py", "cargar_contexto.py"):
             with self.subTest(nombre):
                 script = self.raiz / ".hooks" / nombre
                 contenido = script.read_bytes() if script.exists() else b""
@@ -192,6 +208,20 @@ class ComandoClaudeTest(unittest.TestCase):
         )
         bloqueos = {clave: c for clave, c in codigos.items() if "proteger_adaptadores" in clave[1]}
         self.assertEqual(set(bloqueos.values()), {2}, codigos)
+
+    def test_con_la_variable_carga_el_contexto_desde_cualquier_directorio(self):
+        grupos = verificar_sincronia.HOOKS_CLAUDE.get("SessionStart", [])
+        comandos = [h["command"] for g in grupos for h in g["hooks"]]
+        self.assertEqual(len(comandos), 1, "falta el hook de SessionStart")
+        for shell in self.SHELLS:
+            with self.subTest(shell):
+                resultado = subprocess.run(
+                    [shell, "-NoProfile", "-Command" if shell != "bash" else "-c", comandos[0]],
+                    input=b"{}", capture_output=True, cwd=tempfile.gettempdir(),
+                    env=self.entorno(CLAUDE_PROJECT_DIR=str(RAIZ)),
+                )
+                self.assertEqual(resultado.returncode, 0)
+                self.assertIn(b"herdr=", resultado.stdout)
 
 
 if __name__ == "__main__":
