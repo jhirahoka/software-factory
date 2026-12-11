@@ -1,0 +1,165 @@
+/* Nippi — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --bg: #07060f; /* Page background. Nippi is dark-first: Night is the default canvas. */
+  --surface: #120f24; /* Cards, panels and inputs sitting on bg. */
+  --surface-raised: #1c1736; /* Menus, modals, hover rows: anything one step above surface. */
+  --border: #2e2752; /* Hairlines and card outlines. Decorative only, never the sole edge of a control. */
+  --border-strong: #6e64a3; /* Input and control borders (3:1 against surface in both themes). */
+  --text: #ede9fe; /* Body text and headings on bg, surface and surface-raised. */
+  --text-muted: #a5a1c8; /* Supporting copy, captions and placeholders on bg or surface (4.5:1+). */
+  --primary: #7c3aed; /* Main action fill: primary buttons, selected states, the brand violet. Pair with on-primary. */
+  --primary-hover: #8b5cf6; /* Hover and pressed fill for primary. */
+  --on-primary: #ffffff; /* Text and icons on primary and primary-hover. */
+  --primary-text: #a78bfa; /* Violet as text: links and inline highlights on bg or surface. Never use primary itself as text on dark. */
+  --cyan: #22d3ee; /* Secondary brand neon: outline buttons, eyebrow labels, active tabs, data highlights. */
+  --blue: #3b82f6; /* Electric blue from the logo: charts, info states, illustration. Not for body text on dark. */
+  --magenta: #e879f9; /* Accent spark. Tags, new badges, one highlight per screen at most. */
+  --focus: var(--cyan); /* Focus ring on every interactive element (2px outline, 2px offset). */
+  --success: #34d399; /* Success text, icons and badges. */
+  --warning: #fbbf24; /* Warning text, icons and badges. */
+  --danger: #fb7185; /* Errors, destructive actions and invalid field borders. */
+  --glow-primary: 0 0 24px rgba(124, 58, 237, 0.45); /* Hover on primary buttons and the featured card. The only place the neon glow appears in UI. */
+  --glow-cyan: 0 0 20px rgba(34, 211, 238, 0.35); /* Hover on secondary (cyan) buttons. */
+  --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.55); /* Menus and modals on surface-raised. */
+}
+[data-theme="light"] {
+  --bg: #f7f5ff;
+  --surface: #ffffff;
+  --surface-raised: #efebff;
+  --border: #ddd6fe;
+  --border-strong: #8b84b5;
+  --text: #1a1433;
+  --text-muted: #5b5680;
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --on-primary: #ffffff;
+  --primary-text: #6d28d9;
+  --cyan: #0e7490;
+  --blue: #2563eb;
+  --magenta: #a21caf;
+  --focus: var(--cyan);
+  --success: #047857;
+  --warning: #b45309;
+  --danger: #be123c;
+  --glow-primary: 0 6px 20px rgba(124, 58, 237, 0.20);
+  --glow-cyan: 0 6px 20px rgba(14, 116, 144, 0.18);
+  --shadow-raised: 0 12px 32px rgba(26, 20, 51, 0.12);
+}
+:root {
+  --space-1: 4px; /* Icon-to-label gap, tight stacks. */
+  --space-2: 8px; /* Gap between related controls. */
+  --space-3: 12px; /* Input padding, badge groups. */
+  --space-4: 16px; /* Default component padding. */
+  --space-6: 24px; /* Card padding. */
+  --space-8: 32px; /* Gap between cards. */
+  --space-12: 48px; /* Section padding on mobile. */
+  --space-16: 64px; /* Section padding on desktop. */
+  --radius-sm: 4px; /* Badges, checkboxes, small chips. */
+  --radius-md: 8px; /* Buttons and inputs. */
+  --radius-lg: 12px; /* Cards, modals, panels. */
+  --radius-pill: 999px; /* Pills and avatars. */
+  --font-display: "Nippi Display", "Segoe UI", system-ui, sans-serif;
+  --font-sans: Inter, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --text-display: 700 56px/60px var(--font-display); /* Hero headlines only, one per page. */
+  --text-h1: 700 40px/48px var(--font-display); /* Page titles. */
+  --text-h2: 400 28px/36px var(--font-display); /* Section headings. */
+  --text-h3: 400 20px/28px var(--font-display); /* Card and dialog titles. */
+  --text-stat: 300 48px/52px var(--font-display); /* Big numbers in dashboards and hero stats (Nippi Display Light). */
+  --text-body-lg: 400 18px/28px var(--font-sans); /* Intro paragraphs. */
+  --text-body: 400 16px/24px var(--font-sans); /* Default text. */
+  --text-label: 500 14px/20px var(--font-sans); /* Buttons, form labels, tabs. */
+  --text-eyebrow: 400 12px/16px var(--font-display); /* Uppercase kicker above headings in Nippi Display, usually in cyan. */
+  --text-code: 400 14px/20px var(--font-mono); /* Inline code, IDs, numbers in tables. */
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 60px;
+  font-weight: 700;
+  letter-spacing: 0em;
+}
+.h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.stat {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+.body-lg {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Nippi Display";
+  src: url("fonts/NippiDisplay-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nippi Display";
+  src: url("fonts/NippiDisplay-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nippi Display";
+  src: url("fonts/NippiDisplay-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

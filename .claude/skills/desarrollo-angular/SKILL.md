@@ -1,0 +1,9 @@
+---
+name: desarrollo-angular
+description: Reglas de desarrollo seguro, reactivo y de rutas para implementar código Angular.
+---
+
+# desarrollo-angular
+
+Carga y sigue el skill portable en [../../../.skills/desarrollo-angular/SKILL.md](../../../.skills/desarrollo-angular/SKILL.md).
+Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.

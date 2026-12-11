@@ -1,0 +1,23 @@
+---
+name: revision-codigo
+description: Revisión de código y seguridad en solo lectura para detectar bugs, errores de diseño y riesgos.
+---
+
+# Skill: Revisión de código
+
+Aplica este skill en la fase 9 después de que las pruebas y la documentación estén completas.
+
+## Criterios de revisión
+
+- Revisa bugs, lógica, diseño y seguridad.
+- Confirma cumplimiento de especificación y tareas.
+- Trabaja en solo lectura.
+- Verifica dependencias, responsabilidades, complejidad y manejo de errores.
+- Ignora detalles triviales de estilo.
+
+## Resultado
+
+- Aprobado: no quedan hallazgos relevantes.
+- Rechazado: enumera hallazgos, evidencia y corrección esperada.
+
+Comunica la decisión al llamador y no avances a despliegue sin aprobación.

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "edit|create|apply_patch|bash|powershell",
+        "cwd": ".",
+        "bash": "python3 .hooks/limitar_por_rol.py",
+        "powershell": "python .hooks/limitar_por_rol.py"
+      }
+    ]
+  }
+}
