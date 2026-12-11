@@ -98,7 +98,7 @@ class ConfiguracionTest(unittest.TestCase):
             return verificar_sincronia.verificar_hooks(self.raiz, regenerar)
 
     def test_informa_configuraciones_ausentes_y_las_genera(self):
-        self.assertEqual(len(self.verificar()), 4)
+        self.assertEqual(len(self.verificar()), 5)
         self.assertEqual(self.verificar(regenerar=True), [])
         self.assertEqual(self.verificar(), [])
         self.assertIn("Edit|Write", self.claude.read_text(encoding="utf-8"))
@@ -112,8 +112,9 @@ class ConfiguracionTest(unittest.TestCase):
         self.assertIn("PostToolUse", hooks)
         [posterior] = hooks["PostToolUse"]
         self.assertEqual(posterior["matcher"], "Edit|Write")
-        [comando] = [h["command"] for h in posterior["hooks"]]
-        self.assertIn("comprobar_sincronia.py", comando)
+        sincronia, proyectos = [h["command"] for h in posterior["hooks"]]
+        self.assertIn("comprobar_sincronia.py", sincronia)
+        self.assertIn("validar_proyectos.py", proyectos)
         previos = [h["command"] for entrada in hooks["PreToolUse"] for h in entrada["hooks"]]
         self.assertEqual(len(previos), 2)
         self.assertIn("proteger_adaptadores.py", previos[0])
@@ -149,7 +150,8 @@ class ConfiguracionTest(unittest.TestCase):
         self.assertEqual(self.claude.read_text(encoding="utf-8"), "{roto")
 
     def test_no_genera_configuracion_si_falta_un_script(self):
-        for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py", "comprobar_sincronia.py"):
+        for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py", "comprobar_sincronia.py",
+                       "validar_proyectos.py"):
             with self.subTest(nombre):
                 script = self.raiz / ".hooks" / nombre
                 contenido = script.read_bytes() if script.exists() else b""

@@ -71,3 +71,17 @@ def bloquear_si(esta_protegida: Callable[[str], bool], motivo: str) -> int:
     sys.stderr.reconfigure(encoding="utf-8")
     print(motivo, file=sys.stderr)
     return 2
+
+
+def avisar(datos: dict, informe: str) -> int:
+    """Entrega un informe posterior a editar en el formato de cada plataforma.
+
+    Copilot: `additionalContext` en stdout y código 0. Claude Code: stderr y código 2.
+    """
+    if "toolArgs" in datos:
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(json.dumps({"additionalContext": informe}, ensure_ascii=False))
+        return 0
+    sys.stderr.reconfigure(encoding="utf-8")
+    print(informe, file=sys.stderr)
+    return 2

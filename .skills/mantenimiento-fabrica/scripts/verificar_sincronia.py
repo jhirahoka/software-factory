@@ -57,6 +57,7 @@ HOOKS = {
     "proteger-adaptadores": "PreToolUse",
     "proteger-evidencias": "PreToolUse",
     "comprobar-sincronia": "PostToolUse",
+    "validar-proyectos": "PostToolUse",
 }
 MODULO_COMUN = ".hooks/comun.py"
 
