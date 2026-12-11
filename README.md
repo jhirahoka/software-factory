@@ -2,8 +2,11 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
+> **Beta (1.14.0-beta.1):** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+
 ## Índice
 
+- [Cómo empezar](#cómo-empezar)
 - [Configuración de la fábrica](#configuración-de-la-fábrica)
 - [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)
 - [Agentes](#agentes)
@@ -13,6 +16,49 @@ Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software
 - [Control de versiones](#control-de-versiones)
 - [Proyectos registrados](#proyectos-registrados)
 - [Estado de la fábrica](#estado-de-la-fábrica)
+
+## Cómo empezar
+
+Orden de uso: registra el proyecto, descríbele un requerimiento y aprueba el resultado de cada compuerta. Para coordinar todo el flujo, pídelo explícitamente al `orquestador`. Los ejemplos usan nombres inventados.
+
+### 1. Registrar el proyecto
+
+| Dato | Obligatorio | Detalle |
+|---|---:|---|
+| `name` | Sí | Identificador concreto del proyecto. |
+| `path` | Sí | Ruta del proyecto desde la raíz de la fábrica. |
+| `description` | No | Descripción corta. |
+| `technologies` | No | Lista de tecnologías. |
+| `design-system` | No | Sistema de diseño que debe respetar `disenador-ui-ux`, por ejemplo uno de `design-systems\`. |
+
+Si falta `name` o `path`, el agente los pregunta y espera. Si la ruta no tiene Git, pide autorización para crearlo; si la rechazas, no registra el proyecto. `specs` y `active` los gestiona el agente, y el proyecto activo no cambia salvo que lo indiques. No se pide repositorio remoto.
+
+> Registra el proyecto `tienda-web` en `projects\tienda-web`. Es una tienda en línea de zapatos. Usa Angular y TypeScript, con el sistema de diseño `design-systems\material`.
+
+Para cambiar de proyecto, indica cuál activar (solo hay uno activo): «Activa el proyecto `tienda-web`».
+
+### 2. Describir el requerimiento
+
+| Dato | Detalle |
+|---|---|
+| `objective` | Qué se quiere lograr. |
+| `scope.in_scope` | Qué incluye. |
+| `scope.out_of_scope` | Qué no incluye. |
+| `acceptance_criteria` | Criterios verificables para dar el requerimiento por terminado. |
+| `constraints` | Restricciones técnicas, de plazo o de otro tipo. |
+
+Cuéntalo en lenguaje natural; el agente lo valida contra [la plantilla](templates/requirement.json), pregunta lo que falte o sea ambiguo y no inventa respuestas. No se planifica mientras haya preguntas abiertas o criterios sin definir y verificar.
+
+> Quiero que los clientes puedan guardar productos en una lista de favoritos. Incluye un botón de corazón en cada producto y la página «Mis favoritos»; no incluye compartir la lista ni notificaciones de bajadas de precio. Está terminado cuando un usuario con sesión puede agregar y quitar un favorito, la lista se conserva al volver a entrar y la página carga en menos de 2 segundos con 100 favoritos. Restricciones: sin librerías nuevas y entrega antes de fin de mes.
+
+Una descripción incompleta («Quiero una lista de favoritos») recibe preguntas sobre quién la usa, qué queda fuera y cómo se verifica.
+
+### 3. Aprobar y confirmar
+
+- **Requerimiento:** aprueba el ya aclarado («Aprobado. Continúa.»). El agente crea `.specs\<proyecto>\NNN-nombre\`, lo anota en `specs` y avanza el [flujo SDLC](#flujo-sdlc-con-tdd).
+- **Commits, push y PR:** el agente te muestra los datos y espera tu confirmación ([Control de versiones](#control-de-versiones)). Responde «Sí, confirmo» o pide el cambio, por ejemplo «No, cambia el mensaje a `feat(favoritos): add favorites page`».
+
+> Commit en `tienda-web`. Archivos: `src/app/favoritos/favoritos.component.ts`, `src/app/favoritos/favoritos.component.spec.ts`. Mensaje: `feat(favoritos): add favorites list`. ¿Confirmas?
 
 ## Configuración de la fábrica
 
