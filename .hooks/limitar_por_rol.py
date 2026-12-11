@@ -13,13 +13,10 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from comun import RAIZ, leer_entrada  # noqa: E402
+from comun import INICIO, RAIZ, VALOR, leer_entrada  # noqa: E402
 
 EDICION = {"edit", "write", "notebookedit", "create", "apply_patch"}
 SHELL = {"bash", "powershell"}
-VALOR = r"""(?:"[^"]*"|'[^']*'|[^\s;&|]+)"""
-# Solo en posición de comando, para no bloquear búsquedas o textos que citan un comando.
-INICIO = r"(?:^|[;&|({`])[ \t]*(?:(?:sudo|time|then|do|else|xargs)[ \t]+|\w+=[^\s;&|]*[ \t]+)*"
 # `git`, con o sin ruta y extensión; la ruta puede ir entre comillas.
 GIT = r"""(?:["'][^"'\n]*[\\/]git(?:\.exe)?["']|(?:[^\s"';&|]*[\\/])?git(?:\.exe)?)"""
 OPCIONES = rf"(?:[ \t]+(?:(?:-[Cc]|--git-dir|--work-tree|--namespace)[ \t]+{VALOR}|--?[\w-]+(?:={VALOR})?))*"

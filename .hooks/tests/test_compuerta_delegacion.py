@@ -1,6 +1,7 @@
 """Pruebas de la compuerta de delegación, sobre una copia temporal de la fábrica."""
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -94,6 +95,80 @@ class CompuertaDelegacionTest(unittest.TestCase):
                 with self.subTest(prompt, tipo=type(valor).__name__):
                     resultado = self.ejecutar({"toolName": "task", "toolArgs": valor})
                     self.assertEqual(resultado.returncode, esperado)
+
+    def enviar(self, comando: str, herramienta: str = "Bash") -> int:
+        return self.ejecutar({"tool_name": herramienta, "tool_input": {"command": comando}}).returncode
+
+    def test_aplica_la_compuerta_a_hc_send(self):
+        for rol in ("arquitecto", "desarrollador-angular"):
+            for mensaje, esperado in (("Planifica el login", 2), (f"Trabaja en {REQUERIMIENTO}", 0)):
+                self.evidencia("pruebas-unitarias.md")
+                for herramienta in ("Bash", "PowerShell"):
+                    with self.subTest(mensaje, rol=rol, herramienta=herramienta):
+                        self.assertEqual(self.enviar(f'hc send {rol} "{mensaje}"', herramienta), esperado)
+
+    def test_aplica_la_compuerta_a_hc_send_en_copilot(self):
+        for mensaje, esperado in (("sin ruta", 2), (f"Planifica {REQUERIMIENTO}", 0)):
+            argumentos = {"command": f"hc send arquitecto '{mensaje}'"}
+            for valor in (argumentos, json.dumps(argumentos)):
+                with self.subTest(mensaje, tipo=type(valor).__name__):
+                    resultado = self.ejecutar({"toolName": "powershell", "toolArgs": valor})
+                    self.assertEqual(resultado.returncode, esperado)
+
+    def test_reconoce_las_formas_de_hc_send(self):
+        for comando in (
+            'hc send --wait arquitecto "x"',
+            'hc send --wait --timeout 300 --if idle --force --json arquitecto "x"',
+            'hc send --timeout=300 arquitecto "x"',
+            "hc --json send arquitecto x",
+            'hc send "arquitecto" "x"',
+            "hc send equipo/arquitecto 'x'",
+            'hc.exe send arquitecto "x"',
+            '& "C:\\Program Files\\herdr\\hc.exe" send arquitecto "x"',
+            '/c/herdr-core/hc send arquitecto "x"',
+            'cd x && hc send arquitecto "x"',
+            'hc send --wait \\\n  arquitecto "x"',
+            'hc send arquitecto "Planifica\nel login"',
+        ):
+            with self.subTest(comando):
+                self.assertEqual(self.enviar(comando), 2)
+
+    def test_permite_un_encargo_multilinea_con_la_carpeta(self):
+        self.assertEqual(self.enviar(f"hc send arquitecto @'\nPlanifica:\n{REQUERIMIENTO}\n'@", "PowerShell"), 0)
+
+    def test_evalua_cada_hc_send_con_su_propio_texto(self):
+        con_carpeta = f'hc send arquitecto "Planifica {REQUERIMIENTO}"'
+        for comando, esperado in (
+            (f'{con_carpeta}; hc send desarrollador-angular "x"', 2),
+            (f'hc send arquitecto "x"\n{con_carpeta}', 2),
+            (f'{con_carpeta}\nhc send revisor "Revisa .specs/mi.proyecto/002-otro"', 0),
+        ):
+            with self.subTest(comando):
+                self.assertEqual(self.enviar(comando), esperado)
+
+    def test_permite_otros_destinos_y_las_menciones(self):
+        for comando in (
+            'hc send revisor "sin ruta"',
+            'hc send t7 "Informe para arquitecto"',
+            "hc wait arquitecto",
+            "hc read --lines 50 arquitecto",
+            'git commit -m "docs: usa hc send arquitecto"',
+            'echo "hc send arquitecto x"',
+        ):
+            with self.subTest(comando):
+                self.assertEqual(self.enviar(comando), 0)
+
+    def test_permite_solo_el_mensaje_de_espera_completo_de_la_guia(self):
+        guia = (HOOKS.parent / "guides" / "herdr-equipo.md").read_text(encoding="utf-8")
+        espera = re.search(r"```text\n(El equipo está preparado en espera\..*?)\n```", guia, re.DOTALL)[1]
+        for comando, esperado in (
+            (f'hc send arquitecto "{espera}"', 0),
+            (f'hc send desarrollador-angular "{espera}" --wait', 0),
+            (f'hc send arquitecto "{espera}"\nhc send desarrollador-angular "{espera}"', 0),
+            (f'hc send arquitecto "{espera} Planifica el login."', 2),
+        ):
+            with self.subTest(comando):
+                self.assertEqual(self.enviar(comando), esperado)
 
     def test_permite_entradas_ilegibles(self):
         for entrada in ("", "no es json", "[]", {}, {"toolArgs": "x"}):

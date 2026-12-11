@@ -72,6 +72,7 @@ hc wait <rol>                                    # recién abierto: espera a que
 hc send --wait <rol> "<INSTRUCCIONES_INICIALES>" # envía y espera el fin del turno
 ```
 
+- Todo `hc send` a `arquitecto` o `desarrollador-angular`, incluidos los de seguimiento, lleva en el propio mensaje (no en una variable) la carpeta `.specs/...`; si no, lo bloquea la [compuerta de delegación](../README.md#hooks). Envía el mensaje de espera tal cual, sin añadidos.
 - El agente informa con `hc send` a quien le envió el encargo: la dirección del atributo `from` de la etiqueta `<hc from="…">`. No escribas otra dirección en el encargo. Excepción: `documentador-codigo` no ejecuta comandos; deja el informe en su pantalla.
 - Un solo `wait` por llamada de herramienta, sin `sleep` ni bucles: los informes llegan al terminar la llamada. Que venza el plazo (180 s) no es un fallo; vuelve a esperar.
 - No sondees con `hc read`. Úsalo (`hc read --lines 50 <rol>`) solo si el estado es `blocked`, `error` o terminado (Herdr avisa solo en tus agentes), si el envío falla o devuelve `not_started`, o para recoger el informe de `documentador-codigo`. No reenvíes sin leer: el texto pudo llegar.
