@@ -134,6 +134,17 @@ class PruebasCopilot(Base):
         self.assertEqual([r.nano_aiu for r in self.leer()], [1])
 
 
+class PruebasFechas(Base):
+    def test_limita_ambas_cli_al_intervalo_incluidos_los_extremos(self):
+        dias = ("2026-01-01", "2026-01-02", "2026-01-03")
+        fechado = lambda evento, dia: {**evento, "timestamp": f"{dia}T23:00:00Z"}
+        escribir(self.proyecto / "s1.jsonl", *(fechado(mensaje(d), d) for d in dias))
+        self.sesion_copilot("s1", self.inicio(), *(fechado(llamada(d), d) for d in dias))
+        intervalo = ("2026-01-02", "2026-01-02")
+        self.assertEqual(len(medir_coste.leer_claude(self.claude, self.raiz, intervalo)), 1)
+        self.assertEqual(len(medir_coste.leer_copilot(self.copilot, self.raiz, intervalo)), 1)
+
+
 class PruebasInforme(Base):
     def test_agrupa_por_agente_con_fase_y_sin_mezclar_unidades(self):
         escribir(self.proyecto / "s1.jsonl", mensaje("m1"))

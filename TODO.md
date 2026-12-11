@@ -56,9 +56,11 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 
 - [ ] Mejorar el coste de la fábrica (tokens y cuota), empezando por evaluar la delegación obligatoria del orquestador en tareas pequeñas.
   - [x] Medir el consumo de tokens por agente y fase, para saber dónde está el coste antes de cambiar nada.
-  - [ ] Evaluar la delegación obligatoria del orquestador en tareas pequeñas.
-  - [ ] Recortar el contexto que carga cada sesión o agente: definiciones de agentes, skills e instrucciones.
-  - [ ] Probar la medición y los cambios de coste en Claude Code y en Copilot.
+  - [x] Evaluar la delegación obligatoria del orquestador en tareas pequeñas: en Claude Code delegar algo del tamaño de un commit cuesta unas 3 veces más que hacerlo directamente (estimación); en Copilot depende del modelo de la sesión principal. No se cambió ninguna regla.
+  - [x] Recortar el contexto que carga cada sesión o agente: definiciones de agentes, skills e instrucciones. Se unieron las referencias de seis skills en su `SKILL.md` y se quitaron reglas repetidas de `AGENTS.md`; el ahorro no se ha medido.
+  - [x] Probar la medición y los cambios de coste en Claude Code y en Copilot: en sesiones nuevas de ambos se cargó el skill `sdlc-tdd` y se ejecutó el informe. No se probaron los otros cinco skills.
+  - [ ] Decidir el modelo por rol: Opus concentra más de la mitad de los AIC de Copilot.
+  - [ ] Valorar incluir la definición de cada agente en su adaptador, para ahorrar una lectura y que no se omita.
 
 - [ ] Cuando el `revisor` termine y el requerimiento esté listo para commit, añadir un resumen de coste en sus `evidencias/`, con la plantilla [`templates/reporte.md`](templates/reporte.md).
 

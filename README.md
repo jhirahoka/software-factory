@@ -53,6 +53,10 @@ Dentro de `herdr`, `defaults` y `roles` definen con qué se abre la pestaña de 
 
 Un rol que cambia de `cli` no hereda el `model` de `defaults`, porque cada CLI usa sus propios nombres. Los roles son los de la [tabla de agentes](#agentes) salvo el orquestador, que no se abre con el script.
 
+### Medición de coste
+
+`python scripts/medir_coste.py` resume el consumo por agente, fase y modelo a partir de los registros locales de Claude Code (tokens) y Copilot (tokens y AIC). `--desde` y `--hasta` (`AAAA-MM-DD`, UTC) acotan el periodo, por ejemplo al de un requerimiento.
+
 ## Flujo SDLC con TDD
 
 | Fase | Responsabilidades |
