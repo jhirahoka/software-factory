@@ -22,7 +22,7 @@
 Deben ser portables: la lógica de cada uno vive en una fuente independiente de la plataforma (como `.agents/` y `.skills/`), los adaptadores de plataforma se generan desde ella sin enlaces simbólicos y debe funcionar en `Bash` y `PowerShell`. Los nombres de eventos y matchers entre paréntesis son solo la equivalencia en Claude Code.
 
 - [x] Antes de editar (Claude Code: `PreToolUse`, `Edit|Write`): bloquear ediciones a mano en `.claude/agents`, `.claude/skills`, `.github/agents` y `.github/skills` (solo se regeneran con `verificar_sincronia.py --regenerar`).
-- [ ] Probar en Copilot real el hook de protección de adaptadores: una edición normal debe permitirse y una en un adaptador, bloquearse. Incluir VS Code y las ediciones con `apply_patch`.
+- [x] Probar en Copilot real el hook de protección de adaptadores: una edición normal debe permitirse y una en un adaptador, bloquearse. Incluir VS Code y las ediciones con `apply_patch`.
 - [ ] Antes de editar (Claude Code: `PreToolUse`, `Edit|Write`): bloquear cambios a archivos existentes en `.specs/**/evidencias/`; permitir archivos nuevos.
 - [ ] Después de editar (Claude Code: `PostToolUse`, `Edit|Write`): tras cambiar `.agents/`, `.skills/`, `README.md` o `guides/`, ejecutar [`verificar_sincronia.py`](.skills/mantenimiento-fabrica/scripts/verificar_sincronia.py) y devolver los problemas al agente. Requiere un envoltorio que adapte el código de salida del script (1) al que espere la plataforma (en Claude Code, 2).
 - [ ] Después de editar (Claude Code: `PostToolUse`, `Edit|Write`): validar `projects.json` (JSON válido, campos obligatorios, como máximo un `active: true`, rutas de specs existentes y `state` válido).
