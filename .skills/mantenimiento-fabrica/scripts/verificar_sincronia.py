@@ -1,7 +1,7 @@
 """Verifica la sincronía de la fábrica y, opcionalmente, regenera los adaptadores.
 
 Uso (desde cualquier directorio):
-    python .skills/mantenimiento-fabrica/scripts/verificar_sincronia.py [--raiz RUTA] [--regenerar] [--grafo]
+    python .skills/mantenimiento-fabrica/scripts/verificar_sincronia.py [--raiz RUTA] [--regenerar]
 
 Comprueba:
   1. Cada agente de `.agents/` tiene adaptador en `.claude/agents/` y `.github/agents/`
@@ -18,9 +18,7 @@ Comprueba:
      los adaptadores de `.claude/agents/` y `.github/agents/` llevan ese modelo.
 
 Con --regenerar reescribe los adaptadores y la configuración de hooks (no borra huérfanos).
-Con --grafo, si no hay problemas, actualiza el grafo de graphify (con el intérprete de
-`graphify-out/.graphify_python` si el ejecutable falla, como indica guides/graphify.md).
-Sale con código 1 si quedan problemas o si graphify falla.
+Sale con código 1 si quedan problemas.
 """
 
 from __future__ import annotations
@@ -28,7 +26,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -131,7 +128,7 @@ def hooks_copilot(nombre: str) -> dict:
     }
 
 
-EXCLUIDOS = {".git", "node_modules", "graphify-out", ".specs", ".tmp"}
+EXCLUIDOS = {".git", "node_modules", ".specs", ".tmp"}
 ENLACE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
 
@@ -316,19 +313,6 @@ def verificar_frontmatter_agentes(raiz: Path) -> list[str]:
     ]
 
 
-def actualizar_grafo(raiz: Path) -> bool:
-    comando = ["update", "."]
-    try:
-        if subprocess.run(["graphify", *comando], cwd=raiz).returncode == 0:
-            return True
-    except OSError:
-        pass
-    marcador = raiz / "graphify-out" / ".graphify_python"
-    python = marcador.read_text(encoding="utf-8").strip() if marcador.exists() else sys.executable
-    print(f"graphify falló; reintento con {python} -m graphify")
-    return subprocess.run([python, "-m", "graphify", *comando], cwd=raiz).returncode == 0
-
-
 def verificar_enlaces(raiz: Path) -> list[str]:
     problemas = []
     for md in sorted(raiz.rglob("*.md")):
@@ -347,7 +331,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--raiz", type=Path, default=Path(__file__).resolve().parents[3])
     parser.add_argument("--regenerar", action="store_true", help="reescribe los adaptadores desde las fuentes")
-    parser.add_argument("--grafo", action="store_true", help="actualiza el grafo de graphify si no hay problemas")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     raiz = args.raiz.resolve()
@@ -364,13 +347,8 @@ def main() -> int:
         print(f"{len(problemas)} problema(s):")
         for p in problemas:
             print(f"- {p}")
-        if args.grafo:
-            print("Grafo no actualizado: corrige primero los problemas.")
         return 1
     print("Sin problemas de sincronía.")
-    if args.grafo and not actualizar_grafo(raiz):
-        print("graphify no pudo actualizar el grafo.")
-        return 1
     return 0
 
 
