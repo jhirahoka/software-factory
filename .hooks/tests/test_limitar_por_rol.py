@@ -1,6 +1,7 @@
 """Pruebas del hook que limita las herramientas por rol, sobre una copia temporal de la fábrica."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -44,11 +45,15 @@ class LimitarPorRolTest(unittest.TestCase):
         for rol in ROLES:
             (cls.raiz / ".agents" / f"{rol}.agent.md").write_text("x", encoding="utf-8")
 
-    def ejecutar(self, entrada) -> subprocess.CompletedProcess:
+    def ejecutar(self, entrada, rol_de_pestana: str | None = None) -> subprocess.CompletedProcess:
+        # Sin heredar el rol de la pestaña desde la que se ejecuten las pruebas.
+        entorno = {c: v for c, v in os.environ.items() if c != "FACTORY_ROL"}
+        if rol_de_pestana:
+            entorno["FACTORY_ROL"] = rol_de_pestana
         texto = entrada if isinstance(entrada, str) else json.dumps(entrada)
         return subprocess.run(
             [sys.executable, str(self.raiz / ".hooks" / "limitar_por_rol.py")],
-            input=texto.encode("utf-8"), capture_output=True, cwd=tempfile.gettempdir(),
+            input=texto.encode("utf-8"), capture_output=True, cwd=tempfile.gettempdir(), env=entorno,
         )
 
     def shell(self, rol: str | None, comando: str, herramienta: str = "Bash") -> int:
@@ -111,6 +116,21 @@ class LimitarPorRolTest(unittest.TestCase):
             with self.subTest(herramienta):
                 entrada = {"agentType": "revisor", "toolName": herramienta, "toolArgs": argumentos}
                 self.assertEqual(self.ejecutar(entrada).returncode, 0)
+
+    def test_limita_la_pestana_de_copilot_por_su_variable_de_entorno(self):
+        escritura = {"toolName": "powershell", "toolArgs": {"command": "git add ."}}
+        edicion = {"toolName": "edit", "toolArgs": {"path": "a.md"}}
+        self.assertEqual(self.ejecutar(escritura, "qa").returncode, 2)
+        self.assertEqual(self.ejecutar(edicion, "revisor").returncode, 2)
+        for rol in ("devops", "inventado"):
+            with self.subTest(rol=rol):
+                self.assertEqual(self.ejecutar(escritura, rol).returncode, 0)
+
+    def test_el_rol_de_la_entrada_prevalece_sobre_el_de_la_pestana(self):
+        for rol_de_pestana, rol, codigo in (("qa", "devops", 0), ("devops", "qa", 2)):
+            with self.subTest(pestana=rol_de_pestana, rol=rol):
+                entrada = {"agentType": rol, "toolName": "bash", "toolArgs": {"command": "git push"}}
+                self.assertEqual(self.ejecutar(entrada, rol_de_pestana).returncode, codigo)
 
     def test_permite_entradas_ilegibles_o_sin_comando(self):
         for entrada in ("", "no es json", "[]", {"agent_type": "qa"}, {"agentType": "qa", "toolArgs": "x"},
