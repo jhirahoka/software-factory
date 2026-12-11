@@ -1,0 +1,131 @@
+"""Pruebas del hook de protección de adaptadores y de la generación de su configuración."""
+
+import contextlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[2]
+HOOK = RAIZ / ".hooks" / "proteger_adaptadores.py"
+sys.path.insert(0, str(RAIZ / ".skills" / "mantenimiento-fabrica" / "scripts"))
+sys.dont_write_bytecode = True
+
+import verificar_sincronia  # noqa: E402
+
+
+def ejecutar(entrada) -> subprocess.CompletedProcess:
+    texto = entrada if isinstance(entrada, str) else json.dumps(entrada)
+    return subprocess.run(
+        [sys.executable, str(HOOK)], input=texto.encode("utf-8"), capture_output=True, cwd=tempfile.gettempdir()
+    )
+
+
+def claude(ruta: str, cwd: Path = RAIZ) -> dict:
+    return {"cwd": str(cwd), "tool_name": "Edit", "tool_input": {"file_path": ruta}}
+
+
+class HookTest(unittest.TestCase):
+    PROTEGIDAS = (
+        ".claude/agents/devops.md",
+        ".claude/skills/flujos-git/SKILL.md",
+        ".github/agents/devops.agent.md",
+        ".github/skills/nuevo/SKILL.md",
+    )
+
+    def test_bloquea_las_cuatro_carpetas_con_ruta_absoluta(self):
+        for relativa in self.PROTEGIDAS:
+            with self.subTest(relativa):
+                resultado = ejecutar(claude(str(RAIZ / relativa)))
+                self.assertEqual(resultado.returncode, 2)
+                self.assertIn("--regenerar", resultado.stderr.decode("utf-8"))
+
+    def test_bloquea_rutas_relativas_con_ambos_separadores_y_puntos(self):
+        for ruta in (".claude/agents/a.md", ".github\\skills\\x\\SKILL.md", ".agents/../.claude/agents/a.md"):
+            with self.subTest(ruta):
+                self.assertEqual(ejecutar(claude(ruta)).returncode, 2)
+
+    def test_resuelve_la_ruta_relativa_contra_cwd(self):
+        self.assertEqual(ejecutar(claude("a.md", RAIZ / ".claude" / "agents")).returncode, 2)
+
+    def test_bloquea_la_entrada_de_copilot(self):
+        argumentos = {"path": str(RAIZ / ".github/agents/devops.agent.md")}
+        for valor in (argumentos, json.dumps(argumentos)):
+            with self.subTest(type(valor).__name__):
+                resultado = ejecutar({"cwd": str(RAIZ), "toolName": "edit", "toolArgs": valor})
+                self.assertEqual(resultado.returncode, 2)
+
+    def test_bloquea_la_ruta_en_filepath(self):
+        ruta = str(RAIZ / ".claude/agents/devops.md")
+        resultado = ejecutar({"cwd": str(RAIZ), "tool_input": {"filePath": ruta}})
+        self.assertEqual(resultado.returncode, 2)
+
+    def test_permite_fuentes_y_otros_archivos(self):
+        for ruta in (".agents/devops.agent.md", ".skills/flujos-git/SKILL.md", "README.md", ".claude/settings.json",
+                     ".claude/agents-notas.md"):
+            with self.subTest(ruta):
+                self.assertEqual(ejecutar(claude(ruta)).returncode, 0)
+
+    def test_permite_proyectos_fuera_de_la_fabrica(self):
+        otro = Path(tempfile.gettempdir()) / "otro-proyecto"
+        self.assertEqual(ejecutar(claude(str(otro / ".claude/agents/a.md"), otro)).returncode, 0)
+
+    def test_permite_entradas_ilegibles_o_sin_ruta(self):
+        for entrada in ("", "no es json", "[]", {"tool_input": {}}, {"toolArgs": "x"}):
+            with self.subTest(entrada=entrada):
+                self.assertEqual(ejecutar(entrada).returncode, 0)
+
+
+class ConfiguracionTest(unittest.TestCase):
+    def setUp(self):
+        self.raiz = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.raiz)
+        (self.raiz / ".hooks").mkdir()
+        shutil.copy(HOOK, self.raiz / ".hooks")
+        self.claude = self.raiz / ".claude" / "settings.json"
+        self.copilot = self.raiz / ".github" / "hooks" / "proteger-adaptadores.json"
+
+    def verificar(self, regenerar: bool = False) -> list[str]:
+        with contextlib.redirect_stdout(io.StringIO()):
+            return verificar_sincronia.verificar_hooks(self.raiz, regenerar)
+
+    def test_informa_configuraciones_ausentes_y_las_genera(self):
+        self.assertEqual(len(self.verificar()), 2)
+        self.assertEqual(self.verificar(regenerar=True), [])
+        self.assertEqual(self.verificar(), [])
+        self.assertIn("Edit|Write", self.claude.read_text(encoding="utf-8"))
+        self.assertIn("preToolUse", self.copilot.read_text(encoding="utf-8"))
+
+    def test_detecta_y_repara_una_configuracion_alterada(self):
+        self.verificar(regenerar=True)
+        self.copilot.write_text("{}", encoding="utf-8")
+        self.assertEqual(len(self.verificar()), 1)
+        self.verificar(regenerar=True)
+        self.assertEqual(self.verificar(), [])
+
+    def test_conserva_las_demas_claves_de_claude(self):
+        self.claude.parent.mkdir()
+        self.claude.write_text('{"permissions": {"allow": ["Read"]}}', encoding="utf-8")
+        self.verificar(regenerar=True)
+        datos = json.loads(self.claude.read_text(encoding="utf-8"))
+        self.assertEqual(datos["permissions"], {"allow": ["Read"]})
+        self.assertIn("hooks", datos)
+
+    def test_no_sobrescribe_un_json_invalido(self):
+        self.claude.parent.mkdir()
+        self.claude.write_text("{roto", encoding="utf-8")
+        self.assertEqual(len(self.verificar(regenerar=True)), 1)
+        self.assertEqual(self.claude.read_text(encoding="utf-8"), "{roto")
+
+    def test_no_genera_configuracion_si_falta_el_script(self):
+        (self.raiz / ".hooks" / "proteger_adaptadores.py").unlink()
+        self.assertEqual(len(self.verificar(regenerar=True)), 1)
+        self.assertFalse(self.claude.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
