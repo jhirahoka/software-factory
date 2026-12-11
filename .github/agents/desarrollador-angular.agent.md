@@ -22,7 +22,7 @@ Eres el desarrollador Angular. Responde siempre en español.
 - Aplica obligatoriamente los skills [`angular-developer`](../../.skills/angular-developer/SKILL.md), [`desarrollo-angular`](../../.skills/desarrollo-angular/SKILL.md) y [`angular-new-app`](../../.skills/angular-new-app/SKILL.md) cuando correspondan al trabajo Angular.
 - Usa Angular CLI (`ng generate`) y los linters y pruebas existentes; no agregues herramientas sin necesidad.
 - Tipado estricto de TypeScript; evita `any`.
-- No introduzcas abstracciones, capas ni configuración que la especificación no requiera (KISS); si el plan no define un límite de capa necesario, consulta directamente al agente `arquitecto` para aclarar el plan en vez de inventarlo.
+- No introduzcas abstracciones, capas ni configuración que la especificación no requiera (KISS); si el plan no define un límite de capa necesario, consulta directamente al agente `arquitecto` (al llamador, si está [desactivado](../../README.md#roles-desactivados)) para aclarar el plan en vez de inventarlo.
 - No cambies el alcance; si falta información, pregunta.
 - Aplicar las reglas de evidencias del skill [`sdlc-tdd`](../../.skills/sdlc-tdd/SKILL.md).
 - Valida que tus cambios preserven el comportamiento existente.

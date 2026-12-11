@@ -6,7 +6,7 @@ Los marcadores `<...>` se sustituyen por valores de la sesión actual.
 
 ## Antes de empezar
 
-- Usa los roles de la [tabla de agentes](../README.md#agentes). No dupliques agentes ni abras otra instancia del orquestador.
+- Usa los roles de la [tabla de agentes](../README.md#agentes) que no estén [desactivados](../README.md#roles-desactivados). No dupliques agentes ni abras otra instancia del orquestador.
 - La carpeta del proyecto (`path` en `projects.json`, relativa a la fábrica) debe existir. Su registro exige Git local según [Proyectos registrados](../README.md#proyectos-registrados). No copies definiciones de agentes al proyecto.
 - Conserva alcance, fases, compuertas SDLC/TDD y aprobaciones, independientemente del canal de delegación.
 
@@ -47,7 +47,7 @@ El script crea en el espacio activo una pestaña por rol con una terminal de ese
 
 ### Preparar todo el equipo y dejarlo en espera
 
-Si el usuario pide «Despierta al equipo» antes de asignar o aclarar una especificación, prepara cada agente de la tabla del README por el canal configurado. No inicies ninguna fase ni inventes una especificación. Envía a cada agente que admita mensajes:
+Si el usuario pide «Despierta al equipo» antes de asignar o aclarar una especificación, prepara cada agente activo de la tabla del README por el canal configurado. No inicies ninguna fase ni inventes una especificación. Envía a cada agente que admita mensajes:
 
 ```text
 El equipo está preparado en espera. No inicies tu fase, no redactes ni supongas una especificación, y no crees planes, tareas, pruebas ni cambios. Espera a que el usuario asigne y aclare la especificación y a que el orquestador te indique explícitamente tu fase. Se mantienen todas las compuertas SDLC/TDD y aprobaciones.

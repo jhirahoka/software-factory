@@ -1,10 +1,13 @@
 """Hook previo a delegar: aplica las compuertas SDLC a `arquitecto` y `desarrollador-angular`.
 
 Cubre los agentes de la sesión y `hc send` a la terminal con el nombre del rol (Herdr).
+Bloquea los roles desactivados en `roles` de `settings.json` y, si esa configuración no es
+válida, todos los de la fábrica salvo `orquestador`.
 Con `herdr.enabled: true` bloquea los agentes de sesión de la fábrica, salvo `orquestador`; también si `settings.json` no permite saberlo.
 
 La delegación debe indicar su carpeta `.specs/<proyecto>/NNN-nombre`. `arquitecto` exige una
-spec sin preguntas abiertas y `desarrollador-angular`, una evidencia de pruebas unitarias.
+spec sin preguntas abiertas y `desarrollador-angular`, una evidencia de pruebas unitarias
+(salvo con `pruebas-unitarias` desactivado).
 Sale con código 2 para bloquear y con 0 en cualquier otro caso.
 """
 
@@ -15,7 +18,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from comun import INICIO, RAIZ, VALOR, leer_entrada  # noqa: E402
+from comun import INICIO, RAIZ, VALOR, leer_entrada, roles_de_fabrica, roles_desactivados  # noqa: E402
 
 REQUERIMIENTO = re.compile(r"\.specs[\\/]+([\w.-]+)[\\/]+(\d{3}-[\w-]+)")
 PREGUNTAS = re.compile(r"^## Preguntas abiertas[ \t]*$(.*?)(?=^##? |\Z)", re.MULTILINE | re.DOTALL)
@@ -54,8 +57,38 @@ COMPUERTAS = {
 }
 
 
+def es_delegable(rol: str) -> bool:
+    """Indica si `rol` es un agente de `.agents/` al que se puede delegar (todos salvo `orquestador`)."""
+    return rol in roles_de_fabrica(RAIZ) - {"orquestador"}
+
+
+def motivo_de_rol(rol: str) -> str | None:
+    """Motivo de bloqueo si `rol` está desactivado en `settings.json` o si esa configuración no es válida.
+
+    Devuelve `None` si el rol no es delegable o si puede delegarse.
+    """
+    if not es_delegable(rol):
+        return None
+    desactivados, motivo = roles_desactivados(RAIZ)
+    if motivo:
+        return (
+            f"Bloqueado: la configuración de roles de settings.json no es válida ({motivo}). "
+            f"Corrígela antes de delegar en {rol}."
+        )
+    if rol in desactivados:
+        return (
+            f"Bloqueado: {rol} está desactivado en settings.json. No le delegues: aplica a su fase lo que "
+            "indica README.md, «Configuración de la fábrica»."
+        )
+    return None
+
+
 def motivo_de_encargo(rol: str, encargo: str) -> str | None:
     if rol not in COMPUERTAS:
+        return None
+    # Con `pruebas-unitarias` desactivado no se exige evidencia. Si la configuración no es válida,
+    # `roles_desactivados` devuelve `None` y la compuerta sigue aplicándose.
+    if rol == "desarrollador-angular" and "pruebas-unitarias" in (roles_desactivados(RAIZ)[0] or ()):
         return None
     cumple, requisito = COMPUERTAS[rol]
     requerimientos = REQUERIMIENTO.findall(encargo)
@@ -77,8 +110,7 @@ def herdr_activado() -> bool | None:
 
 
 def motivo_de_canal(rol: str) -> str | None:
-    roles = {p.name.removesuffix(".agent.md") for p in (RAIZ / ".agents").glob("*.agent.md")}
-    if rol not in roles - {"orquestador"}:
+    if not es_delegable(rol):
         return None
     activado = herdr_activado()
     if activado is False:
@@ -109,10 +141,14 @@ def motivo_de_bloqueo(datos: dict) -> str | None:
         return None
     comando = argumentos.get("command")
     if isinstance(comando, str):
-        motivos = (motivo_de_encargo(rol, texto) for rol, texto in envios(comando) if not SOLO_ESPERA.fullmatch(texto))
+        motivos = (
+            motivo_de_rol(rol) or motivo_de_encargo(rol, texto)
+            for rol, texto in envios(comando)
+            if not SOLO_ESPERA.fullmatch(texto)
+        )
         return next(filter(None, motivos), None)
     rol = argumentos.get("subagent_type") or argumentos.get("agent_type")
-    return motivo_de_canal(rol) or motivo_de_encargo(rol, str(argumentos.get("prompt") or ""))
+    return motivo_de_rol(rol) or motivo_de_canal(rol) or motivo_de_encargo(rol, str(argumentos.get("prompt") or ""))
 
 
 def main() -> int:
