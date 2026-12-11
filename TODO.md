@@ -36,10 +36,28 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 - [x] Antes de delegar (Claude Code: `PreToolUse`, `Agent`): bloquear `arquitecto` si `spec.md` tiene preguntas abiertas, o `desarrollador-angular` sin evidencia de pruebas, con un marcador fijo en specs y evidencias.
 - [x] Probar en Copilot real la compuerta de delegación: delegar en `arquitecto` sin carpeta de requerimiento se bloquea y con una spec sin preguntas abiertas se permite.
 
+## Pendientes: Herdr
+
+- [ ] Optimizar el uso de Herdr en la fábrica.
+  - [x] Simplificar el arranque: un script que abra cada agente en su pestaña, con una terminal con el nombre del rol (sin IDs temporales). Con `herdr: true` siempre se usan pestañas.
+  - [x] Probar en Copilot real el script de arranque: ejecutado desde Copilot en PowerShell, abre el rol en su pestaña como agente de Copilot. Probado también desde Claude Code; no se probó el equipo completo.
+  - [ ] Hacer configurable en `settings.json` la CLI de los agentes (Claude Code o Copilot).
+  - [ ] Reducir tokens: esperar con `hc wait` y las notas automáticas de Herdr en lugar de sondear con `hc read`, y acortar la guía.
+  - [ ] Acelerar el equipo: delegar en paralelo el trabajo independiente y reutilizar los agentes vivos.
+  - [ ] Cerrar el hueco de la compuerta de delegación: aplicarla también a `hc send`.
+
 ## Pendientes: coste
 
 - [ ] Mejorar el coste de la fábrica (tokens y cuota), empezando por evaluar la delegación obligatoria del orquestador en tareas pequeñas.
+  - [ ] Medir el consumo de tokens por agente y fase, para saber dónde está el coste antes de cambiar nada.
+  - [ ] Evaluar la delegación obligatoria del orquestador en tareas pequeñas.
+  - [ ] Recortar el contexto que carga cada sesión o agente: definiciones de agentes, skills e instrucciones.
+  - [ ] Probar la medición y los cambios de coste en Claude Code y en Copilot.
 
 ## Pendientes: velocidad
 
 - [ ] Mejorar la velocidad de la fábrica (tiempo de respuesta de agentes, delegación y hooks), midiendo primero dónde se va el tiempo.
+  - [ ] Medir el tiempo de los agentes, la delegación y los hooks, para saber dónde se va antes de cambiar nada.
+  - [ ] Reducir el tiempo de los hooks: hoy cada uno arranca su propio proceso de Python en cada uso de herramienta que le corresponde.
+  - [ ] Reducir el tiempo de delegación y de respuesta de los agentes según lo medido.
+  - [ ] Probar la medición y los cambios de velocidad en Claude Code y en Copilot.
