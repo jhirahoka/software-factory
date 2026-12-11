@@ -34,5 +34,16 @@
       "devops": "auto"
     }
   },
-  "ux-designer": true
+  "roles": {
+    "analista-requisitos": true,
+    "arquitecto": true,
+    "disenador-ui-ux": true,
+    "pruebas-unitarias": true,
+    "desarrollador-angular": true,
+    "documentador-codigo": true,
+    "documentador": true,
+    "qa": true,
+    "revisor": true,
+    "devops": true
+  }
 }

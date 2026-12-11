@@ -5,12 +5,12 @@ description: Validación funcional contra requisitos, planes, tareas y criterios
 
 # Skill: Validación QA
 
-Aplica este skill en la fase 9, después de que las pruebas estén en verde y la documentación esté terminada.
+Aplica este skill en la fase 9, después de que las pruebas estén en verde y la documentación de los [roles activos](../../README.md#roles-desactivados) esté terminada.
 
 ## Validación
 
 - Valida contra `spec.md`, `plan.md`, `tasks.md` y criterios de aceptación.
-- Valida las pruebas de la fase 7 sin ampliar el alcance.
+- Valida las pruebas de la fase 7, si la hubo, sin ampliar el alcance.
 - Usa linters, builds y pruebas existentes.
 - No pruebes constantes, reexports, accesores triviales ni comportamiento del framework.
 - Reporta reproducción, observado y esperado.

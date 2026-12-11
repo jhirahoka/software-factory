@@ -26,12 +26,11 @@ Herramientas que usa el flujo de la fábrica:
 
 ## Configuración de la fábrica
 
-`settings.json` en la raíz controla el uso de Herdr, la fase de diseño UX y el modelo de cada rol en Claude Code y Copilot.
+`settings.json` en la raíz controla el uso de Herdr, los roles activos y el modelo de cada rol en Claude Code y Copilot.
 
 | Opción | `true` | `false` |
 |---|---|---|
 | `herdr.enabled` | Cada agente delegado se ejecuta siempre en su propia pestaña; la coordinación sigue la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
-| `ux-designer` | `disenador-ui-ux` participa en la fase 4 cuando el alcance incluye interfaz. | `arquitecto` procede directamente. |
 
 Dentro de `herdr`, `defaults` y `roles` definen con qué CLI se abre la pestaña de cada rol: `defaults` vale para todos y `roles` cambia solo lo que difiera. Los agentes de la sesión no los usan.
 
@@ -54,6 +53,27 @@ Dentro de `herdr`, `defaults` y `roles` definen con qué CLI se abre la pestaña
 
 Un rol que no figure usa el modelo de la sesión. En Claude Code se admiten `opus`, `sonnet`, `haiku`, `inherit` o el identificador completo, y `auto` equivale a no indicarlo. En Copilot, `auto` deja que Copilot elija para ese rol aunque la sesión use otro modelo. Tras cambiarlos a mano, regenera los adaptadores con `verificar_sincronia.py --regenerar` (si los cambia un agente, lo hace el [hook](#hooks)); en ambos casos abre una sesión nueva.
 
+### Roles desactivados
+
+El bloque `roles`, en la raíz, activa o desactiva cualquier rol de la [tabla de agentes](#agentes) salvo `orquestador`. Un rol omitido está activo. No confundir con `herdr.roles`, que solo elige la CLI.
+
+```json
+"roles": { "qa": false, "disenador-ui-ux": false }
+```
+
+A un rol desactivado no se le delega ni se le abre pestaña, y no cuenta como agente requerido no disponible:
+
+| Rol desactivado | Qué pasa con su fase |
+|---|---|
+| `analista-requisitos`, `arquitecto`, `desarrollador-angular`, `devops` | La hace la sesión principal, porque las demás fases necesitan su resultado. Sus compuertas se mantienen. |
+| `pruebas-unitarias` | Se omite. No se exigen pruebas previas ni la evidencia. Las pruebas existentes deben seguir en verde. |
+| `qa`, `revisor` | Se omite su validación o su aprobación. |
+| `disenador-ui-ux`, `documentador-codigo`, `documentador` | Se omite. |
+
+Las reglas, compuertas y diagramas de la fábrica que exigen un rol se aplican según esta tabla. Las confirmaciones del usuario (commit, push, despliegue) se mantienen siempre.
+
+La configuración no es válida si `roles` no es un objeto, incluye `orquestador` o un rol inexistente, o tiene un valor no booleano; tampoco si existe la antigua clave `ux-designer` (usa `roles.disenador-ui-ux`). En ese caso el contexto de inicio y `despertar_equipo.py` muestran el motivo, y la [compuerta de delegación](#hooks) bloquea los roles de la fábrica.
+
 ### Medición de coste
 
 `python scripts/medir_coste.py` resume el consumo por agente, fase y modelo a partir de los registros locales de Claude Code (tokens) y Copilot (tokens y AIC). `--desde` y `--hasta` (`AAAA-MM-DD`, UTC) acotan el periodo, por ejemplo al de un requerimiento.
@@ -67,7 +87,7 @@ Un rol que no figure usa el modelo de la sesión. En Claude Code se admiten `opu
 | 1. Requisitos | Recopilar necesidades de stakeholders, priorizarlas y definir el alcance. |
 | 2. Especificación | Describir qué y por qué, con historias de usuario y criterios de aceptación. |
 | 3. Aclaración | Detectar y resolver ambigüedades y preguntas abiertas antes de planificar. |
-| 4. Diseño y plan | Si el alcance incluye una interfaz y `settings.json` tiene `ux-designer: true`, `disenador-ui-ux` define la experiencia —flujos, interacciones, estados, accesibilidad y dirección visual— y entrega sus decisiones al arquitecto. Si no, el `arquitecto` procede directamente con arquitectura (según [Principios de desarrollo](#principios-de-desarrollo)), tecnologías, modelos de datos e interfaces. |
+| 4. Diseño y plan | Si el alcance incluye una interfaz y `disenador-ui-ux` está [activo](#roles-desactivados), este define la experiencia —flujos, interacciones, estados, accesibilidad y dirección visual— y entrega sus decisiones al arquitecto. Si no, el `arquitecto` procede directamente con arquitectura (según [Principios de desarrollo](#principios-de-desarrollo)), tecnologías, modelos de datos e interfaces. |
 | 5. Tareas | Dividir el plan en tareas pequeñas, ordenadas, con dependencias y verificables. |
 | 6. Análisis de coherencia | Verificar que especificación, plan y tareas sean consistentes y sin huecos. |
 | 7. Pruebas unitarias | Escribir primero las pruebas unitarias del comportamiento esperado (deben fallar). |
@@ -88,7 +108,7 @@ Las reglas completas de ubicación, aclaración, responsabilidades y evidencias 
 flowchart TD
     A[Requisitos] --> B[Especificación]
     B --> C[Aclaración]
-    C --> D{Interfaz y ux-designer activo?}
+    C --> D{Interfaz y disenador-ui-ux activo?}
     D -- Sí --> DU[Diseño UX/UI]
     DU --> P[Plan arquitectónico]
     D -- No --> P
@@ -120,9 +140,9 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 
 | Agente | Fases | Rol |
 |---|---|---|
-| `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable, salvo el trabajo directo; si no está disponible, informa el bloqueo en lugar de asumir su rol. |
+| `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable, salvo el trabajo directo y los [roles desactivados](#roles-desactivados); si un agente no está disponible, informa el bloqueo en lugar de asumir su rol. |
 | `analista-requisitos` | 1–3 | Levanta requisitos, redacta la especificación y plantea preguntas de aclaración. |
-| `disenador-ui-ux` | 4 (condicional) | Si `settings.json` activa `ux-designer` y el requerimiento incluye interfaz, define flujos, interacciones, estados, accesibilidad y dirección visual como insumo para el plan técnico. |
+| `disenador-ui-ux` | 4 (condicional) | Si está [activo](#roles-desactivados) y el requerimiento incluye interfaz, define flujos, interacciones, estados, accesibilidad y dirección visual como insumo para el plan técnico. |
 | `arquitecto` | 4–6 | Diseña el plan, divide tareas y verifica la coherencia entre especificación, plan y tareas. |
 | `desarrollador-angular` | 8 | Implementa funcionalidades en Angular hasta que las pruebas pasen; no escribe documentación técnica del código. |
 | `documentador-codigo` | 8, 11 | Documenta el código con JSDoc/TSDoc, añade comentarios solo para lógica no obvia y mantiene la documentación de arquitectura, módulos y ejemplos de uso. En `.ts` solo añade o edita comentarios; nunca cambia la lógica ni el código. |
@@ -155,8 +175,8 @@ flowchart TD
     C -->|Solo si se solicita| O[orquestador]
     C -->|Delegación directa| AR[analista-requisitos]
     O --> AR
-    AR -->|Interfaz y ux-designer activo| DU[disenador-ui-ux]
-    AR -->|Sin interfaz o ux-designer inactivo| AQ[arquitecto]
+    AR -->|Interfaz y disenador-ui-ux activo| DU[disenador-ui-ux]
+    AR -->|Sin interfaz o disenador-ui-ux inactivo| AQ[arquitecto]
     DU -->|Decisiones UX/UI| AQ[arquitecto]
     AQ -->|Plan y tareas coherentes| PU[pruebas-unitarias]
     PU -->|Pruebas escritas| DA[desarrollador-angular]
@@ -175,7 +195,7 @@ flowchart TD
 
 ### Ejecución de agentes en Herdr
 
-El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr.enabled: true`, se delega siempre en pestañas, abiertas con [`despertar_equipo.py`](scripts/despertar_equipo.py), y si Herdr no está disponible se informa el bloqueo; con `herdr.enabled: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
+El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr.enabled: true`, se delega siempre en pestañas, abiertas con [`despertar_equipo.py`](scripts/despertar_equipo.py), y si Herdr no está disponible se informa el bloqueo; con `herdr.enabled: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)). El script omite los [roles desactivados](#roles-desactivados) y da error si se pide uno.
 
 Pruebas del script: `python -m unittest discover -s scripts/tests`.
 
@@ -210,10 +230,10 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. Revisa también las rutas de `apply_patch`; no intercepta escrituras por shell. |
 | [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas. Tiene las mismas limitaciones. |
 | [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` y `orquestador` ejecutan escrituras Git (`add`, `commit`, `push`, etc. y `gh pr create` o `merge`) y `revisor` no edita archivos. No restringe la sesión principal sin rol ni los agentes genéricos. Solo reconoce esos comandos: no detecta otras escrituras por shell ni alias. En Copilot depende de `agentType` (subagentes), un campo que envía pero no documenta, o de `FACTORY_ROL` (pestañas abiertas con `despertar_equipo.py`). |
-| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: con `herdr.enabled: true` bloquea los agentes de sesión de los roles de `.agents\`, salvo `orquestador`, y remite a la guía de Herdr; también los bloquea si `settings.json` no permite saberlo. En `arquitecto` o `desarrollador-angular` exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias. Cubre los agentes de la sesión y `hc send` por nombre de rol (salvo el mensaje de espera del equipo). No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea. No cubre el [trabajo directo](AGENTS.md#trabajo-directo): ahí las pruebas primero solo se exigen por instrucción. |
+| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: bloquea los [roles desactivados](#roles-desactivados) y, si la configuración de `roles` no es válida, todos los de `.agents\` salvo `orquestador`. Con `herdr.enabled: true` bloquea los agentes de sesión de los roles de `.agents\`, salvo `orquestador`, y remite a la guía de Herdr; también los bloquea si `settings.json` no permite saberlo. En `arquitecto` o `desarrollador-angular` exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias (con `pruebas-unitarias` desactivado no exige nada a `desarrollador-angular`). Cubre los agentes de la sesión y `hc send` por nombre de rol (salvo el mensaje de espera del equipo). No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea. No cubre el [trabajo directo](AGENTS.md#trabajo-directo): ahí las pruebas primero solo se exigen por instrucción. |
 | [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `.agents\`, `.skills\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json`, `.agents\` o `.skills\` regenera antes los adaptadores. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
 | [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
-| [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y `ux-designer` de `settings.json` y el proyecto activo con sus specs; no bloquea ni modifica. |
+| [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y los roles desactivados de `settings.json`, y el proyecto activo con sus specs; no bloquea ni modifica. |
 
 Pruebas: `python -m unittest discover -s .hooks/tests`.
 

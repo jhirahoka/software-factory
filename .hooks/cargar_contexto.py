@@ -8,7 +8,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from comun import RAIZ, leer_entrada  # noqa: E402
+from comun import RAIZ, leer_entrada, roles_desactivados  # noqa: E402
 
 AJUSTES = "settings.json"
 REGISTRO = "projects.json"
@@ -27,17 +27,17 @@ def textos(objeto: object, *claves: str) -> bool:
 
 
 def describir_ajustes() -> str:
+    """Línea de `herdr.enabled` y de los roles desactivados, o el motivo si la configuración no es válida."""
     ajustes = leer_json(AJUSTES)
-    ajustes = ajustes if isinstance(ajustes, dict) else {}
-    herdr = ajustes.get("herdr")
-    leidos = {
-        "herdr.enabled": herdr.get("enabled") if isinstance(herdr, dict) else None,
-        "ux-designer": ajustes.get("ux-designer"),
-    }
-    if not all(isinstance(v, bool) for v in leidos.values()):
-        return f"{AJUSTES}: no se puede leer o no define `herdr.enabled` y `ux-designer` como true o false."
-    valores = ", ".join(f"{c}={str(v).lower()}" for c, v in leidos.items())
-    return f"{AJUSTES}: {valores}"
+    herdr = ajustes.get("herdr") if isinstance(ajustes, dict) else None
+    activado = herdr.get("enabled") if isinstance(herdr, dict) else None
+    if isinstance(activado, bool):
+        linea = f"{AJUSTES}: herdr.enabled={str(activado).lower()}"
+    else:
+        linea = f"{AJUSTES}: no se puede leer o no define `herdr.enabled` como true o false."
+    desactivados, motivo = roles_desactivados(RAIZ)
+    roles = f"desconocido; {motivo}" if motivo else ", ".join(sorted(desactivados)) or "ninguno"
+    return f"{linea}\nRoles desactivados: {roles}"
 
 
 def describir_proyecto() -> str:

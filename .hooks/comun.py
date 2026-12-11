@@ -21,6 +21,39 @@ def normalizar(ruta: str) -> str:
     return os.path.normcase(os.path.realpath(ruta))
 
 
+def roles_de_fabrica(raiz: Path) -> frozenset[str]:
+    """Nombres de los roles definidos en `raiz/.agents/*.agent.md`, sin el sufijo `.agent.md`."""
+    return frozenset(a.name.removesuffix(".agent.md") for a in (raiz / ".agents").glob("*.agent.md"))
+
+
+def roles_desactivados(raiz: Path) -> tuple[frozenset[str] | None, str | None]:
+    """Roles con `false` en el bloque `roles` de `raiz/settings.json`.
+
+    Devuelve `(desactivados, None)` si la configuración es válida y `(None, motivo)` si no lo es.
+    """
+    try:
+        ajustes = json.loads((raiz / "settings.json").read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        ajustes = None
+    if not isinstance(ajustes, dict):
+        return None, "settings.json no se puede leer o no es un objeto JSON"
+    if "ux-designer" in ajustes:
+        return None, "`ux-designer` ya no se admite: usa `roles.disenador-ui-ux`"
+    roles = ajustes.get("roles", {})
+    if not isinstance(roles, dict):
+        return None, "`roles` debe ser un objeto"
+    if "orquestador" in roles:
+        return None, "`roles.orquestador` no se admite: el orquestador no se desactiva"
+    existentes = roles_de_fabrica(raiz)
+    for rol in roles:
+        if rol not in existentes:
+            return None, f"`roles.{rol}`: ese rol no existe en .agents/"
+    for rol, activo in roles.items():
+        if not isinstance(activo, bool):
+            return None, f"`roles.{rol}` debe ser true o false"
+    return frozenset(rol for rol, activo in roles.items() if not activo), None
+
+
 def rutas_de_parche(parche: str) -> list[str]:
     """Rutas de las cabeceras. Dentro de un `Update File`, una línea sangrada es contexto."""
     rutas, actualizando = [], False
