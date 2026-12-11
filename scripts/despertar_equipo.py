@@ -3,8 +3,8 @@
 Uso (desde cualquier directorio):
     python scripts/despertar_equipo.py [rol ...]
 
-Sin roles prepara todos los de `.agents/` salvo el orquestador (y `disenador-ui-ux` si
-`ux-designer` es false). Cada rol arranca con la `cli` que le da `herdr` en
+Sin roles prepara todos los de `.agents/` salvo el orquestador y los desactivados en `roles`
+de `settings.json`. Cada rol arranca con la `cli` que le da `herdr` en
 `settings.json`; su modelo lo fija el adaptador de esa CLI (`claude.models` o `copilot.models`).
 Reutiliza las terminales vivas y no envía tareas ni inicia fases.
 Sale con código 1 si no puede preparar alguno de los roles.
@@ -19,8 +19,13 @@ from collections.abc import Callable
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
+# Reutiliza `roles_de_fabrica` y `roles_desactivados` de los hooks, para no duplicar la validación de `roles`.
+sys.path.insert(0, str(RAIZ / ".hooks"))
+sys.dont_write_bytecode = True
+
+from comun import roles_de_fabrica, roles_desactivados  # noqa: E402
+
 ORQUESTADOR = "orquestador"
-DISENADOR = "disenador-ui-ux"
 INTENTOS_PESTANA = 20
 ESPERA_PESTANA = 0.25
 WINDOWS = os.name == "nt"
@@ -66,21 +71,26 @@ def comando_agente(rol: str, ajuste: dict) -> str:
 def leer_ajustes(raiz: Path) -> dict:
     try:
         ajustes = json.loads((raiz / "settings.json").read_text(encoding="utf-8-sig"))
-        if all(isinstance(v, bool) for v in (ajustes["herdr"]["enabled"], ajustes["ux-designer"])):
+        if isinstance(ajustes["herdr"]["enabled"], bool):
             return ajustes
     except (OSError, ValueError, KeyError, TypeError):
         pass
-    raise ErrorHerdr("settings.json no se puede leer o no define `herdr.enabled` y `ux-designer`.")
+    raise ErrorHerdr("settings.json no se puede leer o no define `herdr.enabled`.")
 
 
-def elegir_roles(raiz: Path, pedidos: list[str], con_ux: bool) -> list[str]:
-    disponibles = sorted(a.name.removesuffix(".agent.md") for a in (raiz / ".agents").glob("*.agent.md"))
-    disponibles = [rol for rol in disponibles if rol != ORQUESTADOR]
+def elegir_roles(raiz: Path, pedidos: list[str], desactivados: frozenset[str] = frozenset()) -> list[str]:
+    """Roles a preparar: los pedidos, sin repetidos, o todos los de `.agents/` salvo los desactivados.
+
+    Lanza `ErrorHerdr` si un pedido no existe o está desactivado.
+    """
+    disponibles = sorted(roles_de_fabrica(raiz) - {ORQUESTADOR})
     if not pedidos:
-        return [rol for rol in disponibles if con_ux or rol != DISENADOR]
+        return [rol for rol in disponibles if rol not in desactivados]
     invalidos = [rol for rol in pedidos if rol not in disponibles]
     if invalidos:
         raise ErrorHerdr(f"roles no válidos: {', '.join(invalidos)}. Usa: {', '.join(disponibles)}.")
+    if apagados := [rol for rol in dict.fromkeys(pedidos) if rol in desactivados]:
+        raise ErrorHerdr(f"roles desactivados en `roles` de settings.json: {', '.join(apagados)}.")
     return list(dict.fromkeys(pedidos))
 
 
@@ -105,7 +115,7 @@ def leer_agentes(raiz: Path, ajustes: dict) -> dict:
     propios = herdr.get("roles", {})
     if not isinstance(propios, dict):
         raise ErrorHerdr("settings.json: `herdr.roles` debe ser un objeto.")
-    roles = elegir_roles(raiz, [], con_ux=True)
+    roles = elegir_roles(raiz, [])
     if invalidos := set(propios) - set(roles):
         raise ErrorHerdr(f"settings.json: roles no válidos en `herdr.roles`: {', '.join(sorted(invalidos))}.")
     efectivos = {}
@@ -161,8 +171,11 @@ def main(
         ajustes = leer_ajustes(raiz)
         if not ajustes["herdr"]["enabled"]:
             raise ErrorHerdr("`herdr.enabled` es false en settings.json: delega con agentes de la sesión.")
+        desactivados, motivo = roles_desactivados(raiz)
+        if motivo:
+            raise ErrorHerdr(motivo)
         agentes = leer_agentes(raiz, ajustes)
-        roles = elegir_roles(raiz, argumentos, ajustes["ux-designer"])
+        roles = elegir_roles(raiz, argumentos, desactivados)
         espacio = espacio_activo(orden)
     except ErrorHerdr as error:
         print(error, file=sys.stderr)
