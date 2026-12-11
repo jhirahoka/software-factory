@@ -4,11 +4,14 @@ Uso (desde cualquier directorio):
     python scripts/despertar_equipo.py [rol ...]
 
 Sin roles prepara todos los de `.agents/` salvo el orquestador (y `disenador-ui-ux` si
-`ux-designer` es false). Reutiliza las terminales vivas y no envía tareas ni inicia fases.
+`ux-designer` es false). Cada rol arranca con la `cli` y el `model` que le da `herdr` en
+`settings.json`. Reutiliza las terminales vivas y no envía tareas ni inicia fases.
 Sale con código 1 si no puede preparar alguno de los roles.
 """
 
 import json
+import os
+import re
 import subprocess
 import sys
 import time
@@ -20,6 +23,13 @@ ORQUESTADOR = "orquestador"
 DISENADOR = "disenador-ui-ux"
 INTENTOS_PESTANA = 20
 ESPERA_PESTANA = 0.25
+WINDOWS = os.name == "nt"
+CLIS = {
+    "copilot": "copilot --agent {rol} --autopilot --yolo --name {rol}",
+    "claude": "claude --agent {rol} --permission-mode auto --name {rol}",
+}
+# El comando es una cadena de shell: el modelo no puede llevar espacios ni metacaracteres.
+MODELO = re.compile(r"\w[\w.:/-]*")
 
 Ejecutor = Callable[..., str]
 
@@ -46,18 +56,27 @@ def consultar(orden: Ejecutor, *argumentos: str) -> dict:
         raise ErrorHerdr(f"respuesta ilegible de `{' '.join(argumentos)}`") from error
 
 
-def comando_agente(rol: str) -> str:
-    return f"copilot --agent {rol} --autopilot --yolo --name {rol}"
+def comando_agente(rol: str, ajuste: dict) -> str:
+    cli = ajuste.get("cli", "copilot")
+    comando = CLIS[cli].format(rol=rol)
+    if cli == "copilot":
+        # Copilot no pasa el rol de `--agent` a los hooks: `limitar_por_rol.py` lo lee de aquí.
+        comando = (f"set FACTORY_ROL={rol}&&" if WINDOWS else f"FACTORY_ROL={rol} ") + comando
+    modelo = ajuste.get("model")
+    # `auto` es un modelo de Copilot; Claude Code no lo admite.
+    if modelo and not (cli == "claude" and modelo == "auto"):
+        comando += f" --model {modelo}"
+    return comando
 
 
 def leer_ajustes(raiz: Path) -> dict:
     try:
         ajustes = json.loads((raiz / "settings.json").read_text(encoding="utf-8-sig"))
-        if all(isinstance(ajustes[c], bool) for c in ("herdr", "ux-designer")):
+        if all(isinstance(v, bool) for v in (ajustes["herdr"]["enabled"], ajustes["ux-designer"])):
             return ajustes
     except (OSError, ValueError, KeyError, TypeError):
         pass
-    raise ErrorHerdr("settings.json no se puede leer o no define `herdr` y `ux-designer`.")
+    raise ErrorHerdr("settings.json no se puede leer o no define `herdr.enabled` y `ux-designer`.")
 
 
 def elegir_roles(raiz: Path, pedidos: list[str], con_ux: bool) -> list[str]:
@@ -69,6 +88,41 @@ def elegir_roles(raiz: Path, pedidos: list[str], con_ux: bool) -> list[str]:
     if invalidos:
         raise ErrorHerdr(f"roles no válidos: {', '.join(invalidos)}. Usa: {', '.join(disponibles)}.")
     return list(dict.fromkeys(pedidos))
+
+
+def validar_ajuste(ajuste: object, donde: str) -> dict:
+    if not isinstance(ajuste, dict):
+        raise ErrorHerdr(f"{donde} debe ser un objeto.")
+    if sobran := set(ajuste) - {"cli", "model"}:
+        raise ErrorHerdr(f"{donde} tiene claves desconocidas: {', '.join(sorted(sobran))}.")
+    if ajuste.get("cli", "copilot") not in list(CLIS):
+        raise ErrorHerdr(f"{donde}: `cli` debe ser {' o '.join(CLIS)}.")
+    if "model" in ajuste and not (isinstance(ajuste["model"], str) and MODELO.fullmatch(ajuste["model"])):
+        raise ErrorHerdr(f"{donde}: `model` no es un nombre de modelo válido.")
+    return ajuste
+
+
+def leer_agentes(raiz: Path, ajustes: dict) -> dict:
+    """Devuelve el ajuste efectivo de cada rol: `herdr.defaults` más su entrada en `herdr.roles`."""
+    herdr = ajustes["herdr"]
+    if sobran := set(herdr) - {"enabled", "defaults", "roles"}:
+        raise ErrorHerdr(f"settings.json: `herdr` tiene claves desconocidas: {', '.join(sorted(sobran))}.")
+    comunes = validar_ajuste(herdr.get("defaults", {}), "settings.json: `herdr.defaults`")
+    propios = herdr.get("roles", {})
+    if not isinstance(propios, dict):
+        raise ErrorHerdr("settings.json: `herdr.roles` debe ser un objeto.")
+    roles = elegir_roles(raiz, [], con_ux=True)
+    if invalidos := set(propios) - set(roles):
+        raise ErrorHerdr(f"settings.json: roles no válidos en `herdr.roles`: {', '.join(sorted(invalidos))}.")
+    efectivos = {}
+    for rol in roles:
+        propio = validar_ajuste(propios.get(rol, {}), f"settings.json: `herdr.roles.{rol}`")
+        heredado = dict(comunes)
+        # Cada CLI tiene sus nombres de modelo: al cambiar de CLI no se hereda.
+        if propio.get("cli", comunes.get("cli", "copilot")) != comunes.get("cli", "copilot"):
+            heredado.pop("model", None)
+        efectivos[rol] = heredado | propio
+    return efectivos
 
 
 def espacio_activo(orden: Ejecutor) -> str:
@@ -85,7 +139,9 @@ def pestanas(orden: Ejecutor, espacio: str) -> list[dict]:
     return [p for e in espacios if e["id"] == espacio for p in e["tabs"]]
 
 
-def preparar(rol: str, espacio: str, raiz: Path, orden: Ejecutor, pausa: Callable[[float], None]) -> str:
+def preparar(
+    rol: str, ajuste: dict, espacio: str, raiz: Path, orden: Ejecutor, pausa: Callable[[float], None]
+) -> str:
     """Deja el rol en una terminal viva con su nombre; indica si la ha creado o reutilizado."""
     vivas = consultar(orden, "hc", "ls", "--json").get("terminals", [])
     if any(t.get("name") == rol and t.get("state") == "live" for t in vivas):
@@ -94,7 +150,7 @@ def preparar(rol: str, espacio: str, raiz: Path, orden: Ejecutor, pausa: Callabl
         raise ErrorHerdr(f"ya hay una pestaña `{rol}` sin una terminal con ese nombre; revísala.")
     creada = consultar(
         orden, "hc", "run", "--bg", "--json", "--name", rol, "--cwd", str(raiz),
-        "--outlive-parent", "--label", f"herdr.space={espacio}", comando_agente(rol),
+        "--outlive-parent", "--label", f"herdr.space={espacio}", comando_agente(rol, ajuste),
     )
     for _ in range(INTENTOS_PESTANA):
         for pestana in pestanas(orden, espacio):
@@ -113,8 +169,9 @@ def main(
 ) -> int:
     try:
         ajustes = leer_ajustes(raiz)
-        if not ajustes["herdr"]:
-            raise ErrorHerdr("`herdr` es false en settings.json: delega con agentes de la sesión.")
+        if not ajustes["herdr"]["enabled"]:
+            raise ErrorHerdr("`herdr.enabled` es false en settings.json: delega con agentes de la sesión.")
+        agentes = leer_agentes(raiz, ajustes)
         roles = elegir_roles(raiz, argumentos, ajustes["ux-designer"])
         espacio = espacio_activo(orden)
     except ErrorHerdr as error:
@@ -123,7 +180,7 @@ def main(
     fallos = 0
     for rol in roles:
         try:
-            print(f"{rol}: {preparar(rol, espacio, raiz, orden, pausa)}")
+            print(f"{rol}: {preparar(rol, agentes[rol], espacio, raiz, orden, pausa)}")
         except ErrorHerdr as error:
             fallos += 1
             print(f"{rol}: error: {error}")

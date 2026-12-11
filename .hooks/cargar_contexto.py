@@ -28,10 +28,15 @@ def textos(objeto: object, *claves: str) -> bool:
 
 def describir_ajustes() -> str:
     ajustes = leer_json(AJUSTES)
-    claves = ("herdr", "ux-designer")
-    if not (isinstance(ajustes, dict) and all(isinstance(ajustes.get(c), bool) for c in claves)):
-        return f"{AJUSTES}: no se puede leer o no define `herdr` y `ux-designer` como true o false."
-    valores = ", ".join(f"{c}={str(ajustes[c]).lower()}" for c in claves)
+    ajustes = ajustes if isinstance(ajustes, dict) else {}
+    herdr = ajustes.get("herdr")
+    leidos = {
+        "herdr.enabled": herdr.get("enabled") if isinstance(herdr, dict) else None,
+        "ux-designer": ajustes.get("ux-designer"),
+    }
+    if not all(isinstance(v, bool) for v in leidos.values()):
+        return f"{AJUSTES}: no se puede leer o no define `herdr.enabled` y `ux-designer` como true o false."
+    valores = ", ".join(f"{c}={str(v).lower()}" for c, v in leidos.items())
     return f"{AJUSTES}: {valores}"
 
 

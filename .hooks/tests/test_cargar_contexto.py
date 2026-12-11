@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-AJUSTES = {"herdr": False, "ux-designer": True}
+AJUSTES = {"herdr": {"enabled": False}, "ux-designer": True}
 CLAUDE = {"session_id": "abc", "hook_event_name": "SessionStart", "source": "startup"}
 COPILOT = {"sessionId": "abc", "timestamp": 1, "source": "new"}
 
@@ -65,10 +65,10 @@ class CargarContextoTest(unittest.TestCase):
             self.assertIn(fragmento, texto)
 
     def test_informa_los_ajustes_en_minusculas(self):
-        for herdr, ux, esperado in ((False, True, ("herdr=false", "ux-designer=true")),
-                                    (True, False, ("herdr=true", "ux-designer=false"))):
+        for herdr, ux, esperado in ((False, True, ("herdr.enabled=false", "ux-designer=true")),
+                                    (True, False, ("herdr.enabled=true", "ux-designer=false"))):
             with self.subTest(esperado):
-                self.guardar(self.settings, {"herdr": herdr, "ux-designer": ux})
+                self.guardar(self.settings, {"herdr": {"enabled": herdr}, "ux-designer": ux})
                 self.assert_contiene(self.contexto(), *esperado)
 
     def test_informa_el_proyecto_activo_con_sus_specs(self):
@@ -93,17 +93,17 @@ class CargarContextoTest(unittest.TestCase):
                 self.assertIn("ninguno", self.contexto())
 
     def test_entrega_a_copilot_un_unico_objeto_json(self):
-        self.assert_contiene(self.contexto(COPILOT), "herdr=false", "ux-designer=true", "demo")
+        self.assert_contiene(self.contexto(COPILOT), "herdr.enabled=false", "ux-designer=true", "demo")
 
     def test_entrega_texto_plano_si_la_entrada_es_ilegible(self):
         for entrada in (b"", b"no es json", b"[]", b"null", b"\xff\xfe\x00"):
             with self.subTest(entrada=entrada):
-                self.assert_contiene(self.contexto(entrada), "herdr=false", "demo")
+                self.assert_contiene(self.contexto(entrada), "herdr.enabled=false", "demo")
 
     def test_acepta_bom(self):
         for archivo in (self.settings, self.projects):
             archivo.write_text(archivo.read_text(encoding="utf-8"), encoding="utf-8-sig")
-        self.assert_contiene(self.contexto(), "herdr=false", "demo")
+        self.assert_contiene(self.contexto(), "herdr.enabled=false", "demo")
         bom = json.dumps(COPILOT).encode("utf-8-sig")
         self.assertIn("demo", self.contexto(bom))
 
@@ -117,7 +117,8 @@ class CargarContextoTest(unittest.TestCase):
                 archivo.write_bytes(contenido)
 
     def test_indica_settings_invalido_o_inesperado(self):
-        for contenido in ("", "{", "[]", "null", {}, {"herdr": False}, {**AJUSTES, "herdr": "false"}):
+        for contenido in ("", "{", "[]", "null", {}, {"herdr": {"enabled": False}},
+                          {**AJUSTES, "herdr": False}, {**AJUSTES, "herdr": {"enabled": "false"}}):
             with self.subTest(contenido=contenido):
                 self.guardar(self.settings, contenido)
                 self.assertIn("settings.json", self.contexto())
