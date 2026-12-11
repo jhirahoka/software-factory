@@ -8,7 +8,7 @@ Herramientas que usa el flujo de la fábrica:
 
 | Herramienta | Propósito | Documentación |
 |---|---|---|
-| **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](guides/spec-kit.md) |
+| **Spec Kit** (indicado como «speckit») | Desarrollo basado en especificaciones: requisitos, planes y tareas. Las especificaciones se guardan en `<factory-root>\.specs\<nombre-proyecto>\` (ver [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)). | [Guía de Spec Kit](guides/spec-kit.md) |
 | **graphify** | Genera el grafo de conocimiento del repositorio en `graphify-out\` (`GRAPH_REPORT.md`, `graph.html`, `graph.json`). Esa carpeta no se versiona (`/graphify-out/` en `.gitignore`). | [Guía de graphify](guides/graphify.md) |
 
 ## Skills operativos
@@ -17,15 +17,21 @@ Las reglas reutilizables están separadas del resumen público:
 
 | Skill | Uso |
 |---|---|
-| [`sdlc-tdd`](.github/skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
-| [`principios-desarrollo`](.github/skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
-| [`qa-revision`](.github/skills/qa-revision/SKILL.md) | Validación contra criterios de aceptación y revisión de código y seguridad. |
-| [`documentacion-especificaciones`](.github/skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
-| [`diseno-frontend`](.github/skills/diseno-frontend/SKILL.md) | Dirección visual, UX/UI y entrega de decisiones al arquitecto. |
-| [`devops`](.github/skills/devops/SKILL.md) | Gitflow, commits, proyectos, despliegue y documentación operativa. |
-| [`angular-development`](.github/skills/angular-development/SKILL.md) | Implementación Angular segura y reactiva. |
-| [`unit-testing`](.github/skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
-| [`uso-eficiente-contexto`](.github/skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
+| [`sdlc-tdd`](.skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
+| [`principios-desarrollo`](.skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
+| [`validacion-qa`](.skills/validacion-qa/SKILL.md) | Validación funcional contra criterios de aceptación. |
+| [`revision-codigo`](.skills/revision-codigo/SKILL.md) | Revisión de código y seguridad en solo lectura. |
+| [`documentacion-especificaciones`](.skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
+| [`diseno-frontend`](.skills/diseno-frontend/SKILL.md) | Dirección visual, UX/UI y entrega de decisiones al arquitecto. |
+| [`flujos-git`](.skills/flujos-git/SKILL.md) | Gitflow, commits, push y pull requests. |
+| [`gestion-proyectos`](.skills/gestion-proyectos/SKILL.md) | Registro, consulta y administración de proyectos y repositorios. |
+| [`despliegue-mantenimiento`](.skills/despliegue-mantenimiento/SKILL.md) | Despliegue aprobado, reversión, mantenimiento y documentación operativa. |
+| [`angular-developer`](.skills/angular-developer/SKILL.md) | Guías y referencias de Angular moderno (externo, en `skills-lock.json`). |
+| [`desarrollo-angular`](.skills/desarrollo-angular/SKILL.md) | Reglas propias de implementación Angular segura y reactiva. |
+| [`angular-new-app`](.skills/angular-new-app/SKILL.md) | Creación de aplicaciones con Angular CLI (externo, en `skills-lock.json`). |
+| [`unit-testing`](.skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
+| [`uso-eficiente-contexto`](.skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
+| [`mantenimiento-fabrica`](.skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores; actualización del grafo. |
 
 ## Configuración de la fábrica
 
@@ -51,11 +57,11 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
 
-Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en el [skill de DevOps](.github/skills/devops/SKILL.md).
+Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.skills/flujos-git/SKILL.md).
 
 ## Principios de desarrollo
 
-Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code**. El procedimiento completo y la aplicación por rol están en el [skill de principios de desarrollo](.github/skills/principios-desarrollo/SKILL.md).
+Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code**. El procedimiento completo y la aplicación por rol están en el [skill de principios de desarrollo](.skills/principios-desarrollo/SKILL.md).
 
 | Rol | Función |
 |---|---|
@@ -81,11 +87,11 @@ Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
-**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado tiene una carpeta numerada, por ejemplo `<factory-root>\.specs\001-nombre\` (ruta absoluta), con `spec.md`, `plan.md`, `tasks.md` y `evidencias\`. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
+**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado se guarda dentro de la carpeta de su proyecto, por ejemplo `<factory-root>\.specs\nippi-design-system\001-nombre-requerimiento\` (ruta absoluta), con `spec.md`, `plan.md`, `tasks.md` y `evidencias\`. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
 
 Ante un nuevo requerimiento, se valida el objetivo y el alcance contra [la plantilla](templates/requirement.json), se aclaran los datos faltantes y no se avanza con preguntas abiertas ni criterios de aceptación pendientes de definir y verificar.
 
-Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.github/skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.github/skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.github/agents/orquestador.agent.md).
+Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.agents/orquestador.agent.md).
 
 ## Diagrama de flujo
 
@@ -117,9 +123,9 @@ flowchart TD
 
 ## Agentes
 
-Definidos en [`.github\agents\`](.github/agents/).
+Definidos de forma portable en [`.agents\`](.agents/) y como adaptadores disponibles para Copilot en [`.github\agents\`](.github/agents/).
 
-Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.github/copilot-instructions.md#uso-eficiente-del-contexto-y-los-tokens): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
+Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.skills/uso-eficiente-contexto/SKILL.md): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
 
 El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada.
 
@@ -137,7 +143,7 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 | `devops` | 10–11 | Administra Git (ramas, commits, push y PRs), despliega, define la reversión, monitorea y mantiene la documentación operativa. |
 | `documentador` | 8 | Mantiene el README, la documentación general y las guías de uso del proyecto; actúa después de `documentador-codigo` y antes de QA y devops. Enlaza la documentación de código de `documentador-codigo` sin copiarla. |
 
-Los modelos y las herramientas se configuran en el frontmatter de cada agente en `.github\agents\`; ese frontmatter es la fuente de verdad y no se replica aquí. El `orquestador` omite `tools` para conservar acceso a todas las herramientas. El `revisor` es de solo lectura.
+Las definiciones portables viven en `.agents\`; el frontmatter conserva únicamente nombre y descripción. Las capacidades disponibles las controla cada plataforma que carga los agentes.
 
 ### Reparto de la documentación
 
@@ -154,13 +160,13 @@ Las fases y los límites de cada responsable figuran en la [tabla de agentes](#a
 
 ## Ejecución de agentes en Herdr
 
-El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.github/agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr: true`, la disponibilidad de Herdr determina el canal de delegación; con `herdr: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
+El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr: true`, la disponibilidad de Herdr determina el canal de delegación; con `herdr: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
 
 ## Proyectos registrados
 
-La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo.
+La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo. El campo opcional `design-system` referencia un sistema de diseño (por ejemplo, los de `design-systems\`) que `disenador-ui-ux` debe respetar. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La coordinación y gestión detalladas están en [el registro de proyectos](.skills/gestion-proyectos/references/registro.md).
 
-El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen el [skill de DevOps](.github/skills/devops/SKILL.md).
+El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen [Gestión de proyectos](.skills/gestion-proyectos/SKILL.md).
 
 ## Flujo entre agentes
 

@@ -1,26 +1,11 @@
 [
   {
-    "name": "Nippi",
+    "name": "nippi-design-system",
     "description": "",
     "technologies": [],
-    "path": "../proyectos/nippi",
-    "repository": "",
+    "design-system": "",
+    "specs": [],
+    "path": "../projects/nippi-design-system",
     "active": false
-  },
-  {
-    "name": "nippi2",
-    "description": "",
-    "technologies": [],
-    "path": "../proyectos/nippi2",
-    "repository": "",
-    "active": false
-  },
-  {
-    "name": "nippi3",
-    "description": "",
-    "technologies": [],
-    "path": "../proyectos/nippi3",
-    "repository": "",
-    "active": true
   }
 ]

@@ -1,0 +1,27 @@
+# Plantilla y registro
+
+Usa `<factory-root>\templates\project.json` y conserva todos los campos.
+
+| Campo | Obligatorio | Regla |
+|---|---:|---|
+| `name` | Sí | Identificador concreto |
+| `description` | No | Descripción |
+| `technologies` | No | Tecnologías |
+| `design-system` | No | Sistema opcional |
+| `specs` | No | Lista de especificaciones existentes; `[]` cuando no hay requisitos |
+| `path` | Sí | Ruta desde la raíz |
+| `active` | Sí | `false` por defecto |
+
+Como máximo una entrada puede tener `active: true`.
+
+Cada entrada de `specs` representa una especificación existente, no la carpeta contenedora, y tiene la forma `{"path": ".specs/<nombre-proyecto>/NNN-nombre-requerimiento/spec.md", "state": "Aclaración"}`. La ruta es relativa a la raíz de la fábrica y `state` debe ser exactamente un título de fase SDLC del [README](../../../README.md#flujo-sdlc-con-tdd), sin su prefijo numérico.
+
+DevOps mantiene las entradas y su fase real con evidencia, sin alterar las compuertas ni inventar fases.
+
+## Registrar
+
+1. Si falta `name` o `path`, consulta y espera ambos.
+2. Verifica el repositorio local sin modificarlo.
+3. Si no existe Git, solicita autorización para crearlo.
+4. Registra con la plantilla; no se requiere ni se solicita un repositorio remoto.
+5. Conserva el proyecto activo salvo indicación expresa.

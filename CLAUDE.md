@@ -1,0 +1,10 @@
+# CLAUDE.md
+
+Adaptador para Claude Code. Las instrucciones del repositorio viven en [AGENTS.md](AGENTS.md); no las dupliques aquí.
+
+@AGENTS.md
+
+## Particularidades de Claude Code
+
+- `.claude/agents/` y `.claude/skills/` son adaptadores generados desde `.agents/` y `.skills/`. No los edites a mano: cambia la fuente y regénéralos con el skill [`mantenimiento-fabrica`](.skills/mantenimiento-fabrica/SKILL.md).
+- Delega cada rol mediante el subagente de Claude Code con su mismo nombre (por ejemplo, `analista-requisitos` o `devops`).
