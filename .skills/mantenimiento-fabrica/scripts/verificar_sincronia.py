@@ -52,13 +52,19 @@ Carga y sigue el skill portable en [../../../.skills/{name}/SKILL.md](../../../.
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.
 """
 
-# Evento de cada hook: `.hooks/<nombre con guiones bajos>.py`.
+# Evento y herramientas (Claude Code, Copilot) de cada hook: `.hooks/<nombre con guiones bajos>.py`.
+EDICION = ("Edit|Write", "edit|create|apply_patch")
 HOOKS = {
-    "proteger-adaptadores": "PreToolUse",
-    "proteger-evidencias": "PreToolUse",
-    "comprobar-sincronia": "PostToolUse",
-    "validar-proyectos": "PostToolUse",
-    "cargar-contexto": "SessionStart",
+    "proteger-adaptadores": ("PreToolUse", *EDICION),
+    "proteger-evidencias": ("PreToolUse", *EDICION),
+    "limitar-por-rol": (
+        "PreToolUse",
+        "Edit|Write|NotebookEdit|Bash|PowerShell",
+        "edit|create|apply_patch|bash|powershell",
+    ),
+    "comprobar-sincronia": ("PostToolUse", *EDICION),
+    "validar-proyectos": ("PostToolUse", *EDICION),
+    "cargar-contexto": ("SessionStart", *EDICION),
 }
 MODULO_COMUN = ".hooks/comun.py"
 
@@ -87,27 +93,28 @@ def matcher(evento: str, herramientas: str) -> dict:
 HOOKS_CLAUDE = {
     evento: [
         {
-            **matcher(evento, "Edit|Write"),
+            **matcher(evento, herramientas),
             "hooks": [
                 {"type": "command", "command": comando_claude(n)}
-                for n, e in HOOKS.items()
-                if e == evento
+                for n, (e, h, _) in HOOKS.items()
+                if (e, h) == (evento, herramientas)
             ],
         }
+        for herramientas in dict.fromkeys(h for e, h, _ in HOOKS.values() if e == evento)
     ]
-    for evento in dict.fromkeys(HOOKS.values())
+    for evento in dict.fromkeys(e for e, _, _ in HOOKS.values())
 }
 
 
 def hooks_copilot(nombre: str) -> dict:
-    evento = HOOKS[nombre]
+    evento, _, herramientas = HOOKS[nombre]
     return {
         "version": 1,
         "hooks": {
             evento[0].lower() + evento[1:]: [
                 {
                     "type": "command",
-                    **matcher(evento, "edit|create|apply_patch"),
+                    **matcher(evento, herramientas),
                     "cwd": ".",
                     "bash": f"python3 {script_hook(nombre)}",
                     "powershell": f"python {script_hook(nombre)}",
