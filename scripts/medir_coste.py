@@ -1,7 +1,7 @@
 """Mide el consumo de tokens por agente y fase a partir de los registros de cada CLI.
 
 Solo lee cifras de uso y metadatos; no muestra texto de las conversaciones.
-Uso: python scripts/medir_coste.py [--raiz CARPETA]
+Uso: python scripts/medir_coste.py [--raiz CARPETA] [--desde AAAA-MM-DD] [--hasta AAAA-MM-DD]
 """
 
 import argparse
@@ -35,6 +35,15 @@ def slug_claude(raiz: Path) -> str:
     return re.sub(r"[^A-Za-z0-9]", "-", str(raiz))
 
 
+SIEMPRE = ("", "9999-99-99")
+
+
+def en_intervalo(evento: dict, intervalo: tuple) -> bool:
+    """Compara el día (UTC) del evento con el intervalo, extremos incluidos."""
+    desde, hasta = intervalo
+    return desde <= evento.get("timestamp", "")[:10] <= hasta
+
+
 def eventos(ruta: Path):
     with ruta.open(encoding="utf-8", errors="replace") as archivo:
         for linea in archivo:
@@ -44,12 +53,12 @@ def eventos(ruta: Path):
                 continue  # Una sesión viva puede dejar la última línea a medias.
 
 
-def _mensajes_claude(ruta: Path, agente: str, vistos: set):
+def _mensajes_claude(ruta: Path, agente: str, vistos: set, intervalo: tuple = SIEMPRE):
     usos = {}
     for evento in eventos(ruta):
         if evento.get("type") == "agent-setting":
             agente = evento.get("agentSetting") or agente
-        elif evento.get("type") == "assistant":
+        elif evento.get("type") == "assistant" and en_intervalo(evento, intervalo):
             mensaje = evento.get("message", {})
             if mensaje.get("usage") and mensaje.get("model") != "<synthetic>":
                 usos[mensaje.get("id")] = mensaje  # El último trozo trae el total.
@@ -77,14 +86,15 @@ def _rol_subagente(ruta: Path) -> str:
     return meta.get("agentType") or "desconocido"
 
 
-def leer_claude(carpeta: Path, raiz: Path) -> list:
+def leer_claude(carpeta: Path, raiz: Path, intervalo: tuple = SIEMPRE) -> list:
     proyecto = carpeta / slug_claude(raiz)
     vistos, registros = set(), []
     # Primero las sesiones: un `fork` repite los mensajes de la que lo abrió.
     for ruta in sorted(proyecto.glob("*.jsonl")):
-        registros.extend(_mensajes_claude(ruta, PRINCIPAL, vistos))
+        registros.extend(_mensajes_claude(ruta, PRINCIPAL, vistos, intervalo))
     for ruta in sorted(proyecto.glob("*/subagents/**/agent-*.jsonl")):
-        registros.extend(_mensajes_claude(ruta, _rol_subagente(ruta), vistos))
+        rol = _rol_subagente(ruta)
+        registros.extend(_mensajes_claude(ruta, rol, vistos, intervalo))
     return registros
 
 
@@ -93,7 +103,7 @@ def _dentro(ruta: str, raiz: Path) -> bool:
     return hija == base or hija.startswith(base + os.sep)
 
 
-def _registros_copilot(ruta: Path, raiz: Path, vistos: set):
+def _registros_copilot(ruta: Path, raiz: Path, vistos: set, intervalo: tuple):
     """Un registro por llamada al modelo: existe aunque la sesión no se haya cerrado."""
     rol, subagentes = PRINCIPAL, {}
     for numero, evento in enumerate(eventos(ruta)):
@@ -109,7 +119,7 @@ def _registros_copilot(ruta: Path, raiz: Path, vistos: set):
             rol = datos.get("agentName") or PRINCIPAL
         elif tipo == "subagent.deselected" and not ident:
             rol = PRINCIPAL
-        elif tipo == "session.usage_record":
+        elif tipo == "session.usage_record" and en_intervalo(evento, intervalo):
             uso = datos.get("usage", {})
             cuenta = uso.get("accounting", {})
             clave = (cuenta.get("sourceSessionId"), cuenta.get("usageId") or evento.get("id"))
@@ -130,10 +140,10 @@ def _registros_copilot(ruta: Path, raiz: Path, vistos: set):
             )
 
 
-def leer_copilot(carpeta: Path, raiz: Path) -> list:
+def leer_copilot(carpeta: Path, raiz: Path, intervalo: tuple = SIEMPRE) -> list:
     vistos, registros = set(), []
     for ruta in sorted(carpeta.glob("*/events.jsonl")):
-        registros.extend(_registros_copilot(ruta, raiz, vistos))
+        registros.extend(_registros_copilot(ruta, raiz, vistos, intervalo))
     return registros
 
 
@@ -174,12 +184,15 @@ def main(argumentos=None) -> None:
     analizador.add_argument("--raiz", type=Path, default=Path(__file__).resolve().parents[1])
     analizador.add_argument("--claude", type=Path, default=hogar / ".claude" / "projects")
     analizador.add_argument("--copilot", type=Path, default=hogar / ".copilot" / "session-state")
+    analizador.add_argument("--desde", default=SIEMPRE[0], help="día inicial, AAAA-MM-DD (UTC)")
+    analizador.add_argument("--hasta", default=SIEMPRE[1], help="día final, AAAA-MM-DD (UTC)")
     opciones = analizador.parse_args(argumentos)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    claude = leer_claude(opciones.claude, opciones.raiz)
-    copilot = leer_copilot(opciones.copilot, opciones.raiz)
+    intervalo = (opciones.desde, opciones.hasta)
+    claude = leer_claude(opciones.claude, opciones.raiz, intervalo)
+    copilot = leer_copilot(opciones.copilot, opciones.raiz, intervalo)
     print("## Claude Code (tokens)\n")
     print(tabla(claude, con_aiu=False))
     print("\n## GitHub Copilot (tokens y AIC)\n")
