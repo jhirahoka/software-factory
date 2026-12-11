@@ -19,7 +19,7 @@ Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software
 
 ## Cómo empezar
 
-Orden de uso: registra el proyecto, descríbele un requerimiento y aprueba el resultado de cada compuerta. Para coordinar todo el flujo, pídelo explícitamente al `orquestador`. Los ejemplos usan nombres inventados.
+Orden de uso: registra el proyecto, describe un requerimiento, apruébalo una vez aclarado y confirma los commits, push y PR. Para coordinar todo el flujo, pídelo explícitamente al `orquestador`. Los ejemplos usan nombres inventados.
 
 ### 1. Registrar el proyecto
 
@@ -33,7 +33,7 @@ Orden de uso: registra el proyecto, descríbele un requerimiento y aprueba el re
 
 Si falta `name` o `path`, el agente los pregunta y espera. Si la ruta no tiene Git, pide autorización para crearlo; si la rechazas, no registra el proyecto. `specs` y `active` los gestiona el agente, y el proyecto activo no cambia salvo que lo indiques. No se pide repositorio remoto.
 
-> Registra el proyecto `tienda-web` en `projects\tienda-web`. Es una tienda en línea de zapatos. Usa Angular y TypeScript, con el sistema de diseño `design-systems\material`.
+> Registra el proyecto `tienda-web` en `projects\tienda-web`. Es una tienda en línea de zapatos. Usa Angular y TypeScript, con el sistema de diseño `design-systems\Nippi-design-system`.
 
 Para cambiar de proyecto, indica cuál activar (solo hay uno activo): «Activa el proyecto `tienda-web`».
 
@@ -55,7 +55,7 @@ Una descripción incompleta («Quiero una lista de favoritos») recibe preguntas
 
 ### 3. Aprobar y confirmar
 
-- **Requerimiento:** aprueba el ya aclarado («Aprobado. Continúa.»). El agente crea `.specs\<proyecto>\NNN-nombre\`, lo anota en `specs` y avanza el [flujo SDLC](#flujo-sdlc-con-tdd).
+- **Requerimiento:** aprueba el ya aclarado («Aprobado. Continúa.»). El agente crea `.specs\<proyecto>\NNN-nombre-requerimiento\`, lo anota en `specs` y avanza el [flujo SDLC](#flujo-sdlc-con-tdd).
 - **Commits, push y PR:** el agente te muestra los datos y espera tu confirmación ([Control de versiones](#control-de-versiones)). Responde «Sí, confirmo» o pide el cambio, por ejemplo «No, cambia el mensaje a `feat(favoritos): add favorites page`».
 
 > Commit en `tienda-web`. Archivos: `src/app/favoritos/favoritos.component.ts`, `src/app/favoritos/favoritos.component.spec.ts`. Mensaje: `feat(favoritos): add favorites list`. ¿Confirmas?
