@@ -39,7 +39,7 @@ Prepara solo a los responsables de la fase actual; avanza cuando la anterior pro
 python "<factory-root>\scripts\despertar_equipo.py" analista-requisitos
 ```
 
-El script crea en el espacio activo una pestaña por rol con una terminal de ese nombre, arranca la CLI y el modelo configurados ([`herdr.defaults` y `herdr.roles`](../README.md#configuración-de-la-fábrica)) en `<factory-root>` (no en `path` del proyecto) y reutiliza las terminales vivas. No envía tareas ni inicia fases. Si informa un error, comunícalo al orquestador; no crees la pestaña a mano ni uses `pane.split` para iniciar agentes.
+El script crea en el espacio activo una pestaña por rol con una terminal de ese nombre, arranca la CLI configurada ([`herdr.defaults` y `herdr.roles`](../README.md#configuración-de-la-fábrica)), con el modelo de su adaptador, en `<factory-root>` (no en `path` del proyecto) y reutiliza las terminales vivas. No envía tareas ni inicia fases. Si informa un error, comunícalo al orquestador; no crees la pestaña a mano ni uses `pane.split` para iniciar agentes.
 
 - Copilot no comunica a los hooks el rol de `--agent`; el script pasa `FACTORY_ROL` para aplicar el límite por rol. Un Copilot abierto a mano no lo tiene.
 - Claude Code arranca con `--permission-mode auto` y puede pedir confirmación en su pestaña. Ningún modo sustituye las confirmaciones explícitas del usuario para commits, push y PR de [Flujos Git](../.skills/flujos-git/references/confirmaciones.md).

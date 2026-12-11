@@ -1,6 +1,7 @@
 ---
 name: desarrollador-angular
 description: Implementa funcionalidades en Angular hasta que las pruebas unitarias pasen, con cambios mínimos y enfocados (fase 8 del SDLC).
+model: sonnet
 ---
 
 # desarrollador-angular

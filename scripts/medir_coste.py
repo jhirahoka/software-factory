@@ -1,18 +1,23 @@
 """Mide el consumo de tokens por agente y fase a partir de los registros de cada CLI.
 
 Solo lee cifras de uso y metadatos; no muestra texto de las conversaciones.
+Con --reporte crea `evidencias/coste.md` en la carpeta del requerimiento.
 Uso: python scripts/medir_coste.py [--raiz CARPETA] [--desde AAAA-MM-DD] [--hasta AAAA-MM-DD]
+     [--reporte CARPETA_REQUERIMIENTO]
 """
 
 import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import namedtuple
+from datetime import datetime
 from pathlib import Path
 
 PRINCIPAL = "sesión principal"
+PLANTILLA = Path(__file__).resolve().parents[1] / "templates" / "reporte.md"
 FASES = {
     "analista-requisitos": "1-3",
     "disenador-ui-ux": "4",
@@ -147,6 +152,64 @@ def leer_copilot(carpeta: Path, raiz: Path, intervalo: tuple = SIEMPRE) -> list:
     return registros
 
 
+def plan_aic():
+    """AIC mensuales del plan de Copilot, o None. La consulta de `gh` no está documentada."""
+    try:
+        respuesta = subprocess.run(
+            ["gh", "api", "copilot_internal/user"],
+            capture_output=True,
+            encoding="utf-8",
+            timeout=15,
+            check=True,
+        )
+        cuotas = json.loads(respuesta.stdout)["quota_snapshots"]
+        plan = cuotas["premium_interactions"]["entitlement"]
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return None
+    return plan if isinstance(plan, (int, float)) and plan > 0 else None
+
+
+def filas_aic(registros: list, plan) -> str:
+    """Filas de AIC por agente y modelo, con su porcentaje del plan y el total."""
+    grupos = {}
+    for r in registros:
+        clave = (r.agente, r.modelo)
+        grupos[clave] = grupos.get(clave, 0) + r.nano_aiu / 1e9
+
+    def porcentaje(aic):
+        return f"{100 * aic / plan:.2f} %" if plan else "—"
+
+    lineas = [
+        f"| {agente} | {aic:.2f} | {porcentaje(aic)} | {modelo} |"
+        for (agente, modelo), aic in sorted(grupos.items(), key=lambda g: -g[1])
+    ]
+    total = sum(grupos.values())
+    lineas.append(f"| **Total** | **{total:.2f}** | **{porcentaje(total)}** | — |")
+    return "\n".join(lineas)
+
+
+def crear_reporte(requisito: Path, claude: list, copilot: list, intervalo: tuple) -> None:
+    """Escribe la evidencia de coste una sola vez: las evidencias no se modifican."""
+    destino = requisito / "evidencias" / "coste.md"
+    if destino.exists():
+        print(f"Ya existe, no se modifica: {destino}")
+        return
+    plan = plan_aic()
+    desde, hasta = intervalo
+    texto = PLANTILLA.read_text(encoding="utf-8").format(
+        momento=datetime.now().astimezone().strftime("%Y-%m-%d %H:%M (UTC%z)"),
+        desde=desde or "el inicio de los registros",
+        hasta=hasta if hasta != SIEMPRE[1] else "la consulta",
+        plan=f"{plan:.0f} AIC" if plan else "no disponible",
+        filas=filas_aic(copilot, plan),
+        claude=tabla(claude, con_aiu=False),
+    )
+    destino.parent.mkdir(exist_ok=True)
+    with destino.open("x", encoding="utf-8") as archivo:
+        archivo.write(texto)
+    print(f"Creado: {destino}")
+
+
 def tabla(registros: list, con_aiu: bool) -> str:
     """Tabla en Markdown. El porcentaje es de AIC si lo hay; si no, de tokens."""
     if not registros:
@@ -186,13 +249,19 @@ def main(argumentos=None) -> None:
     analizador.add_argument("--copilot", type=Path, default=hogar / ".copilot" / "session-state")
     analizador.add_argument("--desde", default=SIEMPRE[0], help="día inicial, AAAA-MM-DD (UTC)")
     analizador.add_argument("--hasta", default=SIEMPRE[1], help="día final, AAAA-MM-DD (UTC)")
+    analizador.add_argument("--reporte", type=Path, help="carpeta del requerimiento")
     opciones = analizador.parse_args(argumentos)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
+    if opciones.reporte and not (opciones.reporte / "spec.md").is_file():
+        analizador.error(f"no es una carpeta de requerimiento (sin spec.md): {opciones.reporte}")
     intervalo = (opciones.desde, opciones.hasta)
     claude = leer_claude(opciones.claude, opciones.raiz, intervalo)
     copilot = leer_copilot(opciones.copilot, opciones.raiz, intervalo)
+    if opciones.reporte:
+        crear_reporte(opciones.reporte, claude, copilot, intervalo)
+        return
     print("## Claude Code (tokens)\n")
     print(tabla(claude, con_aiu=False))
     print("\n## GitHub Copilot (tokens y AIC)\n")

@@ -1,6 +1,7 @@
 ---
 name: orquestador
 description: Coordina el flujo SDLC completo delegando cada fase al agente correspondiente y aplicando las compuertas de aprobación.
+model: sonnet
 ---
 
 # orquestador

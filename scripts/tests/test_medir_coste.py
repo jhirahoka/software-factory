@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -167,6 +168,72 @@ class PruebasInforme(Base):
                 ["--raiz", str(self.raiz), "--claude", str(self.claude), "--copilot", str(self.copilot)]
             )
         self.assertEqual(salida.getvalue().count("Sin datos."), 2)
+
+
+class PruebasReporte(Base):
+    def setUp(self):
+        super().setUp()
+        self.requisito = self.raiz / ".specs" / "demo" / "001-algo"
+        self.requisito.mkdir(parents=True)
+        (self.requisito / "spec.md").write_text("# spec", encoding="utf-8")
+        self.informe = self.requisito / "evidencias" / "coste.md"
+        escribir(self.proyecto / "s1.jsonl", mensaje("m1"))
+        delegado = {"type": "subagent.started", "data": {"agentName": "qa"}, "agentId": "x"}
+        self.sesion_copilot("s1", self.inicio(), delegado, llamada("a", 2_500_000_000, "x"))
+
+    def reportar(self, plan=1000, carpeta: Path = None) -> str:
+        salida = io.StringIO()
+        with mock.patch.object(medir_coste, "plan_aic", return_value=plan):
+            with contextlib.redirect_stdout(salida):
+                medir_coste.main(
+                    ["--raiz", str(self.raiz), "--claude", str(self.claude)]
+                    + ["--copilot", str(self.copilot), "--reporte", str(carpeta or self.requisito)]
+                )
+        return salida.getvalue()
+
+    def test_crea_la_evidencia_con_aic_plan_y_tokens_de_claude(self):
+        self.reportar()
+        texto = self.informe.read_text(encoding="utf-8")
+        self.assertIn("**1000 AIC**", texto)
+        self.assertIn("| qa | 2.50 | 0.25 % | gpt |", texto)
+        self.assertIn("| **Total** | **2.50** | **0.25 %** | — |", texto)
+        self.assertIn("| sesión principal | — | sonnet | 1 | 100 | 20 | 10 | 100.0 % |", texto)
+        self.assertNotRegex(texto, r"\{\w+\}")
+
+    def test_sin_plan_deja_los_porcentajes_en_blanco(self):
+        self.reportar(plan=None)
+        texto = self.informe.read_text(encoding="utf-8")
+        self.assertIn("| qa | 2.50 | — | gpt |", texto)
+        self.assertIn("**no disponible**", texto)
+
+    def test_no_sobrescribe_un_informe_existente(self):
+        self.informe.parent.mkdir()
+        self.informe.write_text("previo", encoding="utf-8")
+        self.assertIn("Ya existe", self.reportar())
+        self.assertEqual(self.informe.read_text(encoding="utf-8"), "previo")
+
+    def test_rechaza_una_carpeta_sin_spec(self):
+        with self.assertRaises(SystemExit):
+            self.reportar(carpeta=self.raiz)
+        self.assertFalse((self.raiz / "evidencias").exists())
+
+
+class PruebasPlan(unittest.TestCase):
+    def plan(self, **efecto):
+        with mock.patch.object(medir_coste.subprocess, "run", **efecto):
+            return medir_coste.plan_aic()
+
+    def test_lee_la_cuota_del_plan(self):
+        cuota = {"quota_snapshots": {"premium_interactions": {"entitlement": 1500}}}
+        respuesta = mock.Mock(stdout=json.dumps(cuota))
+        self.assertEqual(self.plan(return_value=respuesta), 1500)
+
+    def test_devuelve_none_si_no_se_puede_consultar(self):
+        fallos = (FileNotFoundError(), medir_coste.subprocess.TimeoutExpired("gh", 1))
+        for fallo in fallos:
+            self.assertIsNone(self.plan(side_effect=fallo))
+        for texto in ("no es json", "{}", "[]"):
+            self.assertIsNone(self.plan(return_value=mock.Mock(stdout=texto)))
 
 
 if __name__ == "__main__":
