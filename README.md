@@ -58,7 +58,7 @@ Un rol que no figure usa el modelo de la sesión. En Claude Code se admiten `opu
 
 `python scripts/medir_coste.py` resume el consumo por agente, fase y modelo a partir de los registros locales de Claude Code (tokens) y Copilot (tokens y AIC). `--desde` y `--hasta` (`AAAA-MM-DD`, UTC) acotan el periodo, por ejemplo al de un requerimiento.
 
-`--reporte <carpeta del requerimiento>` crea, una sola vez, `evidencias/coste.md` con la [plantilla](templates/reporte.md): AIC y porcentaje del plan de Copilot, y tokens de Claude Code. La cuota del plan se consulta con `gh` (una API no documentada); si falla, el porcentaje queda como `—`. `devops` lo genera cuando el requerimiento está a la espera del commit.
+`--reporte <carpeta del requerimiento>` crea, una sola vez, `evidencias/coste.md` con la [plantilla](templates/reporte.md): AIC y porcentaje del plan de Copilot, y tokens de Claude Code. La cuota del plan se consulta con `gh` (una API no documentada); si falla, el porcentaje queda como `—`. Lo genera quien prepara el commit del requerimiento, según [Flujos Git](.skills/flujos-git/references/confirmaciones.md#reporte-de-coste-del-requerimiento).
 
 ## Flujo SDLC con TDD
 
@@ -116,11 +116,11 @@ Definidos de forma portable en [`.agents\`](.agents/) y como adaptadores disponi
 
 Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.skills/uso-eficiente-contexto/SKILL.md): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
 
-El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada.
+El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada. Con o sin él, los commits, push, PR y cambios pequeños pueden hacerse sin delegar, según el [trabajo directo](AGENTS.md#trabajo-directo).
 
 | Agente | Fases | Rol |
 |---|---|---|
-| `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable; si no está disponible, informa el bloqueo en lugar de asumir su rol. |
+| `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable, salvo el trabajo directo; si no está disponible, informa el bloqueo en lugar de asumir su rol. |
 | `analista-requisitos` | 1–3 | Levanta requisitos, redacta la especificación y plantea preguntas de aclaración. |
 | `disenador-ui-ux` | 4 (condicional) | Si `settings.json` activa `ux-designer` y el requerimiento incluye interfaz, define flujos, interacciones, estados, accesibilidad y dirección visual como insumo para el plan técnico. |
 | `arquitecto` | 4–6 | Diseña el plan, divide tareas y verifica la coherencia entre especificación, plan y tareas. |
@@ -136,7 +136,7 @@ Las definiciones portables viven en `.agents\`; el frontmatter conserva únicame
 
 ### Reparto de la documentación
 
-Para evitar duplicidades, cada tipo de documentación tiene un único responsable; ningún agente copia el contenido de otro, sino que lo enlaza:
+Para evitar duplicidades, cada tipo de documentación tiene un único responsable; ningún agente copia el contenido de otro, sino que lo enlaza (las ediciones pequeñas admiten [trabajo directo](AGENTS.md#trabajo-directo)):
 
 | Documentación | Responsable |
 |---|---|
@@ -209,8 +209,8 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 |---|---|
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. Revisa también las rutas de `apply_patch`; no intercepta escrituras por shell. |
 | [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas. Tiene las mismas limitaciones. |
-| [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` ejecuta escrituras Git (`add`, `commit`, `push`, etc. y `gh pr create` o `merge`) y `revisor` no edita archivos. No restringe la sesión principal sin rol ni los agentes genéricos. Solo reconoce esos comandos: no detecta otras escrituras por shell ni alias. En Copilot depende de `agentType` (subagentes), un campo que envía pero no documenta, o de `FACTORY_ROL` (pestañas abiertas con `despertar_equipo.py`). |
-| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar en `arquitecto` o `desarrollador-angular`: exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias. Cubre los agentes de la sesión y `hc send` por nombre de rol (salvo el mensaje de espera del equipo). No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea. |
+| [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` y `orquestador` ejecutan escrituras Git (`add`, `commit`, `push`, etc. y `gh pr create` o `merge`) y `revisor` no edita archivos. No restringe la sesión principal sin rol ni los agentes genéricos. Solo reconoce esos comandos: no detecta otras escrituras por shell ni alias. En Copilot depende de `agentType` (subagentes), un campo que envía pero no documenta, o de `FACTORY_ROL` (pestañas abiertas con `despertar_equipo.py`). |
+| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar en `arquitecto` o `desarrollador-angular`: exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias. Cubre los agentes de la sesión y `hc send` por nombre de rol (salvo el mensaje de espera del equipo). No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea. No cubre el [trabajo directo](AGENTS.md#trabajo-directo): ahí las pruebas primero solo se exigen por instrucción. |
 | [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `.agents\`, `.skills\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json`, `.agents\` o `.skills\` regenera antes los adaptadores. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
 | [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
 | [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y `ux-designer` de `settings.json` y el proyecto activo con sus specs; no bloquea ni modifica. |
@@ -244,7 +244,7 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
 
-Al solicitar `commit <nombre del proyecto>`, `devops` resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.skills/flujos-git/SKILL.md).
+Quien hace el commit, push o PR (la sesión principal, el orquestador o `devops`, según el [trabajo directo](AGENTS.md#trabajo-directo)) aplica estas reglas. Al solicitar `commit <nombre del proyecto>`, resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.skills/flujos-git/SKILL.md).
 
 ## Proyectos registrados
 
