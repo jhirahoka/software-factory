@@ -43,7 +43,8 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
   - [x] Probar en Copilot real el script de arranque: ejecutado desde Copilot en PowerShell, abre el rol en su pestaña como agente de Copilot. Probado también desde Claude Code; no se probó el equipo completo.
   - [x] Hacer configurable en `settings.json` la CLI (Claude Code o Copilot) y el modelo de cada agente.
   - [x] Probar en Herdr la CLI y el modelo por agente: abre Claude Code y Copilot con el modelo pedido, y en Claude Code el límite por rol bloquea una escritura Git del `revisor`. El script se ejecutó desde Claude Code y desde Copilot.
-  - [ ] Reducir tokens: esperar con `hc wait` y las notas automáticas de Herdr en lugar de sondear con `hc read`, y acortar la guía.
+  - [x] Reducir tokens: esperar con `hc wait` y las notas automáticas de Herdr en lugar de sondear con `hc read`, y acortar la guía.
+  - [x] Probar en Copilot real la espera sin sondeo: como llamador, abre el rol, espera con `hc wait`, envía con `hc send --wait` y recibe el informe sin leer la pantalla. Desde Claude Code también se probó `hc wait --children all`. No se probaron `--children any`, varios agentes en paralelo, un agente bloqueado ni Claude Code como agente delegado.
   - [ ] Acelerar el equipo: delegar en paralelo el trabajo independiente y reutilizar los agentes vivos.
   - [ ] Cerrar el hueco de la compuerta de delegación: aplicarla también a `hc send`.
   - [x] Aplicar el límite por rol en las pestañas de Copilot: como `--agent` no llega al hook, el script pasa el rol en `FACTORY_ROL`.
