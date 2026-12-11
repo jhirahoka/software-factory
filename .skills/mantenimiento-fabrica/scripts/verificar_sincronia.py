@@ -5,7 +5,7 @@ Uso (desde cualquier directorio):
 
 Comprueba:
   1. Cada agente de `.agents/` tiene adaptador en `.claude/agents/` y `.github/agents/`
-     con el mismo nombre y descripción.
+     con el mismo nombre y descripción, y con su definición completa.
   2. Cada skill de `.skills/` tiene adaptador en `.claude/skills/` y `.github/skills/`
      con el mismo nombre y descripción.
   3. No hay adaptadores huérfanos (sin fuente portable).
@@ -37,10 +37,9 @@ name: {name}
 description: {description}
 ---
 
-# {name}
+<!-- Generado desde .agents/{name}.agent.md: no lo edites. -->
 
-Carga y sigue la definicion portable en [../../.agents/{name}.agent.md](../../.agents/{name}.agent.md).
-No dupliques ni mantengas una version independiente de esta definicion.
+{cuerpo}
 """
 
 PLANTILLA_SKILL = """---
@@ -149,6 +148,12 @@ def leer_frontmatter(ruta: Path) -> dict[str, str]:
     return datos
 
 
+def cuerpo_agente(ruta: Path) -> str:
+    """Definición sin frontmatter; los adaptadores están una carpeta más abajo que la fuente."""
+    partes = ruta.read_text(encoding="utf-8").split("---", 2)
+    return partes[-1].strip().replace("](../", "](../../")
+
+
 def escribir(ruta: Path, contenido: str) -> None:
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_bytes(contenido.encode("utf-8"))
@@ -222,7 +227,8 @@ def verificar_adaptadores(raiz: Path, regenerar: bool) -> list[str]:
         # Sin ajustes válidos no se reescriben: perderían el modelo que ya tienen.
         for nombre, meta in {} if propios is None else origen.items():
             ruta = raiz / patron.format(n=nombre)
-            esperado = plantilla.format(name=nombre, description=meta.get("description", ""))
+            cuerpo = cuerpo_agente(raiz / ".agents" / f"{nombre}.agent.md") if tipo == "agente" else ""
+            esperado = plantilla.format(name=nombre, description=meta.get("description", ""), cuerpo=cuerpo)
             if nombre in propios:
                 esperado = esperado.replace("\n---\n", f"\nmodel: {propios[nombre]}\n---\n", 1)
             if regenerar:
