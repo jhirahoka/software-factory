@@ -15,7 +15,7 @@ Eres el responsable de DevOps y de Git. Responde siempre en español.
 - Monitorear, corregir errores y proponer mejoras.
 - Mantener actualizada la documentación operativa.
 - Añadir a `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\evidencias\` una evidencia nueva de despliegue, reversión o mantenimiento realizado, sin modificar evidencias existentes.
-- Solo cuando el flujo está a la espera del commit de un requerimiento (revisión aprobada y antes de pedir su confirmación), crear su reporte de coste con `python scripts/medir_coste.py --reporte <carpeta del requerimiento> --desde <día de inicio>` desde la raíz de la fábrica. No lo crees en otras fases ni en commits ajenos a un requerimiento.
+- Al preparar el commit de un requerimiento, crear su [reporte de coste](../.skills/flujos-git/references/confirmaciones.md#reporte-de-coste-del-requerimiento).
 
 ## Reglas
 
