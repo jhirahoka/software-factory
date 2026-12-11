@@ -7,5 +7,17 @@ description: Guía para reducir contexto y tokens al asignar tareas, explorar, e
 
 Aplica estas pautas al asignar tareas, explorar repositorios, ejecutar trabajo e informar resultados.
 
-- [Asignación y exploración](references/asignacion-exploracion.md)
-- [Ejecución e informes](references/ejecucion-informes.md)
+## Asignación y exploración
+
+- Incluye solo objetivo, alcance, restricciones y criterios verificables.
+- Reutiliza rutas y artefactos existentes.
+- Acota lecturas y búsquedas a lo necesario.
+- Agrupa trabajo independiente y delégalo en paralelo, por cualquier canal.
+
+## Ejecución e informes
+
+- Elige la solución mínima que cumpla la especificación.
+- No omitas aprobaciones obligatorias.
+- Ejecuta secuencialmente el trabajo dependiente.
+- Entrega resultados, pruebas, bloqueos y riesgos relevantes.
+- Distingue lo completado de lo pendiente.
