@@ -5,7 +5,7 @@ Uso (desde cualquier directorio):
 
 Comprueba:
   1. Cada agente de `.agents/` tiene adaptador en `.claude/agents/` y `.github/agents/`
-     con el mismo nombre y descripción.
+     con el mismo nombre y descripción, y con su definición completa.
   2. Cada skill de `.skills/` tiene adaptador en `.claude/skills/` y `.github/skills/`
      con el mismo nombre y descripción.
   3. No hay adaptadores huérfanos (sin fuente portable).
@@ -14,6 +14,8 @@ Comprueba:
   6. El frontmatter de cada agente contiene solo `name` y `description`.
   7. Los enlaces relativos de los Markdown de la fábrica apuntan a archivos existentes.
   8. La configuración de los hooks de `.hooks/` está al día en cada plataforma.
+  9. `claude.models` y `copilot.models` de `settings.json` nombran agentes existentes, y
+     los adaptadores de `.claude/agents/` y `.github/agents/` llevan ese modelo.
 
 Con --regenerar reescribe los adaptadores y la configuración de hooks (no borra huérfanos).
 Con --grafo, si no hay problemas, actualiza el grafo de graphify (con el intérprete de
@@ -35,10 +37,9 @@ name: {name}
 description: {description}
 ---
 
-# {name}
+<!-- Generado desde .agents/{name}.agent.md: no lo edites. -->
 
-Carga y sigue la definicion portable en [../../.agents/{name}.agent.md](../../.agents/{name}.agent.md).
-No dupliques ni mantengas una version independiente de esta definicion.
+{cuerpo}
 """
 
 PLANTILLA_SKILL = """---
@@ -68,6 +69,11 @@ HOOKS = {
     "cargar-contexto": ("SessionStart", *EDICION),
 }
 MODULO_COMUN = ".hooks/comun.py"
+
+# Carpetas de adaptadores que llevan modelo por rol, y su clave en `settings.json`.
+PLATAFORMAS = {".claude/agents/": "claude", ".github/agents/": "copilot"}
+# El nombre va al frontmatter del adaptador: sin espacios ni saltos de línea.
+MODELO = re.compile(r"\w[\w.:/-]*")
 
 
 def script_hook(nombre: str) -> str:
@@ -142,6 +148,12 @@ def leer_frontmatter(ruta: Path) -> dict[str, str]:
     return datos
 
 
+def cuerpo_agente(ruta: Path) -> str:
+    """Definición sin frontmatter; los adaptadores están una carpeta más abajo que la fuente."""
+    partes = ruta.read_text(encoding="utf-8").split("---", 2)
+    return partes[-1].strip().replace("](../", "](../../")
+
+
 def escribir(ruta: Path, contenido: str) -> None:
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_bytes(contenido.encode("utf-8"))
@@ -159,6 +171,41 @@ def fuentes(raiz: Path) -> tuple[dict[str, dict], dict[str, dict]]:
     return agentes, skills
 
 
+def modelos_por_rol(raiz: Path, agentes: dict) -> tuple[dict[str, dict | None], list[str]]:
+    """Modelos de cada plataforma según `<plataforma>.models` de `settings.json`.
+
+    Una plataforma con ajustes no válidos queda en None. Claude Code no admite `auto`: es
+    como no indicar modelo.
+    """
+    ruta = raiz / "settings.json"
+    modelos: dict[str, dict | None] = dict.fromkeys(PLATAFORMAS.values(), {})
+    if not ruta.exists():
+        return modelos, []
+    try:
+        ajustes = json.loads(ruta.read_text(encoding="utf-8-sig"))
+        if not isinstance(ajustes, dict):
+            raise ValueError
+    except (OSError, ValueError):
+        return dict.fromkeys(modelos), ["settings.json ilegible: no se pueden leer los modelos por rol"]
+    problemas = []
+    for plataforma in modelos:
+        try:
+            propios = ajustes.get(plataforma, {}).get("models", {})
+            erroneos = [
+                f"{rol}: {modelo!r}"
+                for rol, modelo in propios.items()
+                if rol not in agentes or not (isinstance(modelo, str) and MODELO.fullmatch(modelo))
+            ]
+        except AttributeError:
+            erroneos = ["no es un objeto"]
+        if erroneos:
+            modelos[plataforma] = None
+            problemas.append(f"settings.json: rol o modelo no válido en `{plataforma}.models`: {', '.join(erroneos)}")
+        else:
+            modelos[plataforma] = {r: m for r, m in propios.items() if (plataforma, m) != ("claude", "auto")}
+    return modelos, problemas
+
+
 def adaptadores() -> list[tuple[str, str, str]]:
     """Devuelve (tipo, patrón de ruta, plantilla) de cada familia de adaptadores."""
     return [
@@ -170,14 +217,20 @@ def adaptadores() -> list[tuple[str, str, str]]:
 
 
 def verificar_adaptadores(raiz: Path, regenerar: bool) -> list[str]:
-    problemas = []
     agentes, skills = fuentes(raiz)
+    modelos, problemas = modelos_por_rol(raiz, agentes)
     por_tipo = {"agente": agentes, "skill": skills}
     for tipo, patron, plantilla in adaptadores():
         origen = por_tipo[tipo]
-        for nombre, meta in origen.items():
+        plataforma = PLATAFORMAS.get(patron.split("{n}")[0])
+        propios = modelos[plataforma] if plataforma else {}
+        # Sin ajustes válidos no se reescriben: perderían el modelo que ya tienen.
+        for nombre, meta in {} if propios is None else origen.items():
             ruta = raiz / patron.format(n=nombre)
-            esperado = plantilla.format(name=nombre, description=meta.get("description", ""))
+            cuerpo = cuerpo_agente(raiz / ".agents" / f"{nombre}.agent.md") if tipo == "agente" else ""
+            esperado = plantilla.format(name=nombre, description=meta.get("description", ""), cuerpo=cuerpo)
+            if nombre in propios:
+                esperado = esperado.replace("\n---\n", f"\nmodel: {propios[nombre]}\n---\n", 1)
             if regenerar:
                 if not ruta.exists() or ruta.read_text(encoding="utf-8") != esperado:
                     escribir(ruta, esperado)

@@ -1,8 +1,38 @@
 {
   "herdr": {
     "enabled": false,
-    "defaults": { "cli": "copilot", "model": "auto" },
+    "defaults": { "cli": "copilot" },
     "roles": {}
+  },
+  "claude": {
+    "models": {
+      "orquestador": "sonnet",
+      "analista-requisitos": "sonnet",
+      "arquitecto": "opus",
+      "disenador-ui-ux": "sonnet",
+      "pruebas-unitarias": "sonnet",
+      "desarrollador-angular": "sonnet",
+      "documentador-codigo": "haiku",
+      "documentador": "haiku",
+      "qa": "sonnet",
+      "revisor": "opus",
+      "devops": "haiku"
+    }
+  },
+  "copilot": {
+    "models": {
+      "orquestador": "auto",
+      "analista-requisitos": "auto",
+      "arquitecto": "auto",
+      "disenador-ui-ux": "auto",
+      "pruebas-unitarias": "auto",
+      "desarrollador-angular": "auto",
+      "documentador-codigo": "auto",
+      "documentador": "auto",
+      "qa": "auto",
+      "revisor": "auto",
+      "devops": "auto"
+    }
   },
   "ux-designer": true
 }

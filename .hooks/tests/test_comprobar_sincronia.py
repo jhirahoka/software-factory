@@ -11,7 +11,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 VERIFICADOR = ".skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
 ENLACE_ROTO = "no-existe-señal.md"
-VIGILADAS = ("README.md", ".agents/nuevo.md", ".skills/nuevo/SKILL.md", "guides/nueva.md")
+VIGILADAS = ("README.md", ".agents/nuevo.md", ".skills/nuevo/SKILL.md", "guides/nueva.md", "settings.json")
 ILEGIBLES = ("", "no es json", "[]", {"tool_input": {}}, {"toolArgs": "x"})
 
 
@@ -82,11 +82,34 @@ class SincroniaTest(unittest.TestCase):
             with self.subTest(entrada=entrada):
                 self.assert_silencio(entrada)
 
-    def test_no_regenera_los_adaptadores(self):
+    def crear_agente(self) -> Path:
         agente = self.raiz / ".agents" / "nuevo.agent.md"
-        agente.parent.mkdir()
-        agente.write_text("---\nname: nuevo\ndescription: d\n---\n", encoding="utf-8")
-        resultado = self.ejecutar(self.claude(str(agente)))
+        agente.parent.mkdir(exist_ok=True)
+        agente.write_text("---\nname: nuevo\ndescription: d\n---\n\nRegla.\n", encoding="utf-8")
+        (self.raiz / "README.md").write_text("# Fábrica\n\n## Agentes\n\n| `nuevo` | x |\n", encoding="utf-8")
+        return agente
+
+    def test_regenera_los_adaptadores_al_editar_un_agente(self):
+        agente = self.crear_agente()
+        adaptadores = (".claude/agents/nuevo.md", ".github/agents/nuevo.agent.md")
+        self.assert_silencio(self.claude(str(agente)))
+        for relativa in adaptadores:
+            self.assertIn("Regla.", (self.raiz / relativa).read_text(encoding="utf-8"))
+        agente.write_text(agente.read_text(encoding="utf-8") + "Otra regla.\n", encoding="utf-8")
+        self.assert_silencio(self.copilot(str(agente))[0])
+        for relativa in adaptadores:
+            self.assertIn("Otra regla.", (self.raiz / relativa).read_text(encoding="utf-8"))
+
+    def test_regenera_los_adaptadores_al_crear_un_skill(self):
+        skill = self.raiz / ".skills" / "otro" / "SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("---\nname: otro\ndescription: d\n---\n", encoding="utf-8")
+        self.ejecutar(self.claude(str(skill)))
+        self.assertTrue((self.raiz / ".claude" / "skills" / "otro" / "SKILL.md").exists())
+
+    def test_no_regenera_al_editar_la_documentacion(self):
+        self.crear_agente()
+        resultado = self.ejecutar(self.claude(str(self.raiz / "README.md")))
         self.assertEqual(resultado.returncode, 2)
         self.assertIn("falta adaptador", resultado.stderr.decode("utf-8"))
         self.assertFalse((self.raiz / ".claude" / "agents" / "nuevo.md").exists())
