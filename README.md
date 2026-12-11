@@ -180,6 +180,7 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 |---|---|
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. No intercepta escrituras por shell ni mediante `apply_patch`. |
 | [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas. Tiene las mismas limitaciones. |
+| [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `.agents\`, `.skills\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea ni regenera. Tampoco intercepta escrituras por shell ni mediante `apply_patch`. |
 
 Pruebas: `python -m unittest discover -s .hooks/tests`.
 
