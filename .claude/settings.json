@@ -7,6 +7,10 @@
           {
             "type": "command",
             "command": "python \"${CLAUDE_PROJECT_DIR}/.hooks/proteger_adaptadores.py\""
+          },
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.hooks/proteger_evidencias.py\""
           }
         ]
       }

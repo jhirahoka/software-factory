@@ -85,20 +85,24 @@ class ConfiguracionTest(unittest.TestCase):
         self.raiz = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.raiz)
         (self.raiz / ".hooks").mkdir()
-        shutil.copy(HOOK, self.raiz / ".hooks")
+        for script in HOOK.parent.glob("*.py"):
+            shutil.copy(script, self.raiz / ".hooks")
         self.claude = self.raiz / ".claude" / "settings.json"
         self.copilot = self.raiz / ".github" / "hooks" / "proteger-adaptadores.json"
+        self.evidencias = self.copilot.with_name("proteger-evidencias.json")
 
     def verificar(self, regenerar: bool = False) -> list[str]:
         with contextlib.redirect_stdout(io.StringIO()):
             return verificar_sincronia.verificar_hooks(self.raiz, regenerar)
 
     def test_informa_configuraciones_ausentes_y_las_genera(self):
-        self.assertEqual(len(self.verificar()), 2)
+        self.assertEqual(len(self.verificar()), 3)
         self.assertEqual(self.verificar(regenerar=True), [])
         self.assertEqual(self.verificar(), [])
         self.assertIn("Edit|Write", self.claude.read_text(encoding="utf-8"))
         self.assertIn("preToolUse", self.copilot.read_text(encoding="utf-8"))
+        self.assertIn("proteger_evidencias.py", self.claude.read_text(encoding="utf-8"))
+        self.assertIn("proteger_evidencias.py", self.evidencias.read_text(encoding="utf-8"))
 
     def test_detecta_y_repara_una_configuracion_alterada(self):
         self.verificar(regenerar=True)
@@ -121,10 +125,15 @@ class ConfiguracionTest(unittest.TestCase):
         self.assertEqual(len(self.verificar(regenerar=True)), 1)
         self.assertEqual(self.claude.read_text(encoding="utf-8"), "{roto")
 
-    def test_no_genera_configuracion_si_falta_el_script(self):
-        (self.raiz / ".hooks" / "proteger_adaptadores.py").unlink()
-        self.assertEqual(len(self.verificar(regenerar=True)), 1)
-        self.assertFalse(self.claude.exists())
+    def test_no_genera_configuracion_si_falta_un_script(self):
+        for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py"):
+            with self.subTest(nombre):
+                script = self.raiz / ".hooks" / nombre
+                contenido = script.read_bytes() if script.exists() else b""
+                script.unlink(missing_ok=True)
+                self.assertEqual(len(self.verificar(regenerar=True)), 1)
+                self.assertFalse(self.claude.exists())
+                script.write_bytes(contenido)
 
 
 if __name__ == "__main__":
