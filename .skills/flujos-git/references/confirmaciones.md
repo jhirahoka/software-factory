@@ -1,6 +1,6 @@
 # Confirmaciones obligatorias
 
-Commit, push y PR requieren solicitud y confirmación explícitas.
+Commit, push y PR requieren solicitud y confirmación explícitas. Única excepción: el commit inicial al crear un repositorio nuevo no requiere confirmación adicional.
 
 | Operación | Datos |
 |---|---|
@@ -20,4 +20,4 @@ Al recibir `commit <nombre del proyecto>`:
 4. Revisa estado e historial.
 5. Aplica las confirmaciones antes de ejecutar `git commit`.
 
-Nunca uses el repositorio de la fábrica para ese commit.
+Nunca uses el repositorio de la fábrica para ese commit. Si el proyecto no existe o su ruta no contiene Git, informa el bloqueo y no actúes.

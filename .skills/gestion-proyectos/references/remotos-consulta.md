@@ -4,7 +4,6 @@
 
 - Confirma propietario, nombre y visibilidad.
 - Aplica las confirmaciones de push.
-- Deja `repository` vacío si no existe remoto.
 - Informa fallos reales sin fingir éxito.
 
 ## Consultar

@@ -1,7 +1,6 @@
 ---
 name: diseno-frontend
 description: Orientación para crear diseños visuales distintivos e intencionales.
-license: Los términos completos están en LICENSE.txt
 ---
 
 # Diseño frontend

@@ -6,8 +6,8 @@ Los marcadores `<...>` se sustituyen por valores de la sesión actual.
 
 ## Antes de empezar
 
-- Usa los roles de la [tabla de agentes].../README.md#agentes). No dupliques agentes ni abras otra instancia del orquestador.
-- La carpeta del proyecto .`path` en `projects.json`, relativa a la fábrica) debe existir. Su registro exige Git local según [Proyectos registrados].../README.md#proyectos-registrados). No copies definiciones de agentes al proyecto.
+- Usa los roles de la [tabla de agentes](../README.md#agentes). No dupliques agentes ni abras otra instancia del orquestador.
+- La carpeta del proyecto (`path` en `projects.json`, relativa a la fábrica) debe existir. Su registro exige Git local según [Proyectos registrados](../README.md#proyectos-registrados). No copies definiciones de agentes al proyecto.
 - Conserva alcance, fases, compuertas SDLC/TDD y aprobaciones, independientemente del canal de delegación.
 
 ## 1. Inspección antes de delegar
@@ -16,7 +16,7 @@ Lee `settings.json` antes de cada delegación y decide el canal:
 
 | Configuración y estado | Acción |
 |---|---|
-| `herdr: false` | Delega al rol responsable mediante agentes de la sesión .task/subagent), sin abrir pestañas ni inspeccionar Herdr. Su disponibilidad no bloquea esta delegación. |
+| `herdr: false` | Delega al rol responsable mediante agentes de la sesión (task/subagent), sin abrir pestañas ni inspeccionar Herdr. Su disponibilidad no bloquea esta delegación. |
 | `herdr: true`, Herdr disponible | Usa exclusivamente `hc send` a la terminal viva del responsable. Reutiliza su pestaña válida; si falta, prepárala en el espacio activo según la sección 2. |
 | `herdr: true`, Herdr explícitamente no disponible | Delega al mismo rol mediante el método alternativo de la plataforma. |
 | `herdr: true`, inspección fallida o estado ambiguo | Informa el bloqueo; no uses el método alternativo. |
@@ -69,7 +69,7 @@ herdr-app ls # Obtén el ID de la terminal recién creada
 hc send "<TERMINAL_AGENTE>" "copilot --agent analista-requisitos --autopilot --yolo --name analista-requisitos"
 ```
 
-Repite para cada agente que falte, sustituyendo su nombre en `--name` y en las opciones `--agent` y `--name` del comando enviado con `hc send`. No uses `pane.split` para iniciar agentes: solo para mostrar un mod instalado en un panel contiguo, por ejemplo `file-explorer` .instalado en esta máquina, sin propiedades adicionales):
+Repite para cada agente que falte, sustituyendo su nombre en `--name` y en las opciones `--agent` y `--name` del comando enviado con `hc send`. No uses `pane.split` para iniciar agentes: solo para mostrar un mod instalado en un panel contiguo, por ejemplo `file-explorer` (instalado en esta máquina, sin propiedades adicionales):
 
 ```powershell
 herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "file-explorer"
@@ -80,7 +80,7 @@ Las claves de `--props` dependen del mod; omitir `--pane` usa el panel enfocado.
 
 ## 3. Parámetros de inicio
 
-En el comando enviado con `hc send`, usa el nombre exacto de la tabla del README para `--agent` y `--name`. `--autopilot --yolo` no sustituye las confirmaciones explícitas del usuario para commits, push y PR de [Flujos Git](../.skills/flujos-git/SKILL.md#confirmaciones-obligatorias).
+En el comando enviado con `hc send`, usa el nombre exacto de la tabla del README para `--agent` y `--name`. `--autopilot --yolo` no sustituye las confirmaciones explícitas del usuario para commits, push y PR de [Flujos Git](../.skills/flujos-git/references/confirmaciones.md).
 
 ## 4. Instrucciones iniciales con `hc send`
 
@@ -134,17 +134,17 @@ Por cualquier canal, verifica la recepción de instrucciones y comunica qué age
 |---|---|
 | `herdr-app status` | `errors` vacío |
 | `herdr-app ls` | Una pestaña por agente de las fases abiertas, con su nombre exacto y sin duplicados |
-| `hc ls --table` | Cada agente vivo, sin errores y en su ubicación esperada .`<espacio> / <pestaña>`) |
+| `hc ls --table` | Cada agente vivo, sin errores y en su ubicación esperada (`<espacio> / <pestaña>`) |
 | `hc read --lines 50 "<TERMINAL_AGENTE>"` | Instrucción inicial recibida |
 
-Si un nombre de pestaña no coincide con la tabla del README, informa al orquestador; no lo renombres sin confirmación. Tampoco cierres terminales .`hc kill`, `tab.close`) para reiniciar agentes sin confirmación del usuario.
+Si un nombre de pestaña no coincide con la tabla del README, informa al orquestador; no lo renombres sin confirmación. Tampoco cierres terminales (`hc kill`, `tab.close`) para reiniciar agentes sin confirmación del usuario.
 
 ## 6. Cierre del equipo
 
 Solo cierra el equipo cuando el usuario lo pida **expresamente**. Con agentes de sesión, gestiona el cierre por ese canal; los comandos siguientes solo aplican a Herdr.
 
 1. Identifica en vivo las pestañas del equipo del proyecto con `herdr-app ls` y `hc ls --table`, según la tabla de agentes.
-2. Si hay agentes trabajando, trabajo pendiente u origen dudoso de pestañas o terminales, **no interrumpas ni cierres**. Resuelve el alcance con el usuario o comunica el bloqueo al llamador .al orquestador, con `hc send`).
+2. Si hay agentes trabajando, trabajo pendiente u origen dudoso de pestañas o terminales, **no interrumpas ni cierres**. Resuelve el alcance con el usuario o comunica el bloqueo al llamador (al orquestador, con `hc send`).
 3. Cierra las pestañas seleccionadas una a una:
 
    ```powershell
