@@ -1,0 +1,19 @@
+<!-- @dsCard group="Foundations" height=240 subtitle="Rise, pop, neon on, glow pulse" -->
+<div id="stage" style="display:flex;flex-direction:column;gap:20px;padding:24px;background:var(--bg);box-sizing:border-box;font-family:var(--font-sans)">
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <span class="nx-anim-neon-on" style="font-family:var(--font-display);font-weight:700;font-size:32px;color:var(--text)">NIPPI</span>
+    <span class="nx-badge nx-badge--cyan nx-anim-glow-pulse">Live</span>
+    <button class="nx-btn nx-btn--secondary nx-btn--sm" id="replay" style="margin-left:auto">Replay</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+    <div class="nx-card nx-anim-rise" style="--i:0;padding:16px"><p class="nx-card__eyebrow">Rise</p><p class="nx-card__body" style="font-size:14px">--i: 0</p></div>
+    <div class="nx-card nx-anim-rise" style="--i:1;padding:16px"><p class="nx-card__eyebrow">Rise</p><p class="nx-card__body" style="font-size:14px">--i: 1</p></div>
+    <div class="nx-card nx-anim-pop" style="padding:16px;background:var(--surface-raised)"><p class="nx-card__eyebrow">Pop</p><p class="nx-card__body" style="font-size:14px">Menus, modals</p></div>
+  </div>
+</div>
+<script>
+  document.getElementById('replay').addEventListener('click', function () {
+    var els = document.querySelectorAll('#stage [class*="nx-anim-"]');
+    els.forEach(function (el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+  });
+</script>
