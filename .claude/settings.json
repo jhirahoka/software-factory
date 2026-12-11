@@ -6,11 +6,22 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PROJECT_DIR}/.hooks/proteger_adaptadores.py\""
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/proteger_adaptadores.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PROJECT_DIR}/.hooks/proteger_evidencias.py\""
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/proteger_evidencias.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/comprobar_sincronia.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
           }
         ]
       }

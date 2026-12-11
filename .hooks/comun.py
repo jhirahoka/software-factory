@@ -1,4 +1,4 @@
-"""Código común de los hooks: lectura de la entrada (Claude Code o Copilot) y bloqueo."""
+"""Código común de los hooks: lectura de la entrada (Claude Code o Copilot), rutas y bloqueo."""
 
 import json
 import os
@@ -25,17 +25,23 @@ def ruta_de(datos: dict) -> str | None:
     return os.path.join(datos.get("cwd") or os.getcwd(), ruta.replace("\\", "/"))
 
 
+def leer_entrada() -> tuple[dict, str] | None:
+    """Devuelve la entrada del hook y su ruta, o None si es ilegible o no tiene ruta."""
+    try:
+        datos = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+        ruta = ruta_de(datos) if isinstance(datos, dict) else None
+    except ValueError:
+        return None
+    return None if ruta is None else (datos, ruta)
+
+
 def bloquear_si(esta_protegida: Callable[[str], bool], motivo: str) -> int:
     """Devuelve 2, con el motivo en stderr, si la ruta de la entrada está protegida.
 
     En cualquier otro caso, incluida una entrada ilegible, devuelve 0.
     """
-    try:
-        datos = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
-        ruta = ruta_de(datos) if isinstance(datos, dict) else None
-    except ValueError:
-        return 0
-    if ruta is None or not esta_protegida(ruta):
+    entrada = leer_entrada()
+    if entrada is None or not esta_protegida(entrada[1]):
         return 0
     sys.stderr.reconfigure(encoding="utf-8")
     print(motivo, file=sys.stderr)

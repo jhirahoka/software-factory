@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -90,19 +91,41 @@ class ConfiguracionTest(unittest.TestCase):
         self.claude = self.raiz / ".claude" / "settings.json"
         self.copilot = self.raiz / ".github" / "hooks" / "proteger-adaptadores.json"
         self.evidencias = self.copilot.with_name("proteger-evidencias.json")
+        self.sincronia = self.copilot.with_name("comprobar-sincronia.json")
 
     def verificar(self, regenerar: bool = False) -> list[str]:
         with contextlib.redirect_stdout(io.StringIO()):
             return verificar_sincronia.verificar_hooks(self.raiz, regenerar)
 
     def test_informa_configuraciones_ausentes_y_las_genera(self):
-        self.assertEqual(len(self.verificar()), 3)
+        self.assertEqual(len(self.verificar()), 4)
         self.assertEqual(self.verificar(regenerar=True), [])
         self.assertEqual(self.verificar(), [])
         self.assertIn("Edit|Write", self.claude.read_text(encoding="utf-8"))
         self.assertIn("preToolUse", self.copilot.read_text(encoding="utf-8"))
         self.assertIn("proteger_evidencias.py", self.claude.read_text(encoding="utf-8"))
         self.assertIn("proteger_evidencias.py", self.evidencias.read_text(encoding="utf-8"))
+
+    def test_genera_la_comprobacion_de_sincronia_posterior_a_editar(self):
+        self.verificar(regenerar=True)
+        hooks = json.loads(self.claude.read_text(encoding="utf-8"))["hooks"]
+        self.assertIn("PostToolUse", hooks)
+        [posterior] = hooks["PostToolUse"]
+        self.assertEqual(posterior["matcher"], "Edit|Write")
+        [comando] = [h["command"] for h in posterior["hooks"]]
+        self.assertIn("comprobar_sincronia.py", comando)
+        previos = [h["command"] for entrada in hooks["PreToolUse"] for h in entrada["hooks"]]
+        self.assertEqual(len(previos), 2)
+        self.assertIn("proteger_adaptadores.py", previos[0])
+        self.assertIn("proteger_evidencias.py", previos[1])
+        copilot = json.loads(self.sincronia.read_text(encoding="utf-8"))["hooks"]
+        self.assertEqual(list(copilot), ["postToolUse"])
+        [entrada] = copilot["postToolUse"]
+        self.assertEqual(entrada["matcher"], "edit|create")
+        for shell in ("bash", "powershell"):
+            self.assertIn(".hooks/comprobar_sincronia.py", entrada[shell])
+        for previo in (self.copilot, self.evidencias):
+            self.assertEqual(list(json.loads(previo.read_text(encoding="utf-8"))["hooks"]), ["preToolUse"])
 
     def test_detecta_y_repara_una_configuracion_alterada(self):
         self.verificar(regenerar=True)
@@ -126,7 +149,7 @@ class ConfiguracionTest(unittest.TestCase):
         self.assertEqual(self.claude.read_text(encoding="utf-8"), "{roto")
 
     def test_no_genera_configuracion_si_falta_un_script(self):
-        for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py"):
+        for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py", "comprobar_sincronia.py"):
             with self.subTest(nombre):
                 script = self.raiz / ".hooks" / nombre
                 contenido = script.read_bytes() if script.exists() else b""
@@ -134,6 +157,39 @@ class ConfiguracionTest(unittest.TestCase):
                 self.assertEqual(len(self.verificar(regenerar=True)), 1)
                 self.assertFalse(self.claude.exists())
                 script.write_bytes(contenido)
+
+
+class ComandoClaudeTest(unittest.TestCase):
+    """Copilot también ejecuta `.claude/settings.json`: en PowerShell y quizá sin CLAUDE_PROJECT_DIR."""
+
+    SHELLS = [s for s in ("powershell", "pwsh", "bash") if shutil.which(s) and (s != "bash" or os.name != "nt")]
+
+    def ejecutar_comandos(self, ruta: str, cwd: Path, entorno: dict) -> dict:
+        grupos = [g for evento in verificar_sincronia.HOOKS_CLAUDE.values() for g in evento]
+        comandos = [h["command"] for g in grupos for h in g["hooks"]]
+        codigos = {}
+        for shell in self.SHELLS:
+            for comando in comandos:
+                bandera, final = ("-c", "") if shell == "bash" else ("-Command", "; exit $LASTEXITCODE")
+                codigos[shell, comando] = subprocess.run(
+                    [shell, "-NoProfile", bandera, comando + final] if bandera == "-Command" else [shell, bandera, comando],
+                    input=json.dumps(claude(ruta)).encode("utf-8"), capture_output=True, cwd=cwd, env=entorno,
+                ).returncode
+        return codigos
+
+    def entorno(self, **extra) -> dict:
+        return {**{k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}, **extra}
+
+    def test_sin_la_variable_no_bloquea_una_edicion_normal(self):
+        codigos = self.ejecutar_comandos("AGENTS.md", RAIZ, self.entorno())
+        self.assertEqual(set(codigos.values()), {0}, codigos)
+
+    def test_con_la_variable_protege_desde_cualquier_directorio(self):
+        codigos = self.ejecutar_comandos(
+            ".claude/agents/devops.md", Path(tempfile.gettempdir()), self.entorno(CLAUDE_PROJECT_DIR=str(RAIZ))
+        )
+        bloqueos = {clave: c for clave, c in codigos.items() if "proteger_adaptadores" in clave[1]}
+        self.assertEqual(set(bloqueos.values()), {2}, codigos)
 
 
 if __name__ == "__main__":

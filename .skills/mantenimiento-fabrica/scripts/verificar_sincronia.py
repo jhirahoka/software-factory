@@ -52,8 +52,12 @@ Carga y sigue el skill portable en [../../../.skills/{name}/SKILL.md](../../../.
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.
 """
 
-# Hooks previos a editar: `.hooks/<nombre con guiones bajos>.py`.
-HOOKS = ("proteger-adaptadores", "proteger-evidencias")
+# Evento de cada hook de edición: `.hooks/<nombre con guiones bajos>.py`.
+HOOKS = {
+    "proteger-adaptadores": "PreToolUse",
+    "proteger-evidencias": "PreToolUse",
+    "comprobar-sincronia": "PostToolUse",
+}
 MODULO_COMUN = ".hooks/comun.py"
 
 
@@ -61,24 +65,39 @@ def script_hook(nombre: str) -> str:
     return f".hooks/{nombre.replace('-', '_')}.py"
 
 
-# Claude Code sustituye ${CLAUDE_PROJECT_DIR} antes de la shell: sirve en Bash y PowerShell.
+def comando_claude(nombre: str) -> str:
+    """Comando sin variables de shell: Copilot también lee esta configuración y en PowerShell
+    `${CLAUDE_PROJECT_DIR}` queda vacía, Python no encuentra el script y su código 2 bloquea.
+    """
+    script = script_hook(nombre)
+    return (
+        "python -c \"import os,runpy,sys; "
+        f"s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '{script}'); "
+        "sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+    )
+
+
 HOOKS_CLAUDE = {
-    "PreToolUse": [
+    evento: [
         {
             "matcher": "Edit|Write",
             "hooks": [
-                {"type": "command", "command": f'python "${{CLAUDE_PROJECT_DIR}}/{script_hook(n)}"'} for n in HOOKS
+                {"type": "command", "command": comando_claude(n)}
+                for n, e in HOOKS.items()
+                if e == evento
             ],
         }
     ]
+    for evento in dict.fromkeys(HOOKS.values())
 }
 
 
 def hooks_copilot(nombre: str) -> dict:
+    evento = HOOKS[nombre]
     return {
         "version": 1,
         "hooks": {
-            "preToolUse": [
+            evento[0].lower() + evento[1:]: [
                 {
                     "type": "command",
                     "matcher": "edit|create",
