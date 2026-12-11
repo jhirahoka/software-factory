@@ -62,7 +62,7 @@ class LimitarPorRolTest(unittest.TestCase):
             entrada["agent_type"] = rol
         return self.ejecutar(entrada).returncode
 
-    def test_bloquea_las_escrituras_git_de_un_rol_distinto_de_devops(self):
+    def test_bloquea_las_escrituras_git_de_un_rol_distinto_de_devops_y_orquestador(self):
         for comando in ESCRITURAS:
             with self.subTest(comando):
                 self.assertEqual(self.shell("qa", comando), 2)
@@ -74,13 +74,13 @@ class LimitarPorRolTest(unittest.TestCase):
 
     def test_bloquea_en_powershell_y_explica_el_motivo(self):
         resultado = self.ejecutar(
-            {"agent_type": "orquestador", "tool_name": "PowerShell", "tool_input": {"command": "git push"}}
+            {"agent_type": "qa", "tool_name": "PowerShell", "tool_input": {"command": "git push"}}
         )
         self.assertEqual(resultado.returncode, 2)
         self.assertIn("devops", resultado.stderr.decode("utf-8"))
 
-    def test_permite_a_devops_la_sesion_principal_y_los_agentes_genericos(self):
-        for rol in ("devops", None, "claude", "general-purpose", "fork"):
+    def test_permite_a_devops_el_orquestador_la_sesion_principal_y_los_agentes_genericos(self):
+        for rol in ("devops", "orquestador", None, "claude", "general-purpose", "fork"):
             with self.subTest(rol):
                 self.assertEqual(self.shell(rol, "git commit -m x"), 0)
 
@@ -91,6 +91,13 @@ class LimitarPorRolTest(unittest.TestCase):
                 resultado = self.ejecutar(entrada)
                 self.assertEqual(resultado.returncode, 2)
                 self.assertIn("solo lectura", resultado.stderr.decode("utf-8"))
+
+    def test_permite_al_orquestador_en_powershell_copilot_y_pestana(self):
+        self.assertEqual(self.shell("orquestador", "git push", "PowerShell"), 0)
+        copilot = {"agentType": "orquestador", "toolName": "powershell", "toolArgs": {"command": "git push"}}
+        self.assertEqual(self.ejecutar(copilot).returncode, 0)
+        pestana = {"toolName": "powershell", "toolArgs": {"command": "git push"}}
+        self.assertEqual(self.ejecutar(pestana, "orquestador").returncode, 0)
 
     def test_permite_las_ediciones_de_otros_roles(self):
         for rol in ("qa", "devops", None):

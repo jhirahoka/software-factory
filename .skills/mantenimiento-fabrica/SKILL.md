@@ -34,7 +34,7 @@ Fuera de alcance: las evidencias de `.specs/` (no se modifican), `graphify-out/`
 ## Límites
 
 - Escribe en español. Los skills externos de `skills-lock.json` (`angular-developer`, `angular-new-app`) se actualizan desde su origen, no se reescriben.
-- No hagas commits, push ni PR: delégalos en `devops` según [`flujos-git`](../flujos-git/SKILL.md), con las confirmaciones obligatorias.
+- El mantenimiento no incluye commits, push ni PR: si el usuario los pide, siguen [`flujos-git`](../flujos-git/SKILL.md) y las confirmaciones obligatorias.
 - Un cambio que altere responsabilidades, fases o compuertas ya no es mantenimiento: detente y pide confirmación al usuario.
 
 ## Informe final
