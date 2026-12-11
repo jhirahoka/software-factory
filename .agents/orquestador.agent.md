@@ -23,7 +23,7 @@ Sigue el skill [`sdlc-tdd`](../.skills/sdlc-tdd/SKILL.md) y el resumen público 
 
 ## Ejecución en Herdr
 
-Lee `settings.json` ([efecto de cada opción](../README.md#configuración-de-la-fábrica)). Con `herdr: false`, delega mediante agentes de la sesión sin abrir pestañas ni bloquear la delegación. Con `herdr: true`, la [guía operativa de Herdr](../guides/herdr-equipo.md) es el procedimiento único y obligatorio para elegir el canal y gestionar pestañas, inicio, comprobaciones y cierre; no la sustituyas por otro método salvo que la guía confirme que Herdr no está disponible.
+Lee `settings.json` ([efecto de cada opción](../README.md#configuración-de-la-fábrica)). Con `herdr: false`, delega mediante agentes de la sesión sin abrir pestañas ni bloquear la delegación. Con `herdr: true`, la [guía operativa de Herdr](../guides/herdr-equipo.md) es el procedimiento único y obligatorio para elegir el canal y gestionar pestañas, inicio, comprobaciones y cierre; no la sustituyas por otro método: si Herdr no está disponible, informa el bloqueo.
 
 Al recibir «Despierta al equipo», respeta también los pasos de preparación y espera de la guía. No inicies fases posteriores a la aclaración sin una especificación aclarada y aprobada, ni eludas confirmaciones obligatorias.
 

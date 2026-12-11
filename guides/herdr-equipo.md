@@ -17,9 +17,8 @@ Lee `settings.json` antes de cada delegación y decide el canal:
 | Configuración y estado | Acción |
 |---|---|
 | `herdr: false` | Delega al rol responsable mediante agentes de la sesión (task/subagent), sin abrir pestañas ni inspeccionar Herdr. Su disponibilidad no bloquea esta delegación. |
-| `herdr: true`, Herdr disponible | Usa exclusivamente `hc send` a la terminal viva del responsable. Reutiliza su pestaña válida; si falta, prepárala en el espacio activo según la sección 2. |
-| `herdr: true`, Herdr explícitamente no disponible | Delega al mismo rol mediante el método alternativo de la plataforma. |
-| `herdr: true`, inspección fallida o estado ambiguo | Informa el bloqueo; no uses el método alternativo. |
+| `herdr: true`, Herdr disponible | Usa siempre pestañas: `hc send` a la terminal del responsable, que lleva el nombre del rol. Si no está viva, prepárala según la sección 2. |
+| `herdr: true`, Herdr no disponible, inspección fallida o estado ambiguo | Informa el bloqueo; no delegues con agentes de la sesión. |
 
 Con `herdr: true`, inspecciona en este orden:
 
@@ -29,16 +28,9 @@ herdr-app ls         # espacios, pestañas y terminales
 hc ls --table        # agentes vivos, ubicación y estado
 ```
 
-Decide la disponibilidad por `herdr-app status`, no por tener los comandos instalados:
+Decide la disponibilidad por `herdr-app status`, no por tener los comandos instalados. Que falte la pestaña o terminal de un rol no es un bloqueo: prepárala.
 
-| Estado observado | Interpretación |
-|---|---|
-| Aplicación/instancia en ejecución | Disponible, aunque aún no haya espacio o pestaña utilizable |
-| Estado explícito de aplicación detenida o sin conexión | No disponible |
-| Falta de espacio o terminal válida con la aplicación disponible | No demuestra indisponibilidad; prepara la pestaña si es posible o informa el bloqueo, sin habilitar task/subagent alternativo |
-| Comandos no ejecutables, inspección fallida o estado ambiguo | Bloqueo de inspección; no demuestra indisponibilidad |
-
-Valida con `hc ls --table` que el responsable esté vivo en la pestaña y entorno esperados. Los IDs de espacios, pestañas, paneles y terminales son **temporales**: obtén los actuales, no los inventes ni reutilices de otra sesión. Consulta `herdr-app commands` si necesitas confirmar argumentos de `herdr-app do`.
+Valida con `hc ls --table` que el responsable esté vivo en la pestaña y entorno esperados. Dirígete a cada agente por el nombre de su rol. Los IDs de espacios, pestañas, paneles y terminales son **temporales**: obtén los actuales, no los inventes ni reutilices de otra sesión. Consulta `herdr-app commands` si necesitas confirmar argumentos de `herdr-app do`.
 
 Por cualquier canal, comprueba la respuesta o el estado de trabajo antes de avanzar y recoge resultados, bloqueos y permisos por ese mismo canal.
 
@@ -56,31 +48,26 @@ Si el usuario pide «Despierta al equipo» antes de asignar o aclarar una especi
 El equipo está preparado en espera. No inicies tu fase, no redactes ni supongas una especificación, y no crees planes, tareas, pruebas ni cambios. Espera a que el usuario asigne y aclare la especificación y a que el orquestador te indique explícitamente tu fase. Se mantienen todas las compuertas SDLC/TDD y aprobaciones.
 ```
 
-Con Herdr, usa exclusivamente el espacio activo de `herdr-app status`; no ejecutes `space.new`. Sin espacio activo utilizable, informa el bloqueo al orquestador. Crea o reutiliza allí las pestañas y arráncalas en `<factory-root>`, no en `path` del proyecto. El orquestador permanece en su pestaña principal.
-
-En PowerShell, usa pares `--argumento valor`. Pasa `--props` como JSON entre comillas simples, con barras invertidas duplicadas en rutas, booleanos sin comillas e IDs como cadenas. En este equipo, `copilot` es un script `.ps1`: `--argv` no lo inicia y deja la pestaña en PowerShell. Crea la pestaña sin `--argv` y arranca Copilot enviando el comando a su terminal:
+Con Herdr, abre las pestañas con [`despertar_equipo.py`](../scripts/despertar_equipo.py), indicando los roles que necesites (sin roles, todo el equipo):
 
 ```powershell
-$factoryRoot = 'C:\ruta\a\la\fábrica'
-$activeSpaceId = '<ID_ESPACIO_ACTIVO>'
-$agentName = 'analista-requisitos'
-herdr-app do tab.new --space $activeSpaceId --name $agentName --folder $factoryRoot --focus false
-herdr-app ls # Obtén el ID de la terminal recién creada
-hc send "<TERMINAL_AGENTE>" "copilot --agent analista-requisitos --autopilot --yolo --name analista-requisitos"
+python <factory-root>\scripts\despertar_equipo.py analista-requisitos
 ```
 
-Repite para cada agente que falte, sustituyendo su nombre en `--name` y en las opciones `--agent` y `--name` del comando enviado con `hc send`. No uses `pane.split` para iniciar agentes: solo para mostrar un mod instalado en un panel contiguo, por ejemplo `file-explorer` (instalado en esta máquina, sin propiedades adicionales):
+El script usa el espacio activo, crea una pestaña por rol con una terminal de ese nombre, arranca Copilot en `<factory-root>` (no en `path` del proyecto) y reutiliza las terminales vivas. No envía tareas ni inicia fases. Si informa un error, comunícalo al orquestador; no crees la pestaña a mano. El orquestador permanece en su pestaña principal.
+
+No uses `pane.split` para iniciar agentes: solo para mostrar un mod instalado en un panel contiguo, por ejemplo `file-explorer` (instalado en esta máquina, sin propiedades adicionales). En PowerShell, usa pares `--argumento valor` y pasa `--props` como JSON entre comillas simples, con barras invertidas duplicadas en rutas, booleanos sin comillas e IDs como cadenas:
 
 ```powershell
 herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "file-explorer"
 herdr-app do pane.split --direction right --pane "<ID_PANEL>" --mod "<MOD_INSTALADO>" --props '{"file":"C:\\ruta\\archivo.md"}'
 ```
 
-Las claves de `--props` dependen del mod; omitir `--pane` usa el panel enfocado. Obtén los IDs con `herdr-app ls`. Comprueba con `hc read --lines 50 "<TERMINAL_AGENTE>"` que el agente arrancó en la raíz de la fábrica; de lo contrario, informa al orquestador y no continúes.
+Las claves de `--props` dependen del mod; omitir `--pane` usa el panel enfocado. Obtén los IDs con `herdr-app ls`. Comprueba con `hc read --lines 50 <rol>` que el agente arrancó en la raíz de la fábrica; de lo contrario, informa al orquestador y no continúes.
 
 ## 3. Parámetros de inicio
 
-En el comando enviado con `hc send`, usa el nombre exacto de la tabla del README para `--agent` y `--name`. `--autopilot --yolo` no sustituye las confirmaciones explícitas del usuario para commits, push y PR de [Flujos Git](../.skills/flujos-git/references/confirmaciones.md).
+El script arranca cada agente con `copilot --agent <rol> --autopilot --yolo --name <rol>`. `--autopilot --yolo` no sustituye las confirmaciones explícitas del usuario para commits, push y PR de [Flujos Git](../.skills/flujos-git/references/confirmaciones.md).
 
 ## 4. Instrucciones iniciales con `hc send`
 
@@ -97,8 +84,8 @@ Por cualquier canal, la instrucción inicial debe indicar:
 En Herdr, comprueba primero con `hc read` que el programa esté listo; después envía las instrucciones completas:
 
 ```powershell
-hc read --lines 50 "<TERMINAL_AGENTE>"
-hc send "<TERMINAL_AGENTE>" "<INSTRUCCIONES_INICIALES>"
+hc read --lines 50 <rol>
+hc send <rol> "<INSTRUCCIONES_INICIALES>"
 ```
 
 `hc send` pega el texto y pulsa Enter. El agente remite bloqueos y permisos al orquestador con `hc send "<TERMINAL_ORQUESTADOR>" "<MENSAJE>"`. Excepción: `documentador-codigo` no ejecuta comandos; deja los mensajes en su informe y el llamador los recoge con `hc read`.
@@ -106,13 +93,13 @@ hc send "<TERMINAL_AGENTE>" "<INSTRUCCIONES_INICIALES>"
 Para esperar el fin del turno y leer la salida:
 
 ```powershell
-hc wait "<TERMINAL_AGENTE>"
-hc read --lines 50 "<TERMINAL_AGENTE>"
+hc wait <rol>
+hc read --lines 50 <rol>
 ```
 
 | Variante | Uso |
 |---|---|
-| `hc send --wait "<TERMINAL_AGENTE>" "<TEXTO>"` | Enviar y esperar |
+| `hc send --wait <rol> "<TEXTO>"` | Enviar y esperar |
 | `hc wait --children all` | Esperar a todos los agentes auxiliares propios |
 | `hc wait --children any` | Recibir la siguiente novedad o mensaje |
 
@@ -135,7 +122,7 @@ Por cualquier canal, verifica la recepción de instrucciones y comunica qué age
 | `herdr-app status` | `errors` vacío |
 | `herdr-app ls` | Una pestaña por agente de las fases abiertas, con su nombre exacto y sin duplicados |
 | `hc ls --table` | Cada agente vivo, sin errores y en su ubicación esperada (`<espacio> / <pestaña>`) |
-| `hc read --lines 50 "<TERMINAL_AGENTE>"` | Instrucción inicial recibida |
+| `hc read --lines 50 <rol>` | Instrucción inicial recibida |
 
 Si un nombre de pestaña no coincide con la tabla del README, informa al orquestador; no lo renombres sin confirmación. Tampoco cierres terminales (`hc kill`, `tab.close`) para reiniciar agentes sin confirmación del usuario.
 

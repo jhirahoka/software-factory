@@ -30,7 +30,7 @@ Herramientas que usa el flujo de la fábrica:
 
 | Opción | `true` | `false` |
 |---|---|---|
-| `herdr` | Permite abrir pestañas nuevas para agentes delegados; la coordinación sigue la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
+| `herdr` | Cada agente delegado se ejecuta siempre en su propia pestaña; la coordinación sigue la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
 | `ux-designer` | `disenador-ui-ux` participa en la fase 4 cuando el alcance incluye interfaz. | `arquitecto` procede directamente. |
 
 ## Flujo SDLC con TDD
@@ -148,7 +148,9 @@ flowchart TD
 
 ### Ejecución de agentes en Herdr
 
-El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr: true`, la disponibilidad de Herdr determina el canal de delegación; con `herdr: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
+El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr: true`, se delega siempre en pestañas, abiertas con [`despertar_equipo.py`](scripts/despertar_equipo.py), y si Herdr no está disponible se informa el bloqueo; con `herdr: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)).
+
+Pruebas del script: `python -m unittest discover -s scripts/tests`.
 
 ## Skills operativos
 
