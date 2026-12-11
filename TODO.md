@@ -45,7 +45,8 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
   - [x] Probar en Herdr la CLI y el modelo por agente: abre Claude Code y Copilot con el modelo pedido, y en Claude Code el límite por rol bloquea una escritura Git del `revisor`. El script se ejecutó desde Claude Code y desde Copilot.
   - [x] Reducir tokens: esperar con `hc wait` y las notas automáticas de Herdr en lugar de sondear con `hc read`, y acortar la guía.
   - [x] Probar en Copilot real la espera sin sondeo: como llamador, abre el rol, espera con `hc wait`, envía con `hc send --wait` y recibe el informe sin leer la pantalla. Desde Claude Code también se probó `hc wait --children all`. No se probaron `--children any`, varios agentes en paralelo, un agente bloqueado ni Claude Code como agente delegado.
-  - [ ] Acelerar el equipo: delegar en paralelo el trabajo independiente y reutilizar los agentes vivos.
+  - [x] Acelerar el equipo: delegar en paralelo el trabajo independiente y reutilizar los agentes vivos.
+  - [x] Probar en Copilot real el paralelo y la reutilización: como llamador, abre `qa` y `revisor`, envía a ambos sin `--wait`, recibe los dos informes tras `hc wait --children all` y el script reutiliza `qa`. La prueba mostró que `/clear` y `/new` quitan el rol, y la guía ya lo prohíbe; esa regla final no se volvió a probar. No se probaron `--children any`, un agente bloqueado ni Claude Code como agente delegado.
   - [ ] Cerrar el hueco de la compuerta de delegación: aplicarla también a `hc send`.
   - [x] Aplicar el límite por rol en las pestañas de Copilot: como `--agent` no llega al hook, el script pasa el rol en `FACTORY_ROL`.
   - [x] Probar en Copilot real el límite por rol en pestañas: bloquea `git add --dry-run` en `qa`, lo permite en `devops` y bloquea un subagente `qa` dentro de `devops`. El bloqueo de ediciones del `revisor` solo se probó con pruebas unitarias.

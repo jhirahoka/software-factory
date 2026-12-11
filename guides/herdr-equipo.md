@@ -73,9 +73,20 @@ hc send --wait <rol> "<INSTRUCCIONES_INICIALES>" # envía y espera el fin del tu
 ```
 
 - El agente informa con `hc send` a quien le envió el encargo: la dirección del atributo `from` de la etiqueta `<hc from="…">`. No escribas otra dirección en el encargo. Excepción: `documentador-codigo` no ejecuta comandos; deja el informe en su pantalla.
-- Con varios agentes, envía sin `--wait` y usa `hc wait --children any` o `all`. Para agentes que no abriste tú, `hc wait <rol>`.
 - Un solo `wait` por llamada de herramienta, sin `sleep` ni bucles: los informes llegan al terminar la llamada. Que venza el plazo (180 s) no es un fallo; vuelve a esperar.
 - No sondees con `hc read`. Úsalo (`hc read --lines 50 <rol>`) solo si el estado es `blocked`, `error` o terminado (Herdr avisa solo en tus agentes), si el envío falla o devuelve `not_started`, o para recoger el informe de `documentador-codigo`. No reenvíes sin leer: el texto pudo llegar.
+
+### Trabajo en paralelo
+
+Delega a la vez solo lo que no dependa de un resultado pendiente: `qa` y `revisor` en la fase 9, o requerimientos distintos que no toquen los mismos archivos. Las compuertas SDLC/TDD y los relevos (`disenador-ui-ux` → `arquitecto`, `documentador-codigo` → `documentador`) van en serie. Hay una terminal por rol: un rol no trabaja en paralelo consigo mismo.
+
+Envía a todos sin `--wait` y después usa `hc wait --children any` o `all`. Para agentes que no abriste tú, `hc wait <rol>`.
+
+### Reutilizar un agente vivo
+
+- Antes de enviarle un encargo, mira su estado en `hc ls --table`. Si está `working`, espera; si está `blocked` o `error`, léelo.
+- Envíale el encargo directamente: conserva su contexto. Si es de otro requerimiento, indica en las [instrucciones iniciales](#3-instrucciones-iniciales) que sustituye al anterior.
+- No limpies su contexto con `/clear` ni `/new`: en Copilot abren una sesión sin el rol. Si necesita empezar de cero, pide confirmación para cerrar su pestaña (como en la [sección 6](#6-cierre-del-equipo)) y reábrela con el script.
 
 ## Bloqueo sin especificación aclarada
 
