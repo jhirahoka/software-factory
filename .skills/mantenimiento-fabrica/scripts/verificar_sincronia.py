@@ -13,8 +13,9 @@ Comprueba:
   5. La tabla «Agentes» del README enumera exactamente los agentes de `.agents/`.
   6. El frontmatter de cada agente contiene solo `name` y `description`.
   7. Los enlaces relativos de los Markdown de la fábrica apuntan a archivos existentes.
+  8. La configuración de los hooks de `.hooks/` está al día en cada plataforma.
 
-Con --regenerar reescribe los adaptadores desde las fuentes (no borra huérfanos).
+Con --regenerar reescribe los adaptadores y la configuración de hooks (no borra huérfanos).
 Con --grafo, si no hay problemas, actualiza el grafo de graphify (con el intérprete de
 `graphify-out/.graphify_python` si el ejecutable falla, como indica guides/graphify.md).
 Sale con código 1 si quedan problemas o si graphify falla.
@@ -23,6 +24,7 @@ Sale con código 1 si quedan problemas o si graphify falla.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -49,6 +51,33 @@ description: {description}
 Carga y sigue el skill portable en [../../../.skills/{name}/SKILL.md](../../../.skills/{name}/SKILL.md).
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.
 """
+
+HOOK_ADAPTADORES = ".hooks/proteger_adaptadores.py"
+
+# Claude Code sustituye ${CLAUDE_PROJECT_DIR} antes de la shell: sirve en Bash y PowerShell.
+HOOKS_CLAUDE = {
+    "PreToolUse": [
+        {
+            "matcher": "Edit|Write",
+            "hooks": [{"type": "command", "command": f'python "${{CLAUDE_PROJECT_DIR}}/{HOOK_ADAPTADORES}"'}],
+        }
+    ]
+}
+
+HOOKS_COPILOT = {
+    "version": 1,
+    "hooks": {
+        "preToolUse": [
+            {
+                "type": "command",
+                "matcher": "edit|create",
+                "cwd": ".",
+                "bash": f"python3 {HOOK_ADAPTADORES}",
+                "powershell": f"python {HOOK_ADAPTADORES}",
+            }
+        ]
+    },
+}
 
 EXCLUIDOS = {".git", "node_modules", "graphify-out", ".specs", ".tmp"}
 ENLACE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
@@ -119,6 +148,35 @@ def verificar_adaptadores(raiz: Path, regenerar: bool) -> list[str]:
                 nombre = entrada.name.removesuffix(".agent.md").removesuffix(".md")
                 if nombre not in origen:
                     problemas.append(f"adaptador huérfano sin fuente: {entrada.relative_to(raiz).as_posix()}")
+    return problemas
+
+
+def verificar_hooks(raiz: Path, regenerar: bool) -> list[str]:
+    if not (raiz / HOOK_ADAPTADORES).exists():
+        # Sin el script, la configuración fallaría y bloquearía las ediciones.
+        return [f"falta el script del hook: {HOOK_ADAPTADORES}"]
+    problemas = []
+    # En Claude Code la configuración comparte archivo con otros ajustes: solo se toca «hooks».
+    for relativa, esperado, solo_hooks in (
+        (".claude/settings.json", HOOKS_CLAUDE, True),
+        (".github/hooks/proteger-adaptadores.json", HOOKS_COPILOT, False),
+    ):
+        ruta = raiz / relativa
+        try:
+            actual = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+        except ValueError:
+            actual = None
+        if not isinstance(actual, dict):
+            problemas.append(f"configuración de hooks ilegible, corrígela a mano: {relativa}")
+            continue
+        nuevo = {**actual, "hooks": esperado} if solo_hooks else esperado
+        if actual == nuevo:
+            continue
+        if regenerar:
+            escribir(ruta, json.dumps(nuevo, indent=2, ensure_ascii=False) + "\n")
+            print(f"regenerado: {relativa}")
+        else:
+            problemas.append(f"configuración de hooks desincronizada: {relativa}")
     return problemas
 
 
@@ -196,6 +254,7 @@ def main() -> int:
 
     problemas = (
         verificar_adaptadores(raiz, args.regenerar)
+        + verificar_hooks(raiz, args.regenerar)
         + verificar_readme(raiz)
         + verificar_tabla_agentes(raiz)
         + verificar_frontmatter_agentes(raiz)

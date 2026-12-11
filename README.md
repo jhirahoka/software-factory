@@ -9,6 +9,7 @@ Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software
 - [Flujo SDLC con TDD](#flujo-sdlc-con-tdd)
 - [Agentes](#agentes)
 - [Skills operativos](#skills-operativos)
+- [Hooks](#hooks)
 - [Principios de desarrollo](#principios-de-desarrollo)
 - [Control de versiones](#control-de-versiones)
 - [Proyectos registrados](#proyectos-registrados)
@@ -170,6 +171,16 @@ Las reglas reutilizables están separadas del resumen público:
 | [`unit-testing`](.skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
 | [`uso-eficiente-contexto`](.skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
 | [`mantenimiento-fabrica`](.skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores; actualización del grafo. |
+
+## Hooks
+
+La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la plataforma. `verificar_sincronia.py --regenerar` genera su configuración en `.claude\settings.json` (Claude Code) y `.github\hooks\` (Copilot); no la edites a mano. Requieren Python.
+
+| Hook | Efecto |
+|---|---|
+| [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. No intercepta escrituras por shell ni mediante `apply_patch`. |
+
+Pruebas: `python -m unittest discover -s .hooks/tests`.
 
 ## Principios de desarrollo
 
