@@ -24,4 +24,4 @@ Nunca uses el repositorio de la fábrica para ese commit. Si el proyecto no exis
 
 ## Reporte de coste del requerimiento
 
-Solo cuando el flujo está a la espera del commit de un requerimiento (revisión aprobada y antes de pedir su confirmación), quien prepara el commit crea el reporte desde la raíz de la fábrica con `python scripts/medir_coste.py --reporte <carpeta del requerimiento> --desde <día de inicio>`. No lo crees en otras fases ni en commits ajenos a un requerimiento.
+Solo cuando el flujo está a la espera del commit de un requerimiento (revisión aprobada, si `revisor` está [activo](../../../README.md#roles-desactivados), y antes de pedir su confirmación), quien prepara el commit crea el reporte desde la raíz de la fábrica con `python scripts/medir_coste.py --reporte <carpeta del requerimiento> --desde <día de inicio>`. No lo crees en otras fases ni en commits ajenos a un requerimiento.

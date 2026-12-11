@@ -25,12 +25,12 @@ class CompuertaDelegacionTest(unittest.TestCase):
         (self.carpeta / "evidencias").mkdir(parents=True)
         self.spec(SPEC)
         (self.raiz / ".agents").mkdir()
-        for rol in ("arquitecto", "revisor", "orquestador"):
+        for rol in ("arquitecto", "desarrollador-angular", "pruebas-unitarias", "revisor", "orquestador"):
             (self.raiz / ".agents" / f"{rol}.agent.md").write_text("x", encoding="utf-8")
         self.herdr(False)
 
-    def herdr(self, activado: bool) -> None:
-        ajustes = json.dumps({"herdr": {"enabled": activado}})
+    def herdr(self, activado: bool, **otros) -> None:
+        ajustes = json.dumps({"herdr": {"enabled": activado}, **otros})
         (self.raiz / "settings.json").write_text(ajustes, encoding="utf-8")
 
     def spec(self, texto: str) -> None:
@@ -166,9 +166,12 @@ class CompuertaDelegacionTest(unittest.TestCase):
             with self.subTest(comando):
                 self.assertEqual(self.enviar(comando), 0)
 
-    def test_permite_solo_el_mensaje_de_espera_completo_de_la_guia(self):
+    def mensaje_de_espera(self) -> str:
         guia = (HOOKS.parent / "guides" / "herdr-equipo.md").read_text(encoding="utf-8")
-        espera = re.search(r"```text\n(El equipo está preparado en espera\..*?)\n```", guia, re.DOTALL)[1]
+        return re.search(r"```text\n(El equipo está preparado en espera\..*?)\n```", guia, re.DOTALL)[1]
+
+    def test_permite_solo_el_mensaje_de_espera_completo_de_la_guia(self):
+        espera = self.mensaje_de_espera()
         for comando, esperado in (
             (f'hc send arquitecto "{espera}"', 0),
             (f'hc send desarrollador-angular "{espera}" --wait', 0),
@@ -218,6 +221,61 @@ class CompuertaDelegacionTest(unittest.TestCase):
     def test_sin_herdr_permite_los_agentes_de_sesion(self):
         self.herdr(False)
         self.assertEqual(self.delegar("revisor", "x"), 0)
+
+    def delegaciones(self, rol: str) -> dict:
+        """El mismo encargo por cada canal y plataforma."""
+        comando = f'hc send {rol} "Trabaja en {REQUERIMIENTO}"'
+        encargo = f"Trabaja en {REQUERIMIENTO}"
+        return {
+            "agente en Claude Code": {"tool_name": "Agent", "tool_input": {"subagent_type": rol, "prompt": encargo}},
+            "agente en Copilot": {"toolName": "task", "toolArgs": {"agent_type": rol, "prompt": encargo}},
+            "hc send en Claude Code": {"tool_name": "Bash", "tool_input": {"command": comando}},
+            "hc send en Copilot": {"toolName": "powershell", "toolArgs": {"command": comando}},
+        }
+
+    def test_bloquea_delegar_en_un_rol_desactivado_y_dice_que_hacer(self):
+        for herdr in (False, True):
+            self.herdr(herdr, roles={"revisor": False})
+            for canal, entrada in self.delegaciones("revisor").items():
+                with self.subTest(canal, herdr=herdr):
+                    resultado = self.ejecutar(entrada)
+                    self.assertEqual(resultado.returncode, 2)
+                    motivo = resultado.stderr.decode("utf-8")
+                    self.assertIn("revisor está desactivado", motivo)
+                    self.assertIn("README.md", motivo)
+                    if "toolArgs" in entrada:
+                        salida = json.loads(resultado.stdout.decode("utf-8"))
+                        self.assertEqual(salida["permissionDecision"], "deny")
+
+    def test_permite_el_mensaje_de_espera_a_un_rol_desactivado(self):
+        self.herdr(True, roles={"revisor": False})
+        self.assertEqual(self.enviar(f'hc send revisor "{self.mensaje_de_espera()}"'), 0)
+
+    def test_un_rol_desactivado_no_afecta_a_los_activos(self):
+        self.herdr(False, roles={"revisor": False, "arquitecto": True})
+        for canal, entrada in self.delegaciones("arquitecto").items():
+            with self.subTest(canal):
+                self.assertEqual(self.ejecutar(entrada).returncode, 0)
+
+    def test_sin_pruebas_unitarias_permite_implementar_sin_evidencia(self):
+        self.herdr(False, roles={"pruebas-unitarias": False})
+        for canal, entrada in self.delegaciones("desarrollador-angular").items():
+            with self.subTest(canal):
+                self.assertEqual(self.ejecutar(entrada).returncode, 0)
+
+    def test_con_la_configuracion_de_roles_no_valida_bloquea_los_roles_de_la_fabrica(self):
+        for otros in ({"ux-designer": True}, {"roles": []}, {"roles": {"orquestador": False}},
+                      {"roles": {"inventado": False}}, {"roles": {"qa": 0}}):
+            self.herdr(False, **otros)
+            for canal, entrada in self.delegaciones("revisor").items():
+                with self.subTest(canal, otros=otros):
+                    resultado = self.ejecutar(entrada)
+                    self.assertEqual(resultado.returncode, 2)
+                    self.assertIn("configuración de roles", resultado.stderr.decode("utf-8"))
+            with self.subTest("exentos", otros=otros):
+                for rol in ("orquestador", "general-purpose"):
+                    self.assertEqual(self.delegar(rol, "x"), 0)
+                self.assertEqual(self.enviar(f'hc send revisor "{self.mensaje_de_espera()}"'), 0)
 
     def test_permite_entradas_ilegibles(self):
         for entrada in ("", "no es json", "[]", {}, {"toolArgs": "x"}):

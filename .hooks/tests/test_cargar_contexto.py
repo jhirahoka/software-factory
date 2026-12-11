@@ -9,7 +9,8 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-AJUSTES = {"herdr": {"enabled": False}, "ux-designer": True}
+AJUSTES = {"herdr": {"enabled": False}}
+ROLES = ("disenador-ui-ux", "orquestador", "qa", "revisor")
 CLAUDE = {"session_id": "abc", "hook_event_name": "SessionStart", "source": "startup"}
 COPILOT = {"sessionId": "abc", "timestamp": 1, "source": "new"}
 
@@ -25,6 +26,9 @@ class CargarContextoTest(unittest.TestCase):
         (self.raiz / ".hooks").mkdir()
         for script in (RAIZ / ".hooks").glob("*.py"):
             shutil.copy(script, self.raiz / ".hooks")
+        (self.raiz / ".agents").mkdir()
+        for rol in ROLES:
+            (self.raiz / ".agents" / f"{rol}.agent.md").write_text("x", encoding="utf-8")
         self.settings = self.raiz / "settings.json"
         self.projects = self.raiz / "projects.json"
         self.guardar(self.settings, AJUSTES)
@@ -64,12 +68,48 @@ class CargarContextoTest(unittest.TestCase):
         for fragmento in fragmentos:
             self.assertIn(fragmento, texto)
 
-    def test_informa_los_ajustes_en_minusculas(self):
-        for herdr, ux, esperado in ((False, True, ("herdr.enabled=false", "ux-designer=true")),
-                                    (True, False, ("herdr.enabled=true", "ux-designer=false"))):
+    def linea_de_roles(self, entrada=CLAUDE) -> str:
+        lineas = [l for l in self.contexto(entrada).splitlines() if l.startswith("Roles desactivados:")]
+        self.assertEqual(len(lineas), 1, "falta la línea «Roles desactivados:»")
+        return lineas[0]
+
+    def test_informa_herdr_enabled_en_minusculas(self):
+        for herdr, esperado in ((False, "herdr.enabled=false"), (True, "herdr.enabled=true")):
             with self.subTest(esperado):
-                self.guardar(self.settings, {"herdr": {"enabled": herdr}, "ux-designer": ux})
-                self.assert_contiene(self.contexto(), *esperado)
+                self.guardar(self.settings, {"herdr": {"enabled": herdr}})
+                texto = self.contexto()
+                self.assertIn(esperado, texto)
+                self.assertNotIn("ux-designer", texto)
+
+    def test_informa_que_no_hay_roles_desactivados(self):
+        for ajustes in (AJUSTES, {**AJUSTES, "roles": {}}, {**AJUSTES, "roles": {"qa": True}}):
+            with self.subTest(ajustes=ajustes):
+                self.guardar(self.settings, ajustes)
+                self.assertEqual(self.linea_de_roles(), "Roles desactivados: ninguno")
+
+    def test_lista_en_orden_alfabetico_solo_los_roles_con_false(self):
+        roles = {"revisor": False, "qa": True, "disenador-ui-ux": False}
+        self.guardar(self.settings, {**AJUSTES, "roles": roles})
+        for entrada in (CLAUDE, COPILOT):
+            with self.subTest(entrada=entrada):
+                self.assertEqual(self.linea_de_roles(entrada), "Roles desactivados: disenador-ui-ux, revisor")
+
+    def test_indica_por_que_la_configuracion_de_roles_no_es_valida(self):
+        casos = (
+            ("{", "settings.json"),
+            ("[]", "settings.json"),
+            ({**AJUSTES, "ux-designer": True}, "roles.disenador-ui-ux"),
+            ({**AJUSTES, "ux-designer": False, "roles": {"orquestador": False}}, "roles.disenador-ui-ux"),
+            ({**AJUSTES, "roles": ["qa"]}, "roles"),
+            ({**AJUSTES, "roles": {"orquestador": True}}, "orquestador"),
+            ({**AJUSTES, "roles": {"inventado": False}}, "inventado"),
+            ({**AJUSTES, "roles": {"qa": "false"}}, "qa"),
+        )
+        for ajustes, fragmento in casos:
+            for entrada in (CLAUDE, COPILOT):
+                with self.subTest(ajustes=ajustes, entrada=entrada):
+                    self.guardar(self.settings, ajustes)
+                    self.assert_contiene(self.linea_de_roles(entrada), "desconocido", fragmento)
 
     def test_informa_el_proyecto_activo_con_sus_specs(self):
         specs = [{"path": ".specs/demo/001-alta/spec.md", "state": "Aclaración"},
@@ -93,7 +133,7 @@ class CargarContextoTest(unittest.TestCase):
                 self.assertIn("ninguno", self.contexto())
 
     def test_entrega_a_copilot_un_unico_objeto_json(self):
-        self.assert_contiene(self.contexto(COPILOT), "herdr.enabled=false", "ux-designer=true", "demo")
+        self.assert_contiene(self.contexto(COPILOT), "herdr.enabled=false", "Roles desactivados: ninguno", "demo")
 
     def test_entrega_texto_plano_si_la_entrada_es_ilegible(self):
         for entrada in (b"", b"no es json", b"[]", b"null", b"\xff\xfe\x00"):
@@ -117,11 +157,10 @@ class CargarContextoTest(unittest.TestCase):
                 archivo.write_bytes(contenido)
 
     def test_indica_settings_invalido_o_inesperado(self):
-        for contenido in ("", "{", "[]", "null", {}, {"herdr": {"enabled": False}},
-                          {**AJUSTES, "herdr": False}, {**AJUSTES, "herdr": {"enabled": "false"}}):
+        for contenido in ("", "{", "[]", "null", {}, {"herdr": False}, {"herdr": {"enabled": "false"}}):
             with self.subTest(contenido=contenido):
                 self.guardar(self.settings, contenido)
-                self.assertIn("settings.json", self.contexto())
+                self.assertIn("settings.json: no se puede leer", self.contexto())
 
     def test_indica_projects_invalido_o_inesperado(self):
         casos = ("", "[{", "{}", "null", [1], [proyecto(active="true")], [{"active": True}],
