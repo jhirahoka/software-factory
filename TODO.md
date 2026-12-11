@@ -27,7 +27,12 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 - [x] Probar en Copilot real el hook de protección de evidencias: modificar una existente debe bloquearse y crear una nueva, permitirse.
 - [x] Después de editar (Claude Code: `PostToolUse`, `Edit|Write`): tras cambiar `.agents/`, `.skills/`, `README.md` o `guides/`, ejecutar [`verificar_sincronia.py`](.skills/mantenimiento-fabrica/scripts/verificar_sincronia.py) y devolver los problemas al agente. Requiere un envoltorio que adapte el código de salida del script (1) al que espere la plataforma (en Claude Code, 2).
 - [x] Probar en Copilot real el hook de comprobación de sincronía: tras una edición con problemas, el aviso por `additionalContext` debe llegar al agente.
-- [ ] Después de editar (Claude Code: `PostToolUse`, `Edit|Write`): validar `projects.json` (JSON válido, campos obligatorios, como máximo un `active: true`, rutas de specs existentes y `state` válido).
+- [x] Después de editar (Claude Code: `PostToolUse`, `Edit|Write`): validar `projects.json` (JSON válido, campos obligatorios, como máximo un `active: true`, rutas de specs existentes y `state` válido).
+- [x] Probar en Copilot real el hook de validación de `projects.json`: tras una edición inválida, el aviso por `additionalContext` debe llegar al agente.
 - [ ] Al iniciar sesión (Claude Code: `SessionStart`): cargar en contexto `settings.json` (`herdr`, `ux-designer`) y el proyecto activo; no bloquea nada.
 - [ ] Antes de usar una herramienta (Claude Code: `PreToolUse`): limitar por rol (`revisor` no escribe; solo `devops` ejecuta escrituras Git, en las shells `Bash` y `PowerShell`). Frágil: depende de que la entrada del hook indique el tipo de agente y las escrituras por shell son difíciles de detectar.
 - [ ] Antes de delegar (Claude Code: `PreToolUse`, `Agent`): bloquear `arquitecto` si `spec.md` tiene preguntas abiertas, o `desarrollador-angular` sin evidencia de pruebas. Requiere antes un marcador fijo en specs y evidencias.
+
+## Pendientes: coste
+
+- [ ] Mejorar el coste de la fábrica (tokens y cuota), empezando por evaluar la delegación obligatoria del orquestador en tareas pequeñas.

@@ -1,18 +1,16 @@
 """Hook posterior a editar: verifica la sincronía de la fábrica y avisa al agente.
 
 Solo actúa tras cambiar `README.md`, `.agents/`, `.skills/` o `guides/`. Si hay problemas,
-los devuelve en el formato de cada plataforma: en Claude Code, código 2 y stderr; en
-Copilot, código 0 y `additionalContext` en stdout. No regenera ni modifica nada.
+los devuelve con `comun.avisar`. No regenera ni modifica nada.
 """
 
-import json
 import os
 import subprocess
 import sys
 
 sys.dont_write_bytecode = True
 
-from comun import RAIZ, leer_entrada, normalizar  # noqa: E402
+from comun import RAIZ, avisar, leer_entrada, normalizar  # noqa: E402
 
 ARCHIVO = "README.md"
 CARPETAS = (".agents", ".skills", "guides")
@@ -45,15 +43,7 @@ def main() -> int:
     if not any(map(esta_vigilada, rutas)):
         return 0
     informe = verificar()
-    if informe is None:
-        return 0
-    if "toolArgs" in datos:
-        sys.stdout.reconfigure(encoding="utf-8")
-        print(json.dumps({"additionalContext": informe}, ensure_ascii=False))
-        return 0
-    sys.stderr.reconfigure(encoding="utf-8")
-    print(informe, file=sys.stderr)
-    return 2
+    return 0 if informe is None else avisar(datos, informe)
 
 
 if __name__ == "__main__":
