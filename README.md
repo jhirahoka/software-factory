@@ -160,13 +160,21 @@ flowchart TD
     I -- Sí --> DC[Documentación de código]
     DC --> DG[Documentación general y guías]
     DG --> Q[QA valida contra criterios de aceptación]
-    Q --> J[Revisión de código y seguridad]
+    Q --> QF{QA valida?}
+    QF -- No --> R[Corrección por el responsable]
+    QF -- Sí --> J[Revisión de código y seguridad]
     J --> K{Aprobado?}
-    K -- No --> R[Corrección por el responsable]
+    K -- No --> R
     R -->|Verificaciones necesarias| Q
-    K -- Sí --> CF{Usuario confirma commit, push y PR?}
-    CF -- No --> R
-    CF -- Sí --> L[Despliegue]
+    K -- Sí --> CC{Usuario confirma el commit?}
+    CC -- No --> R
+    CC -- Sí --> CP{Usuario confirma el push?}
+    CP -- No --> R
+    CP -- Sí --> CR{Usuario confirma el PR?}
+    CR -- No --> R
+    CR -- Sí --> CD{Usuario confirma el despliegue?}
+    CD -- No --> R
+    CD -- Sí --> L[Despliegue]
     L --> M[Mantenimiento]
     M -. Nuevas necesidades .-> A
     X[Rol desactivado: se omite su fase] -.-> Q
@@ -234,7 +242,7 @@ flowchart TD
     QA -->|Resultado validado| RV[revisor]
     RV -->|Rechazado| R
     R -->|Verificaciones necesarias| QA
-    RV -->|Aprobado| CU{Usuario confirma commit, push y PR?}
+    RV -->|Aprobado| CU{Usuario confirma por separado commit, push, PR y despliegue?}
     CU -->|No| R
     CU -->|Sí| DO[devops]
     DO --> C
