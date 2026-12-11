@@ -144,7 +144,9 @@ Las reglas completas de ubicación, aclaración, responsabilidades y evidencias 
 flowchart TD
     A[Requisitos] --> B[Especificación]
     B --> C[Aclaración]
-    C --> D{Interfaz y disenador-ui-ux activo?}
+    C --> AP{Usuario aprueba el requerimiento?}
+    AP -- No --> C
+    AP -- Sí --> D{Interfaz y disenador-ui-ux activo?}
     D -- Sí --> DU[Diseño UX/UI]
     DU --> P[Plan arquitectónico]
     D -- No --> P
@@ -157,18 +159,23 @@ flowchart TD
     I -- No --> H
     I -- Sí --> DC[Documentación de código]
     DC --> DG[Documentación general y guías]
-    DG --> J[Revisión del resultado]
+    DG --> Q[QA valida contra criterios de aceptación]
+    Q --> J[Revisión de código y seguridad]
     J --> K{Aprobado?}
     K -- No --> R[Corrección por el responsable]
-    R -->|Verificaciones necesarias| J
-    K -- Sí --> L[Despliegue]
+    R -->|Verificaciones necesarias| Q
+    K -- Sí --> CF{Usuario confirma commit, push y PR?}
+    CF -- No --> R
+    CF -- Sí --> L[Despliegue]
     L --> M[Mantenimiento]
     M -. Nuevas necesidades .-> A
+    X[Rol desactivado: se omite su fase] -.-> Q
+    X -.-> J
 ```
 
 ## Agentes
 
-Definidos de forma portable en [`.agents\`](.agents/) y como adaptadores disponibles para Copilot en [`.github\agents\`](.github/agents/).
+Definidos de forma portable en [`.agents\`](.agents/) y como adaptadores disponibles para Claude Code en [`.claude\agents\`](.claude/agents/) y para Copilot en [`.github\agents\`](.github/agents/).
 
 Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.skills/uso-eficiente-contexto/SKILL.md): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
 
@@ -210,9 +217,12 @@ flowchart TD
     U([Usuario]) --> C[Responsable de la solicitud]
     C -->|Solo si se solicita| O[orquestador]
     C -->|Delegación directa| AR[analista-requisitos]
+    C -->|Trabajo directo: commit, push, PR, cambios pequeños| TD[Sesión principal u orquestador sin delegar]
+    TD -->|Cambio de código| RV
+    TD -->|Sin código| U
     O --> AR
-    AR -->|Interfaz y disenador-ui-ux activo| DU[disenador-ui-ux]
-    AR -->|Sin interfaz o disenador-ui-ux inactivo| AQ[arquitecto]
+    AR -->|Con interfaz| DU[disenador-ui-ux]
+    AR -->|Sin interfaz| AQ[arquitecto]
     DU -->|Decisiones UX/UI| AQ[arquitecto]
     AQ -->|Plan y tareas coherentes| PU[pruebas-unitarias]
     PU -->|Pruebas escritas| DA[desarrollador-angular]
@@ -224,10 +234,14 @@ flowchart TD
     QA -->|Resultado validado| RV[revisor]
     RV -->|Rechazado| R
     R -->|Verificaciones necesarias| QA
-    RV -->|Aprobado| DO[devops]
+    RV -->|Aprobado| CU{Usuario confirma commit, push y PR?}
+    CU -->|No| R
+    CU -->|Sí| DO[devops]
     DO --> C
     C --> U
 ```
+
+> **Nota:** el diagrama supone todos los roles activos. Según [Roles desactivados](#roles-desactivados), cualquiera salvo `orquestador` se puede desactivar en `settings.json` y su fase se omite o la asume la sesión principal.
 
 ### Ejecución de agentes en Herdr
 
