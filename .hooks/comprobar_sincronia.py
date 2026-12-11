@@ -1,7 +1,8 @@
 """Hook posterior a editar: verifica la sincronía de la fábrica y avisa al agente.
 
-Solo actúa tras cambiar `README.md`, `.agents/`, `.skills/` o `guides/`. Si hay problemas,
-los devuelve con `comun.avisar`. No regenera ni modifica nada.
+Solo actúa tras cambiar `README.md`, `settings.json`, `.agents/`, `.skills/` o `guides/`. Tras cambiar una
+fuente (`settings.json`, `.agents/` o `.skills/`) regenera antes los adaptadores. Si quedan problemas,
+los devuelve con `comun.avisar`.
 """
 
 import os
@@ -12,22 +13,24 @@ sys.dont_write_bytecode = True
 
 from comun import RAIZ, avisar, leer_entrada, normalizar  # noqa: E402
 
-ARCHIVO = "README.md"
-CARPETAS = (".agents", ".skills", "guides")
+# Las fuentes de los adaptadores se regeneran; la documentación solo se comprueba.
+FUENTES = (("settings.json",), (".agents", ".skills"))
+DOCUMENTOS = (("README.md",), ("guides",))
 VERIFICADOR = ".skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
 
 
-def esta_vigilada(ruta: str) -> bool:
+def esta_en(ruta: str, grupo: tuple) -> bool:
+    archivos, carpetas = grupo
     destino = normalizar(ruta)
-    return destino == normalizar(str(RAIZ / ARCHIVO)) or any(
-        destino.startswith(normalizar(str(RAIZ / carpeta)) + os.sep) for carpeta in CARPETAS
+    return destino in {normalizar(str(RAIZ / archivo)) for archivo in archivos} or any(
+        destino.startswith(normalizar(str(RAIZ / carpeta)) + os.sep) for carpeta in carpetas
     )
 
 
-def verificar() -> str | None:
+def verificar(regenerar: bool) -> str | None:
     """Devuelve el informe del verificador si falla, o None si no hay problemas."""
     resultado = subprocess.run(
-        [sys.executable, str(RAIZ / VERIFICADOR)],
+        [sys.executable, str(RAIZ / VERIFICADOR), *(["--regenerar"] if regenerar else [])],
         capture_output=True,
         encoding="utf-8",
         errors="replace",
@@ -40,9 +43,10 @@ def verificar() -> str | None:
 
 def main() -> int:
     datos, rutas = leer_entrada()
-    if not any(map(esta_vigilada, rutas)):
+    regenerar = any(esta_en(ruta, FUENTES) for ruta in rutas)
+    if not regenerar and not any(esta_en(ruta, DOCUMENTOS) for ruta in rutas):
         return 0
-    informe = verificar()
+    informe = verificar(regenerar)
     return 0 if informe is None else avisar(datos, informe)
 
 
