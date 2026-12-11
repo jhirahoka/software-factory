@@ -62,6 +62,7 @@ HOOKS = {
         "Edit|Write|NotebookEdit|Bash|PowerShell",
         "edit|create|apply_patch|bash|powershell",
     ),
+    "compuerta-delegacion": ("PreToolUse", "Agent", "task"),
     "comprobar-sincronia": ("PostToolUse", *EDICION),
     "validar-proyectos": ("PostToolUse", *EDICION),
     "cargar-contexto": ("SessionStart", *EDICION),
