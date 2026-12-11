@@ -22,6 +22,15 @@
             "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/limitar_por_rol.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
           }
         ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/compuerta_delegacion.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          }
+        ]
       }
     ],
     "PostToolUse": [

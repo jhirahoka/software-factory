@@ -33,7 +33,8 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 - [x] Probar en Copilot real el hook de inicio de sesión: el contexto debe llegar al agente una sola vez.
 - [x] Antes de usar una herramienta (Claude Code: `PreToolUse`): limitar por rol (`revisor` no escribe; solo `devops` ejecuta escrituras Git, en las shells `Bash` y `PowerShell`). Frágil: las escrituras por shell son difíciles de detectar.
 - [x] Probar en Copilot real el hook de límites por rol: una escritura Git de un subagente `revisor` se bloquea y la de la sesión principal se permite. El bloqueo de ediciones solo se probó con pruebas unitarias: `revisor` se niega a intentarlas.
-- [ ] Antes de delegar (Claude Code: `PreToolUse`, `Agent`): bloquear `arquitecto` si `spec.md` tiene preguntas abiertas, o `desarrollador-angular` sin evidencia de pruebas. Requiere antes un marcador fijo en specs y evidencias.
+- [x] Antes de delegar (Claude Code: `PreToolUse`, `Agent`): bloquear `arquitecto` si `spec.md` tiene preguntas abiertas, o `desarrollador-angular` sin evidencia de pruebas, con un marcador fijo en specs y evidencias.
+- [x] Probar en Copilot real la compuerta de delegación: delegar en `arquitecto` sin carpeta de requerimiento se bloquea y con una spec sin preguntas abiertas se permite.
 
 ## Pendientes: coste
 

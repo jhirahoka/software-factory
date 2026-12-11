@@ -99,7 +99,7 @@ class ConfiguracionTest(unittest.TestCase):
             return verificar_sincronia.verificar_hooks(self.raiz, regenerar)
 
     def test_informa_configuraciones_ausentes_y_las_genera(self):
-        self.assertEqual(len(self.verificar()), 7)
+        self.assertEqual(len(self.verificar()), 8)
         self.assertEqual(self.verificar(regenerar=True), [])
         self.assertEqual(self.verificar(), [])
         self.assertIn("Edit|Write", self.claude.read_text(encoding="utf-8"))
@@ -117,10 +117,11 @@ class ConfiguracionTest(unittest.TestCase):
         self.assertIn("comprobar_sincronia.py", sincronia)
         self.assertIn("validar_proyectos.py", proyectos)
         previos = [h["command"] for entrada in hooks["PreToolUse"] for h in entrada["hooks"]]
-        self.assertEqual(len(previos), 3)
+        self.assertEqual(len(previos), 4)
         self.assertIn("proteger_adaptadores.py", previos[0])
         self.assertIn("proteger_evidencias.py", previos[1])
         self.assertIn("limitar_por_rol.py", previos[2])
+        self.assertIn("compuerta_delegacion.py", previos[3])
         copilot = json.loads(self.sincronia.read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(list(copilot), ["postToolUse"])
         [entrada] = copilot["postToolUse"]
@@ -168,7 +169,8 @@ class ConfiguracionTest(unittest.TestCase):
 
     def test_no_genera_configuracion_si_falta_un_script(self):
         for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py", "comprobar_sincronia.py",
-                       "validar_proyectos.py", "cargar_contexto.py", "limitar_por_rol.py"):
+                       "validar_proyectos.py", "cargar_contexto.py", "limitar_por_rol.py",
+                       "compuerta_delegacion.py"):
             with self.subTest(nombre):
                 script = self.raiz / ".hooks" / nombre
                 contenido = script.read_bytes() if script.exists() else b""
