@@ -8,7 +8,7 @@ Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orde
 
 ## Flujo y agentes
 
-- Lee `settings.json` en la raíz de la fábrica antes de coordinar; el efecto de `herdr` y `ux-designer` está en [Configuración de la fábrica](README.md#configuración-de-la-fábrica). Con `herdr: false` la delegación no se bloquea: se usan agentes de la sesión.
+- Lee `settings.json` en la raíz de la fábrica antes de coordinar; el efecto de `herdr.enabled` y `ux-designer` está en [Configuración de la fábrica](README.md#configuración-de-la-fábrica). Con `herdr.enabled: false` la delegación no se bloquea: se usan agentes de la sesión.
 - Sigue SDLC con TDD según el [skill SDLC con TDD](.skills/sdlc-tdd/SKILL.md) (fases, compuertas y evidencias): pruebas unitarias antes de implementar, pruebas en verde antes de documentar y revisión aprobada antes del despliegue.
 - Los agentes y sus responsabilidades están en [`.agents/`](.agents/). El orquestador solo se invoca a petición explícita; entonces delega cada fase al agente responsable, incluso si la tarea parece pequeña, según sus [reglas de delegación, estado, bloqueos y compuertas](.agents/orquestador.agent.md). En otro caso, encarga el trabajo directamente al rol apropiado. En ambos casos asigna tareas con criterios verificables.
 - Los skills portables están en [`.skills/`](.skills/); cada agente carga únicamente los skills necesarios para su tarea.

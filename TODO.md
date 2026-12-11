@@ -41,10 +41,13 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
 - [ ] Optimizar el uso de Herdr en la fábrica.
   - [x] Simplificar el arranque: un script que abra cada agente en su pestaña, con una terminal con el nombre del rol (sin IDs temporales). Con `herdr: true` siempre se usan pestañas.
   - [x] Probar en Copilot real el script de arranque: ejecutado desde Copilot en PowerShell, abre el rol en su pestaña como agente de Copilot. Probado también desde Claude Code; no se probó el equipo completo.
-  - [ ] Hacer configurable en `settings.json` la CLI de los agentes (Claude Code o Copilot).
+  - [x] Hacer configurable en `settings.json` la CLI (Claude Code o Copilot) y el modelo de cada agente.
+  - [x] Probar en Herdr la CLI y el modelo por agente: abre Claude Code y Copilot con el modelo pedido, y en Claude Code el límite por rol bloquea una escritura Git del `revisor`. El script se ejecutó desde Claude Code y desde Copilot.
   - [ ] Reducir tokens: esperar con `hc wait` y las notas automáticas de Herdr en lugar de sondear con `hc read`, y acortar la guía.
   - [ ] Acelerar el equipo: delegar en paralelo el trabajo independiente y reutilizar los agentes vivos.
   - [ ] Cerrar el hueco de la compuerta de delegación: aplicarla también a `hc send`.
+  - [x] Aplicar el límite por rol en las pestañas de Copilot: como `--agent` no llega al hook, el script pasa el rol en `FACTORY_ROL`.
+  - [x] Probar en Copilot real el límite por rol en pestañas: bloquea `git add --dry-run` en `qa`, lo permite en `devops` y bloquea un subagente `qa` dentro de `devops`. El bloqueo de ediciones del `revisor` solo se probó con pruebas unitarias.
 
 ## Pendientes: coste
 

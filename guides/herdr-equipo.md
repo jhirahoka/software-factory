@@ -16,11 +16,11 @@ Lee `settings.json` antes de cada delegación y decide el canal:
 
 | Configuración y estado | Acción |
 |---|---|
-| `herdr: false` | Delega al rol responsable mediante agentes de la sesión (task/subagent), sin abrir pestañas ni inspeccionar Herdr. Su disponibilidad no bloquea esta delegación. |
-| `herdr: true`, Herdr disponible | Usa siempre pestañas: `hc send` a la terminal del responsable, que lleva el nombre del rol. Si no está viva, prepárala según la sección 2. |
-| `herdr: true`, Herdr no disponible, inspección fallida o estado ambiguo | Informa el bloqueo; no delegues con agentes de la sesión. |
+| `herdr.enabled: false` | Delega al rol responsable mediante agentes de la sesión (task/subagent), sin abrir pestañas ni inspeccionar Herdr. Su disponibilidad no bloquea esta delegación. |
+| `herdr.enabled: true`, Herdr disponible | Usa siempre pestañas: `hc send` a la terminal del responsable, que lleva el nombre del rol. Si no está viva, prepárala según la sección 2. |
+| `herdr.enabled: true`, Herdr no disponible, inspección fallida o estado ambiguo | Informa el bloqueo; no delegues con agentes de la sesión. |
 
-Con `herdr: true`, inspecciona en este orden:
+Con `herdr.enabled: true`, inspecciona en este orden:
 
 ```powershell
 herdr-app status     # estado real de la instancia/sesión y errores
@@ -36,7 +36,7 @@ Por cualquier canal, comprueba la respuesta o el estado de trabajo antes de avan
 
 ## 2. Apertura del espacio y las pestañas por agente
 
-Con `herdr: false`, prepara al equipo mediante agentes de la sesión, sin depender de pestañas existentes. Los comandos Herdr siguientes solo aplican al flujo `herdr: true` disponible.
+Con `herdr.enabled: false`, prepara al equipo mediante agentes de la sesión, sin depender de pestañas existentes. Los comandos Herdr siguientes solo aplican al flujo `herdr.enabled: true` disponible.
 
 En el flujo normal, prepara solo a los responsables de la fase actual; avanza cuando la anterior produzca el resultado esperado. En Herdr, cada agente tiene su propia pestaña, aunque compartan fase.
 
@@ -54,7 +54,7 @@ Con Herdr, abre las pestañas con [`despertar_equipo.py`](../scripts/despertar_e
 python <factory-root>\scripts\despertar_equipo.py analista-requisitos
 ```
 
-El script usa el espacio activo, crea una pestaña por rol con una terminal de ese nombre, arranca Copilot en `<factory-root>` (no en `path` del proyecto) y reutiliza las terminales vivas. No envía tareas ni inicia fases. Si informa un error, comunícalo al orquestador; no crees la pestaña a mano. El orquestador permanece en su pestaña principal.
+El script usa el espacio activo, crea una pestaña por rol con una terminal de ese nombre, arranca la CLI y el modelo configurados para el rol ([`herdr.defaults` y `herdr.roles`](../README.md#configuración-de-la-fábrica)) en `<factory-root>` (no en `path` del proyecto) y reutiliza las terminales vivas. No envía tareas ni inicia fases. Si informa un error, comunícalo al orquestador; no crees la pestaña a mano. El orquestador permanece en su pestaña principal.
 
 No uses `pane.split` para iniciar agentes: solo para mostrar un mod instalado en un panel contiguo, por ejemplo `file-explorer` (instalado en esta máquina, sin propiedades adicionales). En PowerShell, usa pares `--argumento valor` y pasa `--props` como JSON entre comillas simples, con barras invertidas duplicadas en rutas, booleanos sin comillas e IDs como cadenas:
 
@@ -67,7 +67,18 @@ Las claves de `--props` dependen del mod; omitir `--pane` usa el panel enfocado.
 
 ## 3. Parámetros de inicio
 
-El script arranca cada agente con `copilot --agent <rol> --autopilot --yolo --name <rol>`. `--autopilot --yolo` no sustituye las confirmaciones explícitas del usuario para commits, push y PR de [Flujos Git](../.skills/flujos-git/references/confirmaciones.md).
+El script arranca cada agente según su `cli`, y añade `--model <modelo>` si el rol lo define:
+
+| `cli` | Comando |
+|---|---|
+| `copilot` | `copilot --agent <rol> --autopilot --yolo --name <rol>`, con `FACTORY_ROL=<rol>` en el entorno |
+| `claude` | `claude --agent <rol> --permission-mode auto --name <rol>` |
+
+Copilot no comunica a los hooks el rol de `--agent`; `FACTORY_ROL` permite aplicar el límite por rol. Un Copilot abierto a mano con `--agent` no lo tiene.
+
+Con `--permission-mode auto`, Claude Code puede pedir confirmación en su pestaña: revísala con `hc read`. Ningún modo sustituye las confirmaciones explícitas del usuario para commits, push y PR de [Flujos Git](../.skills/flujos-git/references/confirmaciones.md).
+
+Una terminal viva que se reutiliza conserva la CLI y el modelo con que arrancó; los cambios de `settings.json` aplican a las pestañas nuevas.
 
 ## 4. Instrucciones iniciales con `hc send`
 

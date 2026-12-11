@@ -1,11 +1,13 @@
-"""Hook previo a usar una herramienta: limita las escrituras según el rol del subagente.
+"""Hook previo a usar una herramienta: limita las escrituras según el rol del agente.
 
-Solo `devops` ejecuta escrituras Git y `revisor` no edita archivos. La sesión principal y los
+Solo `devops` ejecuta escrituras Git y `revisor` no edita archivos. El rol llega en la entrada
+o, en las pestañas de Copilot, en `FACTORY_ROL`. La sesión principal sin rol y los
 agentes ajenos a `.agents/` no se restringen. Sale con código 2 para bloquear y con 0 en otro caso.
 Solo reconoce los comandos de la lista; no detecta otras escrituras por shell ni alias.
 """
 
 import json
+import os
 import re
 import sys
 
@@ -39,7 +41,7 @@ ESCRITURA = re.compile(
 
 
 def motivo_de_bloqueo(datos: dict) -> str | None:
-    rol = datos.get("agent_type") or datos.get("agentType")
+    rol = datos.get("agent_type") or datos.get("agentType") or os.environ.get("FACTORY_ROL")
     roles = {p.name.removesuffix(".agent.md") for p in (RAIZ / ".agents").glob("*.agent.md")}
     if rol not in roles - {"devops"}:
         return None

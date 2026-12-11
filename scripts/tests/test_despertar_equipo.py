@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -16,6 +17,11 @@ import despertar_equipo  # noqa: E402
 
 ROLES = ("analista-requisitos", "disenador-ui-ux", "orquestador", "qa", "revisor")
 ESPACIO = "sp1"
+
+
+def copilot(rol: str) -> str:
+    """Comando de Copilot en Windows: la variable le dice al hook qué rol limitar."""
+    return f"set FACTORY_ROL={rol}&&copilot --agent {rol} --autopilot --yolo --name {rol}"
 
 
 class HerdrFalso:
@@ -64,9 +70,12 @@ class DespertarEquipoTest(unittest.TestCase):
             (self.raiz / ".agents" / f"{rol}.agent.md").write_text("", encoding="utf-8")
         self.ajustes()
         self.herdr = HerdrFalso()
+        windows = mock.patch.object(despertar_equipo, "WINDOWS", True, create=True)
+        windows.start()
+        self.addCleanup(windows.stop)
 
-    def ajustes(self, herdr=True, ux=True) -> None:
-        contenido = {"herdr": herdr, "ux-designer": ux}
+    def ajustes(self, herdr=True, ux=True, agentes=None) -> None:
+        contenido = {"herdr": {"enabled": herdr, **(agentes or {})}, "ux-designer": ux}
         (self.raiz / "settings.json").write_text(json.dumps(contenido), encoding="utf-8")
 
     def despertar(self, *roles: str) -> tuple[int, str]:
@@ -78,6 +87,9 @@ class DespertarEquipoTest(unittest.TestCase):
     def creados(self) -> list[str]:
         return [o[o.index("--name") + 1] for o in self.herdr.ordenes("hc", "run")]
 
+    def comandos(self) -> list[str]:
+        return [o[-1] for o in self.herdr.ordenes("hc", "run")]
+
     def test_crea_terminal_con_el_nombre_del_rol_y_renombra_su_pestana(self):
         codigo, salida = self.despertar("qa")
         self.assertEqual(codigo, 0, salida)
@@ -85,13 +97,91 @@ class DespertarEquipoTest(unittest.TestCase):
             self.herdr.ordenes("hc", "run"),
             [["hc", "run", "--bg", "--json", "--name", "qa", "--cwd", str(self.raiz),
               "--outlive-parent", "--label", f"herdr.space={ESPACIO}",
-              "copilot --agent qa --autopilot --yolo --name qa"]],
+              copilot("qa")]],
         )
         self.assertEqual(
             self.herdr.ordenes("herdr-app", "do"),
             [["herdr-app", "do", "tab.rename", "--id", "tb-t1", "--name", "qa"]],
         )
         self.assertIn("qa: creado", salida)
+
+    def test_cada_ajuste_de_agente_produce_su_comando(self):
+        claude = "claude --agent qa --permission-mode auto --name qa"
+        casos = [
+            ({}, copilot("qa")),
+            ({"cli": "copilot", "model": "auto"}, f"{copilot('qa')} --model auto"),
+            ({"model": "claude-opus-5.5"}, f"{copilot('qa')} --model claude-opus-5.5"),
+            ({"cli": "claude"}, claude),
+            ({"cli": "claude", "model": "opus"}, f"{claude} --model opus"),
+            ({"cli": "claude", "model": "auto"}, claude),
+        ]
+        for ajuste, esperado in casos:
+            with self.subTest(ajuste=ajuste):
+                self.herdr = HerdrFalso()
+                self.ajustes(agentes={"roles": {"qa": ajuste}})
+                codigo, salida = self.despertar("qa")
+                self.assertEqual(codigo, 0, salida)
+                self.assertEqual(self.comandos(), [esperado])
+
+    def test_fuera_de_windows_la_variable_del_rol_usa_sintaxis_posix(self):
+        with mock.patch.object(despertar_equipo, "WINDOWS", False, create=True):
+            self.despertar("qa")
+        self.assertEqual(self.comandos(), ["FACTORY_ROL=qa copilot --agent qa --autopilot --yolo --name qa"])
+
+    def test_cada_rol_usa_su_propia_cli_y_modelo(self):
+        self.ajustes(agentes={"roles": {"qa": {"cli": "claude", "model": "haiku"}, "revisor": {"model": "gpt-6-sol"}}})
+        self.despertar("qa", "revisor")
+        self.assertEqual(
+            self.comandos(),
+            ["claude --agent qa --permission-mode auto --name qa --model haiku",
+             f"{copilot('revisor')} --model gpt-6-sol"],
+        )
+
+    def test_cada_rol_hereda_de_defaults_lo_que_no_define(self):
+        claude = "claude --agent qa --permission-mode auto --name qa"
+        casos = [
+            ({"cli": "claude", "model": "opus"}, None, f"{claude} --model opus"),
+            ({"cli": "claude", "model": "opus"}, {"model": "haiku"}, f"{claude} --model haiku"),
+            ({"cli": "claude", "model": "opus"}, {"cli": "claude"}, f"{claude} --model opus"),
+            # Un modelo solo vale para su CLI: al cambiarla no se hereda.
+            ({"cli": "claude", "model": "opus"}, {"cli": "copilot"}, copilot("qa")),
+            ({"model": "gpt-6-sol"}, {"cli": "claude"}, claude),
+        ]
+        for comunes, propio, esperado in casos:
+            with self.subTest(comunes=comunes, propio=propio):
+                self.herdr = HerdrFalso()
+                roles = {} if propio is None else {"qa": propio}
+                self.ajustes(agentes={"defaults": comunes, "roles": roles})
+                codigo, salida = self.despertar("qa")
+                self.assertEqual(codigo, 0, salida)
+                self.assertEqual(self.comandos(), [esperado])
+
+    def test_ajustes_de_agentes_no_validos_no_tocan_herdr(self):
+        def rol(ajuste):
+            return {"roles": {"qa": ajuste}}
+
+        casos = {
+            "cli desconocida": (rol({"cli": "otra"}), "cli"),
+            "cli no textual": (rol({"cli": ["claude"]}), "cli"),
+            "modelo no textual": (rol({"model": 5}), "model"),
+            "modelo con espacios": (rol({"model": "opus --yolo"}), "model"),
+            "modelo con metacaracteres": (rol({"model": "opus;calc"}), "model"),
+            "modelo que parece una opción": (rol({"model": "--yolo"}), "model"),
+            "clave desconocida": (rol({"modelo": "opus"}), "modelo"),
+            "rol inexistente": ({"roles": {"inventado": {}}}, "inventado"),
+            "ajuste que no es un objeto": (rol("claude"), "qa"),
+            "defaults no válidos": ({"defaults": {"cli": "otra"}}, "defaults"),
+            "roles que no es un objeto": ({"roles": ["qa"]}, "roles"),
+            "rol fuera de roles": ({"qa": {}}, "qa"),
+        }
+        for caso, (agentes, mencion) in casos.items():
+            with self.subTest(caso=caso):
+                self.herdr = HerdrFalso()
+                self.ajustes(agentes=agentes)
+                codigo, salida = self.despertar("revisor")
+                self.assertEqual(codigo, 1, salida)
+                self.assertIn(mencion, salida)
+                self.assertEqual(self.herdr.llamadas, [])
 
     def test_sin_argumentos_prepara_todos_menos_el_orquestador(self):
         codigo, salida = self.despertar()
@@ -127,6 +217,16 @@ class DespertarEquipoTest(unittest.TestCase):
         codigo, salida = self.despertar("qa")
         self.assertEqual(codigo, 1)
         self.assertIn("settings.json", salida)
+
+    def test_herdr_sin_enabled_booleano_es_un_error(self):
+        for herdr in (True, {}, {"enabled": "true"}, ["enabled"]):
+            with self.subTest(herdr=herdr):
+                contenido = {"herdr": herdr, "ux-designer": True}
+                (self.raiz / "settings.json").write_text(json.dumps(contenido), encoding="utf-8")
+                codigo, salida = self.despertar("qa")
+                self.assertEqual(codigo, 1)
+                self.assertIn("herdr.enabled", salida)
+                self.assertEqual(self.herdr.llamadas, [])
 
     def test_sin_herdr_utilizable_no_crea_nada(self):
         casos = {
