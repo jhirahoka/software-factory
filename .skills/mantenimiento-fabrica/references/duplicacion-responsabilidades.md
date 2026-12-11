@@ -9,7 +9,7 @@
 | Fases, compuertas y evidencias | [`sdlc-tdd`](../../sdlc-tdd/SKILL.md) | resumen en el README y enlace |
 | Reparto de la documentación | README, «Reparto de la documentación» | enlazan esa sección |
 | Pasos operativos de una herramienta | `guides/` | enlazan la guía |
-| Configuración (`herdr`, `ux-designer`) | README, «Configuración de la fábrica» | enlazan esa sección |
+| Configuración (`herdr`, `roles` y efectos de un rol desactivado) | README, «Configuración de la fábrica» | enlazan esa sección |
 
 ## Al eliminar un duplicado
 

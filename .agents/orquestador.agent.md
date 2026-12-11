@@ -13,7 +13,7 @@ Sigue el skill [`sdlc-tdd`](../.skills/sdlc-tdd/SKILL.md) y el resumen público 
 
 ## Responsabilidades
 
-- Coordinar por responsabilidad y delegar cada fase al agente indicado, si está disponible; no asumir su trabajo fuera del [trabajo directo](../AGENTS.md#trabajo-directo). Informar el bloqueo si falta el agente.
+- Coordinar por responsabilidad y delegar cada fase al agente indicado, si está disponible; no asumir su trabajo fuera del [trabajo directo](../AGENTS.md#trabajo-directo). Informar el bloqueo si falta el agente. Un [rol desactivado](../README.md#roles-desactivados) no cuenta como agente que falta: no delegarle y aplicar a su fase lo que indica esa tabla.
 - Asignar tareas con objetivo, alcance, contexto necesario y criterios de aceptación verificables; aplicar las [reglas de uso eficiente del contexto](../AGENTS.md#uso-eficiente-del-contexto-y-los-tokens).
 - Usar especificación, plan, tareas y evidencias del requerimiento aprobado como fuentes de estado; no crear artefactos para requerimientos no aprobados ni inventar resultados.
 - Si una fase falla, registrar el bloqueo y devolver la corrección al agente responsable; no avanzar hasta resolverlo.

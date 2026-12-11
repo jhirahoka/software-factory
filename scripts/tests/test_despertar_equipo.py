@@ -74,8 +74,8 @@ class DespertarEquipoTest(unittest.TestCase):
         windows.start()
         self.addCleanup(windows.stop)
 
-    def ajustes(self, herdr=True, ux=True, agentes=None) -> None:
-        contenido = {"herdr": {"enabled": herdr, **(agentes or {})}, "ux-designer": ux}
+    def ajustes(self, herdr=True, agentes=None, **otros) -> None:
+        contenido = {"herdr": {"enabled": herdr, **(agentes or {})}, **otros}
         (self.raiz / "settings.json").write_text(json.dumps(contenido), encoding="utf-8")
 
     def despertar(self, *roles: str) -> tuple[int, str]:
@@ -159,10 +159,42 @@ class DespertarEquipoTest(unittest.TestCase):
         self.assertEqual(codigo, 0, salida)
         self.assertEqual(self.creados(), ["analista-requisitos", "disenador-ui-ux", "qa", "revisor"])
 
-    def test_sin_argumentos_omite_el_disenador_si_ux_designer_es_false(self):
-        self.ajustes(ux=False)
-        self.despertar()
-        self.assertEqual(self.creados(), ["analista-requisitos", "qa", "revisor"])
+    def test_sin_argumentos_omite_los_roles_desactivados(self):
+        self.ajustes(roles={"disenador-ui-ux": False, "qa": False, "revisor": True})
+        codigo, salida = self.despertar()
+        self.assertEqual(codigo, 0, salida)
+        self.assertEqual(self.creados(), ["analista-requisitos", "revisor"])
+
+    def test_rechaza_pedir_un_rol_desactivado_sin_crear_nada(self):
+        self.ajustes(roles={"qa": False})
+        codigo, salida = self.despertar("revisor", "qa")
+        self.assertEqual(codigo, 1, salida)
+        self.assertIn("qa", salida)
+        self.assertIn("settings.json", salida)
+        self.assertIn("roles", salida)
+        self.assertEqual(self.herdr.llamadas, [])
+
+    def test_admite_la_cli_de_un_rol_desactivado_en_herdr_roles(self):
+        self.ajustes(agentes={"roles": {"qa": {"cli": "claude"}}}, roles={"qa": False})
+        codigo, salida = self.despertar("revisor")
+        self.assertEqual(codigo, 0, salida)
+        self.assertEqual(self.creados(), ["revisor"])
+
+    def test_configuracion_de_roles_no_valida_no_toca_herdr(self):
+        casos = (
+            ({"ux-designer": True}, "roles.disenador-ui-ux"),
+            ({"roles": ["qa"]}, "roles"),
+            ({"roles": {"orquestador": False}}, "orquestador"),
+            ({"roles": {"inventado": False}}, "inventado"),
+            ({"roles": {"qa": "false"}}, "qa"),
+        )
+        for otros, mencion in casos:
+            with self.subTest(otros=otros):
+                self.ajustes(**otros)
+                codigo, salida = self.despertar("revisor")
+                self.assertEqual(codigo, 1, salida)
+                self.assertIn(mencion, salida)
+                self.assertEqual(self.herdr.llamadas, [])
 
     def test_rechaza_roles_desconocidos_o_el_orquestador_sin_crear_nada(self):
         for rol in ("inventado", "orquestador"):
@@ -192,7 +224,7 @@ class DespertarEquipoTest(unittest.TestCase):
     def test_herdr_sin_enabled_booleano_es_un_error(self):
         for herdr in (True, {}, {"enabled": "true"}, ["enabled"]):
             with self.subTest(herdr=herdr):
-                contenido = {"herdr": herdr, "ux-designer": True}
+                contenido = {"herdr": herdr}
                 (self.raiz / "settings.json").write_text(json.dumps(contenido), encoding="utf-8")
                 codigo, salida = self.despertar("qa")
                 self.assertEqual(codigo, 1)
