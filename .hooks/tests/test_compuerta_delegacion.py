@@ -24,6 +24,14 @@ class CompuertaDelegacionTest(unittest.TestCase):
         self.carpeta = self.raiz / REQUERIMIENTO
         (self.carpeta / "evidencias").mkdir(parents=True)
         self.spec(SPEC)
+        (self.raiz / ".agents").mkdir()
+        for rol in ("arquitecto", "revisor", "orquestador"):
+            (self.raiz / ".agents" / f"{rol}.agent.md").write_text("x", encoding="utf-8")
+        self.herdr(False)
+
+    def herdr(self, activado: bool) -> None:
+        ajustes = json.dumps({"herdr": {"enabled": activado}})
+        (self.raiz / "settings.json").write_text(ajustes, encoding="utf-8")
 
     def spec(self, texto: str) -> None:
         (self.carpeta / "spec.md").write_bytes(texto.encode("utf-8"))
@@ -169,6 +177,47 @@ class CompuertaDelegacionTest(unittest.TestCase):
         ):
             with self.subTest(comando):
                 self.assertEqual(self.enviar(comando), esperado)
+
+    def test_con_herdr_bloquea_los_agentes_de_sesion_de_la_fabrica_y_remite_a_la_guia(self):
+        self.herdr(True)
+        for entrada in (
+            {"tool_name": "Agent", "tool_input": {"subagent_type": "revisor", "prompt": "x"}},
+            {"toolName": "task", "toolArgs": {"agent_type": "arquitecto", "prompt": f"Planifica {REQUERIMIENTO}"}},
+        ):
+            with self.subTest(entrada=entrada):
+                resultado = self.ejecutar(entrada)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertIn("guides/herdr-equipo.md", resultado.stderr.decode("utf-8"))
+
+    def test_bloquea_si_no_puede_saber_si_herdr_esta_activado(self):
+        ajustes = self.raiz / "settings.json"
+        for texto in (None, "no es json", "[]", "{}", '{"herdr": {}}', '{"herdr": {"enabled": "false"}}'):
+            with self.subTest(texto=texto):
+                ajustes.unlink(missing_ok=True)
+                if texto is not None:
+                    ajustes.write_text(texto, encoding="utf-8")
+                resultado = self.ejecutar({"tool_input": {"subagent_type": "revisor", "prompt": "x"}})
+                self.assertEqual(resultado.returncode, 2)
+                self.assertIn("settings.json", resultado.stderr.decode("utf-8"))
+                self.assertEqual(self.delegar("general-purpose", "x"), 0)
+
+    def test_entrega_el_motivo_a_copilot_en_su_formato(self):
+        self.herdr(True)
+        resultado = self.ejecutar({"toolName": "task", "toolArgs": {"agent_type": "revisor", "prompt": "x"}})
+        salida = json.loads(resultado.stdout.decode("utf-8"))
+        self.assertEqual(salida["permissionDecision"], "deny")
+        self.assertIn("guides/herdr-equipo.md", salida["permissionDecisionReason"])
+
+    def test_con_herdr_permite_el_orquestador_los_agentes_genericos_y_hc_send(self):
+        self.herdr(True)
+        for rol in ("orquestador", "general-purpose", "Explore", None):
+            with self.subTest(rol):
+                self.assertEqual(self.delegar(rol, "x"), 0)
+        self.assertEqual(self.enviar('hc send revisor "Revisa el hook"'), 0)
+
+    def test_sin_herdr_permite_los_agentes_de_sesion(self):
+        self.herdr(False)
+        self.assertEqual(self.delegar("revisor", "x"), 0)
 
     def test_permite_entradas_ilegibles(self):
         for entrada in ("", "no es json", "[]", {}, {"toolArgs": "x"}):

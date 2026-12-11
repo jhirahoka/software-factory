@@ -1,6 +1,7 @@
 """Hook previo a delegar: aplica las compuertas SDLC a `arquitecto` y `desarrollador-angular`.
 
 Cubre los agentes de la sesión y `hc send` a la terminal con el nombre del rol (Herdr).
+Con `herdr.enabled: true` bloquea los agentes de sesión de la fábrica, salvo `orquestador`; también si `settings.json` no permite saberlo.
 
 La delegación debe indicar su carpeta `.specs/<proyecto>/NNN-nombre`. `arquitecto` exige una
 spec sin preguntas abiertas y `desarrollador-angular`, una evidencia de pruebas unitarias.
@@ -66,6 +67,30 @@ def motivo_de_encargo(rol: str, encargo: str) -> str | None:
     )
 
 
+def herdr_activado() -> bool | None:
+    """`herdr.enabled` de `settings.json`, o `None` si no se puede saber."""
+    try:
+        valor = json.loads((RAIZ / "settings.json").read_text(encoding="utf-8-sig"))["herdr"]["enabled"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return valor if isinstance(valor, bool) else None
+
+
+def motivo_de_canal(rol: str) -> str | None:
+    roles = {p.name.removesuffix(".agent.md") for p in (RAIZ / ".agents").glob("*.agent.md")}
+    if rol not in roles - {"orquestador"}:
+        return None
+    activado = herdr_activado()
+    if activado is False:
+        return None
+    if activado is None:
+        return f"Bloqueado: settings.json no permite saber si herdr.enabled está activado. Corrígelo antes de delegar en {rol}."
+    return (
+        f"Bloqueado: con herdr.enabled: true, {rol} se ejecuta en su pestaña de Herdr, no como agente de sesión. "
+        "Sigue guides/herdr-equipo.md; si Herdr no está disponible, informa el bloqueo."
+    )
+
+
 def envios(comando: str) -> list[tuple[str, str]]:
     """Rol destinatario y texto de cada `hc send`, que llega hasta el siguiente."""
     hallados = list(ENVIO.finditer(comando))
@@ -87,7 +112,7 @@ def motivo_de_bloqueo(datos: dict) -> str | None:
         motivos = (motivo_de_encargo(rol, texto) for rol, texto in envios(comando) if not SOLO_ESPERA.fullmatch(texto))
         return next(filter(None, motivos), None)
     rol = argumentos.get("subagent_type") or argumentos.get("agent_type")
-    return motivo_de_encargo(rol, str(argumentos.get("prompt") or ""))
+    return motivo_de_canal(rol) or motivo_de_encargo(rol, str(argumentos.get("prompt") or ""))
 
 
 def main() -> int:
@@ -95,6 +120,10 @@ def main() -> int:
     motivo = motivo_de_bloqueo(datos)
     if not motivo:
         return 0
+    if "toolArgs" in datos:
+        # Copilot no entrega stderr al agente: el motivo solo le llega en este formato.
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(json.dumps({"permissionDecision": "deny", "permissionDecisionReason": motivo}, ensure_ascii=False))
     sys.stderr.reconfigure(encoding="utf-8")
     print(motivo, file=sys.stderr)
     return 2
