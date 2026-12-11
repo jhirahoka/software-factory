@@ -11,7 +11,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 VERIFICADOR = ".skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
 ENLACE_ROTO = "no-existe-señal.md"
-VIGILADAS = ("README.md", ".agents/nuevo.md", ".skills/nuevo/SKILL.md", "guides/nueva.md")
+VIGILADAS = ("README.md", ".agents/nuevo.md", ".skills/nuevo/SKILL.md", "guides/nueva.md", "settings.json")
 ILEGIBLES = ("", "no es json", "[]", {"tool_input": {}}, {"toolArgs": "x"})
 
 

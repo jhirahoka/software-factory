@@ -1,6 +1,6 @@
 """Hook posterior a editar: verifica la sincronía de la fábrica y avisa al agente.
 
-Solo actúa tras cambiar `README.md`, `.agents/`, `.skills/` o `guides/`. Si hay problemas,
+Solo actúa tras cambiar `README.md`, `settings.json`, `.agents/`, `.skills/` o `guides/`. Si hay problemas,
 los devuelve con `comun.avisar`. No regenera ni modifica nada.
 """
 
@@ -12,14 +12,14 @@ sys.dont_write_bytecode = True
 
 from comun import RAIZ, avisar, leer_entrada, normalizar  # noqa: E402
 
-ARCHIVO = "README.md"
+ARCHIVOS = ("README.md", "settings.json")
 CARPETAS = (".agents", ".skills", "guides")
 VERIFICADOR = ".skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
 
 
 def esta_vigilada(ruta: str) -> bool:
     destino = normalizar(ruta)
-    return destino == normalizar(str(RAIZ / ARCHIVO)) or any(
+    return destino in {normalizar(str(RAIZ / archivo)) for archivo in ARCHIVOS} or any(
         destino.startswith(normalizar(str(RAIZ / carpeta)) + os.sep) for carpeta in CARPETAS
     )
 

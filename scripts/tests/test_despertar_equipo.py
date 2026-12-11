@@ -107,14 +107,7 @@ class DespertarEquipoTest(unittest.TestCase):
 
     def test_cada_ajuste_de_agente_produce_su_comando(self):
         claude = "claude --agent qa --permission-mode auto --name qa"
-        casos = [
-            ({}, copilot("qa")),
-            ({"cli": "copilot", "model": "auto"}, f"{copilot('qa')} --model auto"),
-            ({"model": "claude-opus-5.5"}, f"{copilot('qa')} --model claude-opus-5.5"),
-            ({"cli": "claude"}, claude),
-            ({"cli": "claude", "model": "opus"}, f"{claude} --model opus"),
-            ({"cli": "claude", "model": "auto"}, claude),
-        ]
+        casos = [({}, copilot("qa")), ({"cli": "copilot"}, copilot("qa")), ({"cli": "claude"}, claude)]
         for ajuste, esperado in casos:
             with self.subTest(ajuste=ajuste):
                 self.herdr = HerdrFalso()
@@ -128,33 +121,13 @@ class DespertarEquipoTest(unittest.TestCase):
             self.despertar("qa")
         self.assertEqual(self.comandos(), ["FACTORY_ROL=qa copilot --agent qa --autopilot --yolo --name qa"])
 
-    def test_cada_rol_usa_su_propia_cli_y_modelo(self):
-        self.ajustes(agentes={"roles": {"qa": {"cli": "claude", "model": "haiku"}, "revisor": {"model": "gpt-6-sol"}}})
+    def test_cada_rol_usa_su_cli_o_hereda_la_de_defaults(self):
+        self.ajustes(agentes={"defaults": {"cli": "claude"}, "roles": {"revisor": {"cli": "copilot"}}})
         self.despertar("qa", "revisor")
         self.assertEqual(
             self.comandos(),
-            ["claude --agent qa --permission-mode auto --name qa --model haiku",
-             f"{copilot('revisor')} --model gpt-6-sol"],
+            ["claude --agent qa --permission-mode auto --name qa", copilot("revisor")],
         )
-
-    def test_cada_rol_hereda_de_defaults_lo_que_no_define(self):
-        claude = "claude --agent qa --permission-mode auto --name qa"
-        casos = [
-            ({"cli": "claude", "model": "opus"}, None, f"{claude} --model opus"),
-            ({"cli": "claude", "model": "opus"}, {"model": "haiku"}, f"{claude} --model haiku"),
-            ({"cli": "claude", "model": "opus"}, {"cli": "claude"}, f"{claude} --model opus"),
-            # Un modelo solo vale para su CLI: al cambiarla no se hereda.
-            ({"cli": "claude", "model": "opus"}, {"cli": "copilot"}, copilot("qa")),
-            ({"model": "gpt-6-sol"}, {"cli": "claude"}, claude),
-        ]
-        for comunes, propio, esperado in casos:
-            with self.subTest(comunes=comunes, propio=propio):
-                self.herdr = HerdrFalso()
-                roles = {} if propio is None else {"qa": propio}
-                self.ajustes(agentes={"defaults": comunes, "roles": roles})
-                codigo, salida = self.despertar("qa")
-                self.assertEqual(codigo, 0, salida)
-                self.assertEqual(self.comandos(), [esperado])
 
     def test_ajustes_de_agentes_no_validos_no_tocan_herdr(self):
         def rol(ajuste):
@@ -163,10 +136,8 @@ class DespertarEquipoTest(unittest.TestCase):
         casos = {
             "cli desconocida": (rol({"cli": "otra"}), "cli"),
             "cli no textual": (rol({"cli": ["claude"]}), "cli"),
-            "modelo no textual": (rol({"model": 5}), "model"),
-            "modelo con espacios": (rol({"model": "opus --yolo"}), "model"),
-            "modelo con metacaracteres": (rol({"model": "opus;calc"}), "model"),
-            "modelo que parece una opción": (rol({"model": "--yolo"}), "model"),
+            "modelo en un rol": (rol({"model": "opus"}), "copilot.models"),
+            "modelo en defaults": ({"defaults": {"model": "auto"}}, "copilot.models"),
             "clave desconocida": (rol({"modelo": "opus"}), "modelo"),
             "rol inexistente": ({"roles": {"inventado": {}}}, "inventado"),
             "ajuste que no es un objeto": (rol("claude"), "qa"),

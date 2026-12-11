@@ -59,10 +59,11 @@ Deben ser portables: la lógica de cada uno vive en una fuente independiente de 
   - [x] Evaluar la delegación obligatoria del orquestador en tareas pequeñas: en Claude Code delegar algo del tamaño de un commit cuesta unas 3 veces más que hacerlo directamente (estimación); en Copilot depende del modelo de la sesión principal. No se cambió ninguna regla.
   - [x] Recortar el contexto que carga cada sesión o agente: definiciones de agentes, skills e instrucciones. Se unieron las referencias de seis skills en su `SKILL.md` y se quitaron reglas repetidas de `AGENTS.md`; el ahorro no se ha medido.
   - [x] Probar la medición y los cambios de coste en Claude Code y en Copilot: en sesiones nuevas de ambos se cargó el skill `sdlc-tdd` y se ejecutó el informe. No se probaron los otros cinco skills.
-  - [ ] Decidir el modelo por rol: Opus concentra más de la mitad de los AIC de Copilot.
-  - [ ] Valorar incluir la definición de cada agente en su adaptador, para ahorrar una lectura y que no se omita.
+  - [x] Decidir el modelo por rol: solo se fija en Claude Code, en `claude.models` de `settings.json` (`opus` en `arquitecto` y `revisor`, `haiku` en `devops` y los documentadores, `sonnet` en el resto); en `copilot.models` todos los roles quedan en `auto`. El efecto en el coste no se ha medido.
+  - [x] Probar el modelo por rol en sesiones nuevas: en Claude Code, `devops` corrió en Haiku y `revisor` en Opus; en Copilot, con adaptadores de prueba, se respetó un `model` fijo y `auto` aun con la sesión en Sonnet, y `--model` prevaleció sobre el adaptador, por lo que se quitó `model` de `herdr`: las pestañas usan el del adaptador. En pestañas de Herdr, `devops` con Claude Code arrancó en Haiku y `revisor` con Copilot en `auto` y, en otra prueba, en `claude-haiku-5.5`. No se probaron los otros nueve roles de Claude Code ni VS Code.
+  - [ ] **Por investigar:** valorar incluir la definición de cada agente en su adaptador, para ahorrar una lectura y que no se omita. Dato inicial, aproximado y con sesiones de prueba incluidas: según los registros locales, el agente leyó su definición en 31 de 47 ejecuciones de Claude Code y en 20 de 78 de Copilot.
 
-- [ ] Cuando el `revisor` termine y el requerimiento esté listo para commit, añadir un resumen de coste en sus `evidencias/`, con la plantilla [`templates/reporte.md`](templates/reporte.md).
+- [x] Cuando el `revisor` termine y el requerimiento esté listo para commit, añadir un resumen de coste en sus `evidencias/`, con la plantilla [`templates/reporte.md`](templates/reporte.md). Lo genera `devops` con `medir_coste.py --reporte`, en `evidencias/coste.md`; como `.specs/` está en `.gitignore`, no entra en el commit. Probado con pruebas unitarias y con una ejecución real sobre una carpeta temporal; no se probó que `devops` lo haga en una sesión real de Claude Code ni de Copilot.
 
 ## Pendientes: delegación
 

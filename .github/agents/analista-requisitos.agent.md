@@ -1,6 +1,7 @@
 ---
 name: analista-requisitos
 description: Levanta requisitos, redacta la especificación y resuelve ambigüedades (fases 1-3 del SDLC).
+model: auto
 ---
 
 # analista-requisitos

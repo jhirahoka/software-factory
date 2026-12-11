@@ -1,6 +1,7 @@
 ---
 name: disenador-ui-ux
 description: Diseña interfaces accesibles cuando el alcance lo requiera y entrega decisiones UX/UI al arquitecto para el plan técnico (fase 4 del SDLC).
+model: auto
 ---
 
 # disenador-ui-ux

@@ -1,6 +1,7 @@
 ---
 name: qa
 description: Valida el resultado implementado contra los criterios de aceptación y reporta fallos (fase 9 del SDLC).
+model: sonnet
 ---
 
 # qa

@@ -4,14 +4,14 @@ Uso (desde cualquier directorio):
     python scripts/despertar_equipo.py [rol ...]
 
 Sin roles prepara todos los de `.agents/` salvo el orquestador (y `disenador-ui-ux` si
-`ux-designer` es false). Cada rol arranca con la `cli` y el `model` que le da `herdr` en
-`settings.json`. Reutiliza las terminales vivas y no envía tareas ni inicia fases.
+`ux-designer` es false). Cada rol arranca con la `cli` que le da `herdr` en
+`settings.json`; su modelo lo fija el adaptador de esa CLI (`claude.models` o `copilot.models`).
+Reutiliza las terminales vivas y no envía tareas ni inicia fases.
 Sale con código 1 si no puede preparar alguno de los roles.
 """
 
 import json
 import os
-import re
 import subprocess
 import sys
 import time
@@ -28,8 +28,6 @@ CLIS = {
     "copilot": "copilot --agent {rol} --autopilot --yolo --name {rol}",
     "claude": "claude --agent {rol} --permission-mode auto --name {rol}",
 }
-# El comando es una cadena de shell: el modelo no puede llevar espacios ni metacaracteres.
-MODELO = re.compile(r"\w[\w.:/-]*")
 
 Ejecutor = Callable[..., str]
 
@@ -62,10 +60,6 @@ def comando_agente(rol: str, ajuste: dict) -> str:
     if cli == "copilot":
         # Copilot no pasa el rol de `--agent` a los hooks: `limitar_por_rol.py` lo lee de aquí.
         comando = (f"set FACTORY_ROL={rol}&&" if WINDOWS else f"FACTORY_ROL={rol} ") + comando
-    modelo = ajuste.get("model")
-    # `auto` es un modelo de Copilot; Claude Code no lo admite.
-    if modelo and not (cli == "claude" and modelo == "auto"):
-        comando += f" --model {modelo}"
     return comando
 
 
@@ -93,12 +87,12 @@ def elegir_roles(raiz: Path, pedidos: list[str], con_ux: bool) -> list[str]:
 def validar_ajuste(ajuste: object, donde: str) -> dict:
     if not isinstance(ajuste, dict):
         raise ErrorHerdr(f"{donde} debe ser un objeto.")
-    if sobran := set(ajuste) - {"cli", "model"}:
+    if "model" in ajuste:
+        raise ErrorHerdr(f"{donde}: el modelo se fija en `claude.models` o `copilot.models`.")
+    if sobran := set(ajuste) - {"cli"}:
         raise ErrorHerdr(f"{donde} tiene claves desconocidas: {', '.join(sorted(sobran))}.")
     if ajuste.get("cli", "copilot") not in list(CLIS):
         raise ErrorHerdr(f"{donde}: `cli` debe ser {' o '.join(CLIS)}.")
-    if "model" in ajuste and not (isinstance(ajuste["model"], str) and MODELO.fullmatch(ajuste["model"])):
-        raise ErrorHerdr(f"{donde}: `model` no es un nombre de modelo válido.")
     return ajuste
 
 
@@ -117,11 +111,7 @@ def leer_agentes(raiz: Path, ajustes: dict) -> dict:
     efectivos = {}
     for rol in roles:
         propio = validar_ajuste(propios.get(rol, {}), f"settings.json: `herdr.roles.{rol}`")
-        heredado = dict(comunes)
-        # Cada CLI tiene sus nombres de modelo: al cambiar de CLI no se hereda.
-        if propio.get("cli", comunes.get("cli", "copilot")) != comunes.get("cli", "copilot"):
-            heredado.pop("model", None)
-        efectivos[rol] = heredado | propio
+        efectivos[rol] = comunes | propio
     return efectivos
 
 
