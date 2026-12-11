@@ -1,0 +1,62 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/proteger_adaptadores.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/proteger_evidencias.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/limitar_por_rol.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/compuerta_delegacion.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/comprobar_sincronia.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/validar_proyectos.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/cargar_contexto.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+          }
+        ]
+      }
+    ]
+  }
+}

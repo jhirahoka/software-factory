@@ -13,8 +13,9 @@ Comprueba:
   5. La tabla «Agentes» del README enumera exactamente los agentes de `.agents/`.
   6. El frontmatter de cada agente contiene solo `name` y `description`.
   7. Los enlaces relativos de los Markdown de la fábrica apuntan a archivos existentes.
+  8. La configuración de los hooks de `.hooks/` está al día en cada plataforma.
 
-Con --regenerar reescribe los adaptadores desde las fuentes (no borra huérfanos).
+Con --regenerar reescribe los adaptadores y la configuración de hooks (no borra huérfanos).
 Con --grafo, si no hay problemas, actualiza el grafo de graphify (con el intérprete de
 `graphify-out/.graphify_python` si el ejecutable falla, como indica guides/graphify.md).
 Sale con código 1 si quedan problemas o si graphify falla.
@@ -23,6 +24,7 @@ Sale con código 1 si quedan problemas o si graphify falla.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -49,6 +51,79 @@ description: {description}
 Carga y sigue el skill portable en [../../../.skills/{name}/SKILL.md](../../../.skills/{name}/SKILL.md).
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.
 """
+
+# Evento y herramientas (Claude Code, Copilot) de cada hook: `.hooks/<nombre con guiones bajos>.py`.
+EDICION = ("Edit|Write", "edit|create|apply_patch")
+HOOKS = {
+    "proteger-adaptadores": ("PreToolUse", *EDICION),
+    "proteger-evidencias": ("PreToolUse", *EDICION),
+    "limitar-por-rol": (
+        "PreToolUse",
+        "Edit|Write|NotebookEdit|Bash|PowerShell",
+        "edit|create|apply_patch|bash|powershell",
+    ),
+    "compuerta-delegacion": ("PreToolUse", "Agent", "task"),
+    "comprobar-sincronia": ("PostToolUse", *EDICION),
+    "validar-proyectos": ("PostToolUse", *EDICION),
+    "cargar-contexto": ("SessionStart", *EDICION),
+}
+MODULO_COMUN = ".hooks/comun.py"
+
+
+def script_hook(nombre: str) -> str:
+    return f".hooks/{nombre.replace('-', '_')}.py"
+
+
+def comando_claude(nombre: str) -> str:
+    """Comando sin variables de shell: Copilot también lee esta configuración y en PowerShell
+    `${CLAUDE_PROJECT_DIR}` queda vacía, Python no encuentra el script y su código 2 bloquea.
+    """
+    script = script_hook(nombre)
+    return (
+        "python -c \"import os,runpy,sys; "
+        f"s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '{script}'); "
+        "sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
+    )
+
+
+def matcher(evento: str, herramientas: str) -> dict:
+    """Solo los eventos de herramientas filtran por nombre."""
+    return {"matcher": herramientas} if evento.endswith("ToolUse") else {}
+
+
+HOOKS_CLAUDE = {
+    evento: [
+        {
+            **matcher(evento, herramientas),
+            "hooks": [
+                {"type": "command", "command": comando_claude(n)}
+                for n, (e, h, _) in HOOKS.items()
+                if (e, h) == (evento, herramientas)
+            ],
+        }
+        for herramientas in dict.fromkeys(h for e, h, _ in HOOKS.values() if e == evento)
+    ]
+    for evento in dict.fromkeys(e for e, _, _ in HOOKS.values())
+}
+
+
+def hooks_copilot(nombre: str) -> dict:
+    evento, _, herramientas = HOOKS[nombre]
+    return {
+        "version": 1,
+        "hooks": {
+            evento[0].lower() + evento[1:]: [
+                {
+                    "type": "command",
+                    **matcher(evento, herramientas),
+                    "cwd": ".",
+                    "bash": f"python3 {script_hook(nombre)}",
+                    "powershell": f"python {script_hook(nombre)}",
+                }
+            ]
+        },
+    }
+
 
 EXCLUIDOS = {".git", "node_modules", "graphify-out", ".specs", ".tmp"}
 ENLACE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
@@ -119,6 +194,36 @@ def verificar_adaptadores(raiz: Path, regenerar: bool) -> list[str]:
                 nombre = entrada.name.removesuffix(".agent.md").removesuffix(".md")
                 if nombre not in origen:
                     problemas.append(f"adaptador huérfano sin fuente: {entrada.relative_to(raiz).as_posix()}")
+    return problemas
+
+
+def verificar_hooks(raiz: Path, regenerar: bool) -> list[str]:
+    ausentes = [r for r in (MODULO_COMUN, *map(script_hook, HOOKS)) if not (raiz / r).exists()]
+    if ausentes:
+        # Sin sus scripts, la configuración fallaría y bloquearía las ediciones.
+        return [f"falta el script del hook: {r}" for r in ausentes]
+    problemas = []
+    # En Claude Code la configuración comparte archivo con otros ajustes: solo se toca «hooks».
+    for relativa, esperado, solo_hooks in (
+        (".claude/settings.json", HOOKS_CLAUDE, True),
+        *((f".github/hooks/{n}.json", hooks_copilot(n), False) for n in HOOKS),
+    ):
+        ruta = raiz / relativa
+        try:
+            actual = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+        except ValueError:
+            actual = None
+        if not isinstance(actual, dict):
+            problemas.append(f"configuración de hooks ilegible, corrígela a mano: {relativa}")
+            continue
+        nuevo = {**actual, "hooks": esperado} if solo_hooks else esperado
+        if actual == nuevo:
+            continue
+        if regenerar:
+            escribir(ruta, json.dumps(nuevo, indent=2, ensure_ascii=False) + "\n")
+            print(f"regenerado: {relativa}")
+        else:
+            problemas.append(f"configuración de hooks desincronizada: {relativa}")
     return problemas
 
 
@@ -196,6 +301,7 @@ def main() -> int:
 
     problemas = (
         verificar_adaptadores(raiz, args.regenerar)
+        + verificar_hooks(raiz, args.regenerar)
         + verificar_readme(raiz)
         + verificar_tabla_agentes(raiz)
         + verificar_frontmatter_agentes(raiz)

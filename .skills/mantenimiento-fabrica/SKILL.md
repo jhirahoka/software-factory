@@ -14,6 +14,8 @@ Se aplica a la fábrica en sí, no a los proyectos registrados. El objetivo es q
 | `.agents/*.agent.md` | Fuente portable de cada agente | A mano |
 | `.skills/*/` | Fuente portable de cada skill | A mano, salvo los externos de `skills-lock.json` |
 | `.claude/agents/`, `.claude/skills/`, `.github/agents/`, `.github/skills/` | Adaptadores de plataforma | Solo regenerándolos con el script |
+| `.hooks/` | Fuente portable de los hooks y sus pruebas | A mano |
+| `.claude/settings.json` (clave `hooks`), `.github/hooks/` | Configuración de hooks de cada plataforma | Solo regenerándola con el script |
 | `AGENTS.md`, `README.md`, `guides/`, `prompts/`, `templates/` | Instrucciones, resumen público, guías y plantillas | A mano |
 | `CLAUDE.md` | Adaptador de Claude Code que importa `AGENTS.md` | A mano, solo particularidades de Claude Code |
 

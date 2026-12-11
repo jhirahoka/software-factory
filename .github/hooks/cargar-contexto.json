@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "cwd": ".",
+        "bash": "python3 .hooks/cargar_contexto.py",
+        "powershell": "python .hooks/cargar_contexto.py"
+      }
+    ]
+  }
+}
