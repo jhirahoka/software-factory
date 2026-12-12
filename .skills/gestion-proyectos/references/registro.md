@@ -30,6 +30,6 @@ Al activar otro proyecto, desmarca el anterior en la misma operación y conserva
 
 ## Crear un repositorio nuevo
 
-1. Inicializa Gitflow con las ramas locales `main` y `develop`, y deja `develop` activa.
+1. Inicializa Gitflow con las ramas locales `master` y `develop`, y deja `develop` activa.
 2. Crea `README.md` con el nombre y la descripción disponible solo si no existe; nunca lo sobrescribas.
 3. Crea el commit inicial según las [confirmaciones](../../flujos-git/references/confirmaciones.md).

@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.12.0-beta.2:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.12.0-beta.3:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -313,13 +313,13 @@ Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code
 Se usan **Conventional Commits** y **Gitflow**:
 
 - Commits: `<tipo>(<ámbito opcional>): <descripción>`, con el mensaje en inglés, por ejemplo `feat(auth): add login`. El título y el ámbito, si corresponde, se infieren de los diffs de los archivos que se incluirán. Tipos habituales: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci` y `chore`. Los cambios incompatibles se indican con `!` o `BREAKING CHANGE:` en el pie.
-- `main` contiene las versiones publicadas; `develop` integra el trabajo para la próxima versión.
+- `master` contiene las versiones publicadas; `develop` integra el trabajo para la próxima versión.
 
 | Rama | Parte de | Se integra en |
 |---|---|---|
 | `feature/<nombre>` | `develop` | `develop` |
-| `release/<versión>` | `develop` | `main` y `develop` |
-| `hotfix/<nombre>` | `main` | `main` y `develop` |
+| `release/<versión>` | `develop` | `master` y `develop` |
+| `hotfix/<nombre>` | `master` | `master` y `develop` |
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
 
