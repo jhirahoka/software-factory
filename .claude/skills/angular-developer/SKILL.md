@@ -5,5 +5,5 @@ description: Generates Angular code and provides architectural guidance. Trigger
 
 # angular-developer
 
-Carga y sigue el skill portable en [../../../.skills/angular-developer/SKILL.md](../../../.skills/angular-developer/SKILL.md).
+Carga y sigue el skill portable en [../../../.agents/skills/angular-developer/SKILL.md](../../../.agents/skills/angular-developer/SKILL.md).
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.

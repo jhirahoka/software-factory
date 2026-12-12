@@ -9,9 +9,9 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-VERIFICADOR = ".skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
+VERIFICADOR = ".agents/skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
 ENLACE_ROTO = "no-existe-señal.md"
-VIGILADAS = ("README.md", ".agents/nuevo.md", ".skills/nuevo/SKILL.md", "guides/nueva.md", "settings.json")
+VIGILADAS = ("README.md", ".agents/nuevo.md", ".agents/skills/nuevo/SKILL.md", "guides/nueva.md", "settings.json")
 ILEGIBLES = ("", "no es json", "[]", {"tool_input": {}}, {"toolArgs": "x"})
 
 
@@ -101,7 +101,7 @@ class SincroniaTest(unittest.TestCase):
             self.assertIn("Otra regla.", (self.raiz / relativa).read_text(encoding="utf-8"))
 
     def test_regenera_los_adaptadores_al_crear_un_skill(self):
-        skill = self.raiz / ".skills" / "otro" / "SKILL.md"
+        skill = self.raiz / ".agents" / "skills" / "otro" / "SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.write_text("---\nname: otro\ndescription: d\n---\n", encoding="utf-8")
         self.ejecutar(self.claude(str(skill)))

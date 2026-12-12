@@ -9,7 +9,7 @@ Solo actives este rol cuando el usuario te haya solicitado explícitamente invoc
 
 ## Flujo
 
-Sigue el skill [`sdlc-tdd`](../.skills/sdlc-tdd/SKILL.md) y el resumen público de [Flujo SDLC con TDD](../README.md#flujo-sdlc-con-tdd); no mantengas una secuencia paralela aquí.
+Sigue el skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md) y el resumen público de [Flujo SDLC con TDD](../README.md#flujo-sdlc-con-tdd); no mantengas una secuencia paralela aquí.
 
 ## Responsabilidades
 
@@ -29,11 +29,11 @@ Al recibir «Despierta al equipo», respeta también los pasos de preparación y
 
 ## Compuertas
 
-Aplica las compuertas del skill [`sdlc-tdd`](../.skills/sdlc-tdd/SKILL.md). Preparar agentes en Herdr y dejarlos en espera no autoriza ejecutar fases.
+Aplica las compuertas del skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md). Preparar agentes en Herdr y dejarlos en espera no autoriza ejecutar fases.
 
 ## Reglas
 
 - Para registrar proyectos, sigue las reglas de [Proyectos registrados](../README.md#proyectos-registrados).
 - Implementa o edita solo lo que permite el [trabajo directo](../AGENTS.md#trabajo-directo); delega lo demás al agente responsable.
 - Trabaja en el contexto de la fábrica sobre la carpeta del proyecto activo. Las especificaciones van en `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\` (ruta absoluta, con `<factory-root>` la carpeta de este repositorio), nunca en el proyecto activo; comunica esa ruta a cada agente antes de que ejecute comandos desde el proyecto. El código y los demás cambios van en el proyecto.
-- Delega los despliegues en `devops`; Git admite [trabajo directo](../AGENTS.md#trabajo-directo) con [`flujos-git`](../.skills/flujos-git/SKILL.md). Aplica las compuertas de confirmación y revisión de `README.md`.
+- Delega los despliegues en `devops`; Git admite [trabajo directo](../AGENTS.md#trabajo-directo) con [`flujos-git`](../.agents/skills/flujos-git/SKILL.md). Aplica las compuertas de confirmación y revisión de `README.md`.

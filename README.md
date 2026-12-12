@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.12.0-beta.3:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.12.0-beta.4:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -114,7 +114,7 @@ La configuración no es válida si `roles` no es un objeto, incluye `orquestador
 
 `python scripts/medir_coste.py` resume el consumo por agente, fase y modelo a partir de los registros locales de Claude Code (tokens) y Copilot (tokens y AIC). `--desde` y `--hasta` (`AAAA-MM-DD`, UTC) acotan el periodo, por ejemplo al de un requerimiento.
 
-`--reporte <carpeta del requerimiento>` crea, una sola vez, `evidencias/coste.md` con la [plantilla](templates/reporte.md): AIC y porcentaje del plan de Copilot, y tokens de Claude Code. La cuota del plan se consulta con `gh` (una API no documentada); si falla, el porcentaje queda como `—`. Lo genera quien prepara el commit del requerimiento, según [Flujos Git](.skills/flujos-git/references/confirmaciones.md#reporte-de-coste-del-requerimiento).
+`--reporte <carpeta del requerimiento>` crea, una sola vez, `evidencias/coste.md` con la [plantilla](templates/reporte.md): AIC y porcentaje del plan de Copilot, y tokens de Claude Code. La cuota del plan se consulta con `gh` (una API no documentada); si falla, el porcentaje queda como `—`. Lo genera quien prepara el commit del requerimiento, según [Flujos Git](.agents/skills/flujos-git/references/confirmaciones.md#reporte-de-coste-del-requerimiento).
 
 ## Flujo SDLC con TDD
 
@@ -136,7 +136,7 @@ La configuración no es válida si `roles` no es un objeto, incluye `orquestador
 
 Ante un nuevo requerimiento, se valida el objetivo y el alcance contra [la plantilla](templates/requirement.json), se aclaran los datos faltantes y no se avanza con preguntas abiertas ni criterios de aceptación pendientes de definir y verificar.
 
-Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.agents/orquestador.agent.md).
+Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.agents/skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.agents/skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.agents/orquestador.agent.md).
 
 ### Diagrama de flujo
 
@@ -184,7 +184,7 @@ flowchart TD
 
 Definidos de forma portable en [`.agents\`](.agents/) y como adaptadores disponibles para Claude Code en [`.claude\agents\`](.claude/agents/) y para Copilot en [`.github\agents\`](.github/agents/).
 
-Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.skills/uso-eficiente-contexto/SKILL.md): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
+Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.agents/skills/uso-eficiente-contexto/SKILL.md): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
 
 El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada. Con o sin él, los commits, push, PR y cambios pequeños pueden hacerse sin delegar, según el [trabajo directo](AGENTS.md#trabajo-directo).
 
@@ -264,21 +264,21 @@ Las reglas reutilizables están separadas del resumen público:
 
 | Skill | Uso |
 |---|---|
-| [`sdlc-tdd`](.skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
-| [`principios-desarrollo`](.skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
-| [`validacion-qa`](.skills/validacion-qa/SKILL.md) | Validación funcional contra criterios de aceptación. |
-| [`revision-codigo`](.skills/revision-codigo/SKILL.md) | Revisión de código y seguridad en solo lectura. |
-| [`documentacion-especificaciones`](.skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
-| [`diseno-frontend`](.skills/diseno-frontend/SKILL.md) | Dirección visual, UX/UI y entrega de decisiones al arquitecto. |
-| [`flujos-git`](.skills/flujos-git/SKILL.md) | Gitflow, commits, push y pull requests. |
-| [`gestion-proyectos`](.skills/gestion-proyectos/SKILL.md) | Registro, consulta y administración de proyectos y repositorios. |
-| [`despliegue-mantenimiento`](.skills/despliegue-mantenimiento/SKILL.md) | Despliegue aprobado, reversión, mantenimiento y documentación operativa. |
-| [`angular-developer`](.skills/angular-developer/SKILL.md) | Guías y referencias de Angular moderno (externo, en `skills-lock.json`). |
-| [`desarrollo-angular`](.skills/desarrollo-angular/SKILL.md) | Reglas propias de implementación Angular segura y reactiva. |
-| [`angular-new-app`](.skills/angular-new-app/SKILL.md) | Creación de aplicaciones con Angular CLI (externo, en `skills-lock.json`). |
-| [`unit-testing`](.skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
-| [`uso-eficiente-contexto`](.skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
-| [`mantenimiento-fabrica`](.skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores. |
+| [`sdlc-tdd`](.agents/skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
+| [`principios-desarrollo`](.agents/skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
+| [`validacion-qa`](.agents/skills/validacion-qa/SKILL.md) | Validación funcional contra criterios de aceptación. |
+| [`revision-codigo`](.agents/skills/revision-codigo/SKILL.md) | Revisión de código y seguridad en solo lectura. |
+| [`documentacion-especificaciones`](.agents/skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
+| [`diseno-frontend`](.agents/skills/diseno-frontend/SKILL.md) | Dirección visual, UX/UI y entrega de decisiones al arquitecto. |
+| [`flujos-git`](.agents/skills/flujos-git/SKILL.md) | Gitflow, commits, push y pull requests. |
+| [`gestion-proyectos`](.agents/skills/gestion-proyectos/SKILL.md) | Registro, consulta y administración de proyectos y repositorios. |
+| [`despliegue-mantenimiento`](.agents/skills/despliegue-mantenimiento/SKILL.md) | Despliegue aprobado, reversión, mantenimiento y documentación operativa. |
+| [`angular-developer`](.agents/skills/angular-developer/SKILL.md) | Guías y referencias de Angular moderno (externo, en `skills-lock.json`). |
+| [`desarrollo-angular`](.agents/skills/desarrollo-angular/SKILL.md) | Reglas propias de implementación Angular segura y reactiva. |
+| [`angular-new-app`](.agents/skills/angular-new-app/SKILL.md) | Creación de aplicaciones con Angular CLI (externo, en `skills-lock.json`). |
+| [`unit-testing`](.agents/skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
+| [`uso-eficiente-contexto`](.agents/skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
+| [`mantenimiento-fabrica`](.agents/skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores. |
 
 ## Hooks
 
@@ -289,16 +289,16 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. Revisa también las rutas de `apply_patch`; no intercepta escrituras por shell. |
 | [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas. Tiene las mismas limitaciones. |
 | [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` y `orquestador` ejecutan escrituras Git (`add`, `commit`, `push`, etc. y `gh pr create` o `merge`) y `revisor` no edita archivos. No restringe la sesión principal sin rol ni los agentes genéricos. Solo reconoce esos comandos: no detecta otras escrituras por shell ni alias. En Copilot depende de `agentType` (subagentes), un campo que envía pero no documenta, o de `FACTORY_ROL` (pestañas abiertas con `despertar_equipo.py`). |
-| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: bloquea los [roles desactivados](#roles-desactivados) y, si la configuración de `roles` no es válida, todos los de `.agents\` salvo `orquestador`. Con `herdr.enabled: true` bloquea los agentes de sesión de los roles de `.agents\`, salvo `orquestador`, y remite a la guía de Herdr; también los bloquea si `settings.json` no permite saberlo. En `arquitecto` o `desarrollador-angular` exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias (con `pruebas-unitarias` desactivado no exige nada a `desarrollador-angular`). Cubre los agentes de la sesión y `hc send` por nombre de rol (salvo el mensaje de espera del equipo). No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea. No cubre el [trabajo directo](AGENTS.md#trabajo-directo): ahí las pruebas primero solo se exigen por instrucción. |
-| [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `.agents\`, `.skills\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json`, `.agents\` o `.skills\` regenera antes los adaptadores. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
-| [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
+| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: bloquea los [roles desactivados](#roles-desactivados) y, si la configuración de `roles` no es válida, todos los de `.agents\` salvo `orquestador`. Con `herdr.enabled: true` bloquea los agentes de sesión de los roles de `.agents\`, salvo `orquestador`, y remite a la guía de Herdr; también los bloquea si `settings.json` no permite saberlo. En `arquitecto` o `desarrollador-angular` exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias (con `pruebas-unitarias` desactivado no exige nada a `desarrollador-angular`). Cubre los agentes de la sesión y `hc send` por nombre de rol (salvo el mensaje de espera del equipo). No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea. No cubre el [trabajo directo](AGENTS.md#trabajo-directo): ahí las pruebas primero solo se exigen por instrucción. |
+| [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `.agents\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json` o `.agents\`, regenera antes los adaptadores. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
+| [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.agents/skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
 | [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y los roles desactivados de `settings.json`, y el proyecto activo con sus specs; no bloquea ni modifica. |
 
 Pruebas: `python -m unittest discover -s .hooks/tests`.
 
 ## Principios de desarrollo
 
-Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code**. El procedimiento completo y la aplicación por rol están en el [skill de principios de desarrollo](.skills/principios-desarrollo/SKILL.md).
+Todo el código sigue **Clean Architecture**, **SOLID**, **KISS** y **Clean Code**. El procedimiento completo y la aplicación por rol están en el [skill de principios de desarrollo](.agents/skills/principios-desarrollo/SKILL.md).
 
 | Rol | Función |
 |---|---|
@@ -323,13 +323,13 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
 
-Quien hace el commit, push o PR (la sesión principal, el orquestador o `devops`, según el [trabajo directo](AGENTS.md#trabajo-directo)) aplica estas reglas. Al solicitar `commit <nombre del proyecto>`, resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.skills/flujos-git/SKILL.md).
+Quien hace el commit, push o PR (la sesión principal, el orquestador o `devops`, según el [trabajo directo](AGENTS.md#trabajo-directo)) aplica estas reglas. Al solicitar `commit <nombre del proyecto>`, resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.agents/skills/flujos-git/SKILL.md).
 
 ## Proyectos registrados
 
-La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo. El campo opcional `design-system` referencia un sistema de diseño (por ejemplo, los de `design-systems\`) que `disenador-ui-ux` debe respetar. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La coordinación y gestión detalladas están en [el registro de proyectos](.skills/gestion-proyectos/references/registro.md).
+La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo. El campo opcional `design-system` referencia un sistema de diseño (por ejemplo, los de `design-systems\`) que `disenador-ui-ux` debe respetar. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La coordinación y gestión detalladas están en [el registro de proyectos](.agents/skills/gestion-proyectos/references/registro.md).
 
-El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen [Gestión de proyectos](.skills/gestion-proyectos/SKILL.md).
+El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen [Gestión de proyectos](.agents/skills/gestion-proyectos/SKILL.md).
 
 ## Estado de la fábrica
 

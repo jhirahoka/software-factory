@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-VERIFICADOR = ".skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
+VERIFICADOR = ".agents/skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
 ADAPTADOR = ".claude/agents/devops.md"
 EVIDENCIA = ".specs/proyecto/001-requerimiento/evidencias/pruebas.md"
 

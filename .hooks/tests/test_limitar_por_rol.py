@@ -29,7 +29,7 @@ LECTURAS = (
     "git config --get user.name", "gh pr view 1", "python -m unittest", "ls .git/hooks", "digit add",
     "git tag --contains HEAD", "git tag --points-at HEAD", "git tag --sort=-creatordate", "git tag -n",
     "git tag -v v1", "git tag 2>/dev/null", "git apply --check x.patch", "git worktree list",
-    'grep -rn "git commit" README.md', "rg 'git push' .skills", 'echo "no hagas git add"',
+    'grep -rn "git commit" README.md', "rg 'git push' .agents/skills", 'echo "no hagas git add"',
 )
 
 

@@ -1,6 +1,6 @@
 """Hook posterior a editar: valida `projects.json` y avisa al agente.
 
-Las reglas son las de `.skills/gestion-proyectos/references/registro.md`; las fases válidas se
+Las reglas son las de `.agents/skills/gestion-proyectos/references/registro.md`; las fases válidas se
 leen de la tabla SDLC del README. No bloquea ni modifica nada.
 """
 

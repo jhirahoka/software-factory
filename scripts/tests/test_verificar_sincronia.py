@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 RAIZ = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(RAIZ / ".skills/mantenimiento-fabrica/scripts"))
+sys.path.insert(0, str(RAIZ / ".agents/skills/mantenimiento-fabrica/scripts"))
 
 import verificar_sincronia  # noqa: E402
 
@@ -23,7 +23,7 @@ class ModeloPorRol(unittest.TestCase):
         self.addCleanup(temporal.cleanup)
         self.raiz = Path(temporal.name)
         for relativa in (".agents/revisor.agent.md", ".agents/devops.agent.md",
-                         ".agents/qa.agent.md", ".skills/uno/SKILL.md"):
+                         ".agents/qa.agent.md", ".agents/skills/uno/SKILL.md"):
             ruta = self.raiz / relativa
             ruta.parent.mkdir(parents=True, exist_ok=True)
             ruta.write_text("---\nname: x\ndescription: Algo.\n---\n", encoding="utf-8")
@@ -36,19 +36,26 @@ class ModeloPorRol(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             return verificar_sincronia.verificar_adaptadores(self.raiz, regenerar)
 
+    def test_descubre_skills_en_agents_skills_y_genera_adaptadores(self):
+        self.assertIn("uno", verificar_sincronia.fuentes(self.raiz)[1])
+        self.assertEqual(self.verificar(regenerar=True), [])
+        for ruta in (".claude/skills/uno/SKILL.md", ".github/skills/uno/SKILL.md"):
+            with self.subTest(ruta):
+                self.assertTrue((self.raiz / ruta).exists())
+
     def modelo(self, relativa: str) -> str | None:
         return verificar_sincronia.leer_frontmatter(self.raiz / relativa).get("model")
 
     def test_el_adaptador_incluye_la_definicion_con_los_enlaces_ajustados(self):
         fuente = self.raiz / ".agents/qa.agent.md"
-        cuerpo = "Eres qa {x}.\n\n- Sigue [esto](../.skills/uno/SKILL.md) y [aquello](../README.md#a).\n"
+        cuerpo = "Eres qa {x}.\n\n- Sigue [esto](../.agents/skills/uno/SKILL.md) y [aquello](../README.md#a).\n"
         fuente.write_text("---\nname: qa\ndescription: Algo.\n---\n\n" + cuerpo, encoding="utf-8")
         self.verificar(regenerar=True)
         for ruta in (".claude/agents/qa.md", ".github/agents/qa.agent.md"):
             with self.subTest(ruta):
                 texto = (self.raiz / ruta).read_text(encoding="utf-8")
                 self.assertIn("Eres qa {x}.", texto)
-                self.assertIn("[esto](../../.skills/uno/SKILL.md) y [aquello](../../README.md#a)", texto)
+                self.assertIn("[esto](../../.agents/skills/uno/SKILL.md) y [aquello](../../README.md#a)", texto)
                 self.assertTrue(texto.endswith(".\n"))
         self.assertEqual(self.verificar(), [])
         fuente.write_text(fuente.read_text(encoding="utf-8") + "- Otra regla.\n", encoding="utf-8")

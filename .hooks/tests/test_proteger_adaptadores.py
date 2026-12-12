@@ -13,7 +13,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 HOOK = RAIZ / ".hooks" / "proteger_adaptadores.py"
-sys.path.insert(0, str(RAIZ / ".skills" / "mantenimiento-fabrica" / "scripts"))
+sys.path.insert(0, str(RAIZ / ".agents" / "skills" / "mantenimiento-fabrica" / "scripts"))
 sys.dont_write_bytecode = True
 
 import verificar_sincronia  # noqa: E402
@@ -66,7 +66,7 @@ class HookTest(unittest.TestCase):
         self.assertEqual(resultado.returncode, 2)
 
     def test_permite_fuentes_y_otros_archivos(self):
-        for ruta in (".agents/devops.agent.md", ".skills/flujos-git/SKILL.md", "README.md", ".claude/settings.json",
+        for ruta in (".agents/devops.agent.md", ".agents/skills/flujos-git/SKILL.md", "README.md", ".claude/settings.json",
                      ".claude/agents-notas.md"):
             with self.subTest(ruta):
                 self.assertEqual(ejecutar(claude(ruta)).returncode, 0)

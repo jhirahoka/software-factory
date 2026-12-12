@@ -4,18 +4,18 @@ Escribe estas instrucciones en español. Usa el [README](README.md) como referen
 
 ## Uso eficiente del contexto y los tokens
 
-Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orden SDLC/TDD, compuertas ni la coordinación en Herdr. Sigue el [skill de uso eficiente del contexto y los tokens](.skills/uso-eficiente-contexto/SKILL.md) al asignar tareas, explorar, implementar o informar: limita el contexto a lo necesario, reutiliza referencias, paraleliza solo trabajo independiente y elige la solución mínima dentro del alcance autorizado. Comunica resultados, pruebas, bloqueos y riesgos sin omitir validaciones ni aprobaciones; si el orquestador coordina en Herdr, usa `hc send`.
+Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orden SDLC/TDD, compuertas ni la coordinación en Herdr. Sigue el [skill de uso eficiente del contexto y los tokens](.agents/skills/uso-eficiente-contexto/SKILL.md) al asignar tareas, explorar, implementar o informar: limita el contexto a lo necesario, reutiliza referencias, paraleliza solo trabajo independiente y elige la solución mínima dentro del alcance autorizado. Comunica resultados, pruebas, bloqueos y riesgos sin omitir validaciones ni aprobaciones; si el orquestador coordina en Herdr, usa `hc send`.
 
 ## Flujo y agentes
 
 - Lee `settings.json` en la raíz de la fábrica antes de coordinar; el efecto de `herdr.enabled` y `roles` está en [Configuración de la fábrica](README.md#configuración-de-la-fábrica). Con `herdr.enabled: false` la delegación no se bloquea: se usan agentes de la sesión.
-- Sigue SDLC con TDD según el [skill SDLC con TDD](.skills/sdlc-tdd/SKILL.md) (fases, compuertas y evidencias): pruebas unitarias antes de implementar, pruebas en verde antes de documentar y revisión aprobada antes del despliegue; las que dependen de un rol siguen los [roles desactivados](README.md#roles-desactivados).
+- Sigue SDLC con TDD según el [skill SDLC con TDD](.agents/skills/sdlc-tdd/SKILL.md) (fases, compuertas y evidencias): pruebas unitarias antes de implementar, pruebas en verde antes de documentar y revisión aprobada antes del despliegue; las que dependen de un rol siguen los [roles desactivados](README.md#roles-desactivados).
 - Los agentes y sus responsabilidades están en [`.agents/`](.agents/). El orquestador solo se invoca a petición explícita; entonces delega cada fase al agente responsable, salvo el [trabajo directo](#trabajo-directo), según sus [reglas de delegación, estado, bloqueos y compuertas](.agents/orquestador.agent.md). En otro caso, encarga el trabajo al rol apropiado, con la misma salvedad. En ambos casos asigna tareas con criterios verificables.
-- Los skills portables están en [`.skills/`](.skills/); cada agente carga únicamente los skills necesarios para su tarea.
-- Actualiza primero `.agents/` o `.skills/`. Los adaptadores de plataforma deben regenerarse desde esas fuentes sin enlaces simbólicos.
+- Los skills portables están en [`.agents/skills/`](.agents/skills/); cada agente carga únicamente los skills necesarios para su tarea.
+- Actualiza primero las fuentes de `.agents/`. Los adaptadores de plataforma deben regenerarse desde ellas sin enlaces simbólicos.
 - Fase 4: `disenador-ui-ux` entrega sus decisiones a `arquitecto`, quien las integra en `plan.md` antes de dividir las tareas; las condiciones están en el [flujo SDLC](README.md#flujo-sdlc-con-tdd).
 - Si un agente requerido no está disponible, informa el bloqueo en lugar de asumir su rol. Un [rol desactivado](README.md#roles-desactivados) no cuenta como no disponible: no le delegues y aplica a su fase lo que indica esa tabla. No copies las definiciones de agentes a los proyectos registrados.
-- Aplica el [skill de principios de desarrollo](.skills/principios-desarrollo/SKILL.md) y corrige los incumplimientos antes de aprobar el cambio.
+- Aplica el [skill de principios de desarrollo](.agents/skills/principios-desarrollo/SKILL.md) y corrige los incumplimientos antes de aprobar el cambio.
 - Para decidir la disponibilidad de Herdr y delegar, sigue [la guía operativa](guides/herdr-equipo.md); no dupliques sus pasos.
 
 ### Trabajo directo
@@ -34,12 +34,12 @@ El trabajo directo conserva compuertas, confirmaciones, artefactos y principios 
 
 - Delega despliegues y administración de proyectos en `devops`. Commits, push y PR admiten [trabajo directo](#trabajo-directo); si los delegas, van a `devops`.
 - Al encargar a `devops` que prepare un commit, no le prohíbas escribir archivos: crear el reporte de coste del requerimiento es parte de ese paso.
-- Aplica obligatoriamente [`flujos-git`](.skills/flujos-git/SKILL.md), [`gestion-proyectos`](.skills/gestion-proyectos/SKILL.md) y [`despliegue-mantenimiento`](.skills/despliegue-mantenimiento/SKILL.md) según la operación.
+- Aplica obligatoriamente [`flujos-git`](.agents/skills/flujos-git/SKILL.md), [`gestion-proyectos`](.agents/skills/gestion-proyectos/SKILL.md) y [`despliegue-mantenimiento`](.agents/skills/despliegue-mantenimiento/SKILL.md) según la operación.
 - Conserva las confirmaciones obligatorias de [Control de versiones](README.md#control-de-versiones) y [Proyectos registrados](README.md#proyectos-registrados); no reescribas el historial.
 
 ## Documentación y especificaciones
 
-- Aplica el [skill de documentación y especificaciones](.skills/documentacion-especificaciones/SKILL.md) en cualquier tarea de documentación o especificaciones, junto con las responsabilidades del agente y el [flujo SDLC](README.md#flujo-sdlc-con-tdd).
+- Aplica el [skill de documentación y especificaciones](.agents/skills/documentacion-especificaciones/SKILL.md) en cualquier tarea de documentación o especificaciones, junto con las responsabilidades del agente y el [flujo SDLC](README.md#flujo-sdlc-con-tdd).
 - Conserva el [reparto de la documentación](README.md#reparto-de-la-documentación). `analista-requisitos` escribe `spec.md`; `arquitecto`, `plan.md` y `tasks.md`. `documentador-codigo` actúa tras las pruebas en verde y antes que `documentador`; ambos terminan antes de QA. El desarrollador no escribe documentación ligada al código.
 - Las especificaciones pertenecen a la fábrica, no al proyecto activo. Crea especificaciones y evidencias únicamente para requerimientos aprobados, dentro de `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\` (ruta absoluta); no modifiques evidencias existentes. El `revisor` es de solo lectura.
 - Antes de redactar un nuevo requerimiento, valida la información contra `<factory-root>\templates\requirement.json`; aclara datos faltantes o ambiguos y no inventes respuestas. No cierres la aclaración ni planifiques mientras haya preguntas abiertas o criterios de aceptación pendientes de definir y verificar.

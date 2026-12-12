@@ -5,5 +5,5 @@ description: Creates a new Angular app using the Angular CLI. This skill should 
 
 # angular-new-app
 
-Carga y sigue el skill portable en [../../../.skills/angular-new-app/SKILL.md](../../../.skills/angular-new-app/SKILL.md).
+Carga y sigue el skill portable en [../../../.agents/skills/angular-new-app/SKILL.md](../../../.agents/skills/angular-new-app/SKILL.md).
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.
