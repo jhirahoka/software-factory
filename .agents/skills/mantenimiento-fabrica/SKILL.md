@@ -19,7 +19,7 @@ Se aplica a la fábrica en sí, no a los proyectos registrados. El objetivo es q
 | `AGENTS.md`, `README.md`, `guides/`, `prompts/`, `templates/` | Instrucciones, resumen público, guías y plantillas | A mano |
 | `CLAUDE.md` | Adaptador de Claude Code que importa `AGENTS.md` | A mano, solo particularidades de Claude Code |
 
-Fuera de alcance: las evidencias de `.specs/` (no se modifican), `node_modules/` y los proyectos registrados.
+Fuera de alcance: las evidencias de `.specs/` (el mantenimiento no las modifica), `node_modules/` y los proyectos registrados.
 
 ## Pasos en orden
 

@@ -13,6 +13,7 @@ Aplica este skill en la fase 9 después de que las pruebas y la documentación d
 - Confirma cumplimiento de especificación y tareas.
 - Trabaja en solo lectura.
 - Verifica dependencias, responsabilidades, complejidad y manejo de errores.
+- Verifica que las pruebas nuevas o modificadas cumplen el skill [`unit-testing`](../unit-testing/SKILL.md); un incumplimiento es un hallazgo, no un detalle de estilo.
 - Ignora detalles triviales de estilo.
 
 ## Resultado

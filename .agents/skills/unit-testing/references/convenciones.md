@@ -1,5 +1,7 @@
 # Convenciones y organización
 
+Estas convenciones son obligatorias en toda prueba unitaria que se escriba o modifique.
+
 Estas reglas son agnósticas al framework concreto. Adapta los ejemplos a las utilidades de mocking y spies permitidas en el alcance, sin introducir frameworks no autorizados.
 
 ## Convención de nombres
@@ -40,6 +42,6 @@ Con Vitest, usa `vi.spyOn(productService, 'findAll').mockReturnValue(of(products
 
 - Organiza casos según comportamientos y ramas observables.
 - Usa `describe` y contextos `when`.
-- Prefiere una comprobación por prueba.
-- Permite más de un `expect` solo si verifica el mismo comportamiento observable.
+- Exactamente un `expect` por prueba, sin excepciones; `expect.poll` y `expect.soft` también cuentan. Cada comprobación adicional va en otra prueba.
+- Para esperar un estado previo usa la utilidad de espera del framework, sin `expect`.
 - Define parámetros comunes con `beforeEach`.

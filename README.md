@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.12.0-beta.4:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.5:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -29,11 +29,10 @@ Orden de uso: registra el proyecto, describe un requerimiento, apruébalo una ve
 | `path` | Sí | Ruta del proyecto desde la raíz de la fábrica. |
 | `description` | No | Descripción corta. |
 | `technologies` | No | Lista de tecnologías. |
-| `design-system` | No | Sistema de diseño que debe respetar `disenador-ui-ux`, por ejemplo uno de `design-systems\`. |
 
 Si falta `name` o `path`, el agente los pregunta y espera. Si la ruta no tiene Git, pide autorización para crearlo; si la rechazas, no registra el proyecto. `specs` y `active` los gestiona el agente, y el proyecto activo no cambia salvo que lo indiques. No se pide repositorio remoto.
 
-> Registra el proyecto `tienda-web` en `projects\tienda-web`. Es una tienda en línea de zapatos. Usa Angular y TypeScript, con el sistema de diseño `design-systems\Nippi-design-system`.
+> Registra el proyecto `tienda-web` en `projects\tienda-web`. Es una tienda en línea de zapatos. Usa Angular y TypeScript.
 
 Para cambiar de proyecto, indica cuál activar (solo hay uno activo): «Activa el proyecto `tienda-web`».
 
@@ -108,7 +107,7 @@ A un rol desactivado no se le delega ni se le abre pestaña, y no cuenta como ag
 
 Las reglas, compuertas y diagramas de la fábrica que exigen un rol se aplican según esta tabla. Las confirmaciones del usuario (commit, push, despliegue) se mantienen siempre.
 
-La configuración no es válida si `roles` no es un objeto, incluye `orquestador` o un rol inexistente, o tiene un valor no booleano; tampoco si existe la antigua clave `ux-designer` (usa `roles.disenador-ui-ux`). En ese caso el contexto de inicio y `despertar_equipo.py` muestran el motivo, y la [compuerta de delegación](#hooks) bloquea los roles de la fábrica.
+La configuración no es válida si `roles` no es un objeto, incluye `orquestador` o un rol inexistente, o tiene un valor no booleano. En ese caso el contexto de inicio y `despertar_equipo.py` muestran el motivo, y la [compuerta de delegación](#hooks) bloquea los roles de la fábrica.
 
 ### Medición de coste
 
@@ -132,9 +131,7 @@ La configuración no es válida si `roles` no es un objeto, incluye `orquestador
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
-**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado se guarda dentro de la carpeta de su proyecto, por ejemplo `<factory-root>\.specs\nippi-design-system\001-nombre-requerimiento\` (ruta absoluta), con `spec.md`, `plan.md`, `tasks.md` y `evidencias\`. Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
-
-Ante un nuevo requerimiento, se valida el objetivo y el alcance contra [la plantilla](templates/requirement.json), se aclaran los datos faltantes y no se avanza con preguntas abiertas ni criterios de aceptación pendientes de definir y verificar.
+**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado se guarda en la carpeta de su proyecto, por ejemplo `<factory-root>\.specs\tienda-web\001-nombre-requerimiento\` (ruta absoluta), con los artefactos de [artefactos y evidencias](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md). Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
 
 Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.agents/skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.agents/skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.agents/orquestador.agent.md).
 
@@ -144,9 +141,9 @@ Las reglas completas de ubicación, aclaración, responsabilidades y evidencias 
 flowchart TD
     A[Requisitos] --> B[Especificación]
     B --> C[Aclaración]
-    C --> AP{Usuario aprueba el requerimiento?}
+    C --> AP{¿Usuario aprueba el requerimiento?}
     AP -- No --> C
-    AP -- Sí --> D{Interfaz y disenador-ui-ux activo?}
+    AP -- Sí --> D{¿Interfaz y disenador-ui-ux activo?}
     D -- Sí --> DU[Diseño UX/UI]
     DU --> P[Plan arquitectónico]
     D -- No --> P
@@ -155,20 +152,20 @@ flowchart TD
     F -- Inconsistente --> D
     F -- Coherente --> G[Pruebas unitarias]
     G --> H[Implementación]
-    H --> I{Pruebas en verde?}
+    H --> I{¿Pruebas en verde?}
     I -- No --> H
     I -- Sí --> DC[Documentación de código]
     DC --> DG[Documentación general y guías]
     DG --> Q[QA valida contra criterios de aceptación]
-    Q --> QF{QA valida?}
+    Q --> QF{¿QA valida?}
     QF -- No --> R[Corrección por el responsable]
     QF -- Sí --> J[Revisión de código y seguridad]
-    J --> K{Aprobado?}
+    J --> K{¿Aprobado?}
     K -- No --> R
     R -->|Verificaciones necesarias| Q
-    K -- Sí --> OP{Usuario solicita commit, push, PR o despliegue?}
+    K -- Sí --> OP{¿Usuario solicita commit, push, PR o despliegue?}
     OP -- Ninguna --> W[Espera la decisión del usuario]
-    OP -- Una operación --> CF{Usuario confirma esa operación?}
+    OP -- Una operación --> CF{¿Usuario confirma esa operación?}
     CF -- Rechaza --> W
     CF -- Pide cambios --> R
     CF -- Sí --> EX[Se ejecuta solo esa operación]
@@ -210,12 +207,17 @@ Para evitar duplicidades, cada tipo de documentación tiene un único responsabl
 
 | Documentación | Responsable |
 |---|---|
-| Especificaciones en `.specs\` | `analista-requisitos` |
+| Especificaciones en `.specs\` (`spec.md`) | `analista-requisitos` |
+| Plan y tareas en `.specs\` (`plan.md`, `tasks.md`) | `arquitecto` |
 | JSDoc/TSDoc del código, comentarios de lógica no obvia, arquitectura y módulos, ejemplos de código | `documentador-codigo` |
 | `README.md`, documentación general del proyecto y guías de uso | `documentador` |
 | Guías operativas, despliegue y Git | `devops` |
 
 Las fases y los límites de cada responsable figuran en la [tabla de agentes](#agentes); los documentos de arquitectura siguen los [Principios de desarrollo](#principios-de-desarrollo).
+
+### Preguntas al usuario
+
+Las preguntas al usuario siguen la regla de [AGENTS.md](AGENTS.md#flujo-y-agentes): se formulan con `ask user`, nunca en texto plano.
 
 ### Flujo entre agentes
 
@@ -241,10 +243,9 @@ flowchart TD
     QA -->|Resultado validado| RV[revisor]
     RV -->|Rechazado| R
     R -->|Verificaciones necesarias| QA
-    RV -->|Aprobado| CU{Usuario solicita una operación: commit, push, PR o despliegue?}
-    CU -->|Ninguna| W[Espera la decisión del usuario]
-    CU -->|Solicita y confirma esa operación| DO[devops ejecuta solo esa operación]
-    CU -->|Rechaza| W
+    RV -->|Aprobado| CU[Commit, push, PR o despliegue: solo con confirmación]
+    CU -->|Confirmada| DO[devops ejecuta solo esa operación]
+    CU -->|Rechaza| W[Espera la decisión del usuario]
     CU -->|Pide cambios| R
     DO --> C
     C --> U
@@ -287,9 +288,9 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 | Hook | Efecto |
 |---|---|
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. Revisa también las rutas de `apply_patch`; no intercepta escrituras por shell. |
-| [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas. Tiene las mismas limitaciones. |
-| [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` y `orquestador` ejecutan escrituras Git (`add`, `commit`, `push`, etc. y `gh pr create` o `merge`) y `revisor` no edita archivos. No restringe la sesión principal sin rol ni los agentes genéricos. Solo reconoce esos comandos: no detecta otras escrituras por shell ni alias. En Copilot depende de `agentType` (subagentes), un campo que envía pero no documenta, o de `FACTORY_ROL` (pestañas abiertas con `despertar_equipo.py`). |
-| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: bloquea los [roles desactivados](#roles-desactivados) y, si la configuración de `roles` no es válida, todos los de `.agents\` salvo `orquestador`. Con `herdr.enabled: true` bloquea los agentes de sesión de los roles de `.agents\`, salvo `orquestador`, y remite a la guía de Herdr; también los bloquea si `settings.json` no permite saberlo. En `arquitecto` o `desarrollador-angular` exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias (con `pruebas-unitarias` desactivado no exige nada a `desarrollador-angular`). Cubre los agentes de la sesión y `hc send` por nombre de rol (salvo el mensaje de espera del equipo). No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea. No cubre el [trabajo directo](AGENTS.md#trabajo-directo): ahí las pruebas primero solo se exigen por instrucción. |
+| [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas y deja que `documentador` modifique las existentes, pero no las borre ni mueva (lo reconoce igual que `limitar_por_rol.py`). Sus limitaciones son las de `limitar_por_rol.py`. |
+| [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` y `orquestador` ejecutan escrituras Git y `revisor` no edita archivos. Límites en [`.hooks/README.md`](.hooks/README.md). |
+| [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: bloquea los [roles desactivados](#roles-desactivados) y las configuraciones de `roles` no válidas. Con `herdr.enabled: true` bloquea la delegación de sesión a roles de `.agents\` (salvo `orquestador`). En `arquitecto` y `desarrollador-angular` exige la carpeta del requerimiento y los marcadores de evidencia. Límites en [`.hooks/README.md`](.hooks/README.md). |
 | [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `.agents\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json` o `.agents\`, regenera antes los adaptadores. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
 | [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.agents/skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
 | [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y los roles desactivados de `settings.json`, y el proyecto activo con sus specs; no bloquea ni modifica. |
@@ -321,13 +322,13 @@ Se usan **Conventional Commits** y **Gitflow**:
 | `release/<versión>` | `develop` | `master` y `develop` |
 | `hotfix/<nombre>` | `master` | `master` y `develop` |
 
-Los commits, push y PR requieren solicitud y confirmación explícitas del usuario: para un commit, los archivos exactos y el mensaje; para un push, el remoto, la rama y los commits; para un PR, las ramas base y head, el título y la descripción. La excepción es el commit inicial al crear un repositorio nuevo conforme a [Proyectos registrados](#proyectos-registrados): no requiere confirmación adicional y contiene únicamente `README.md`. No se reescribe el historial.
+Los commits, push y PR requieren solicitud y confirmación explícitas del usuario, con los datos que indica [Confirmaciones obligatorias](.agents/skills/flujos-git/references/confirmaciones.md). La excepción es el commit inicial de un repositorio nuevo, según [Proyectos registrados](#proyectos-registrados). No se reescribe el historial.
 
 Quien hace el commit, push o PR (la sesión principal, el orquestador o `devops`, según el [trabajo directo](AGENTS.md#trabajo-directo)) aplica estas reglas. Al solicitar `commit <nombre del proyecto>`, resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.agents/skills/flujos-git/SKILL.md).
 
 ## Proyectos registrados
 
-La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo. El campo opcional `design-system` referencia un sistema de diseño (por ejemplo, los de `design-systems\`) que `disenador-ui-ux` debe respetar. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La coordinación y gestión detalladas están en [el registro de proyectos](.agents/skills/gestion-proyectos/references/registro.md).
+La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La coordinación y gestión detalladas están en [el registro de proyectos](.agents/skills/gestion-proyectos/references/registro.md).
 
 El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen [Gestión de proyectos](.agents/skills/gestion-proyectos/SKILL.md).
 

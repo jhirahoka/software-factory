@@ -17,6 +17,7 @@ Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orde
 - Si un agente requerido no está disponible, informa el bloqueo en lugar de asumir su rol. Un [rol desactivado](README.md#roles-desactivados) no cuenta como no disponible: no le delegues y aplica a su fase lo que indica esa tabla. No copies las definiciones de agentes a los proyectos registrados.
 - Aplica el [skill de principios de desarrollo](.agents/skills/principios-desarrollo/SKILL.md) y corrige los incumplimientos antes de aprobar el cambio.
 - Para decidir la disponibilidad de Herdr y delegar, sigue [la guía operativa](guides/herdr-equipo.md); no dupliques sus pasos.
+- Cuando haya que preguntar al usuario, usa siempre `ask user` (la herramienta AskUserQuestion); nunca preguntes en texto plano. Los agentes delegados no preguntan directamente: informan la pregunta a quien los llamó, que la plantea con `ask user`.
 
 ### Trabajo directo
 
@@ -40,6 +41,6 @@ El trabajo directo conserva compuertas, confirmaciones, artefactos y principios 
 ## Documentación y especificaciones
 
 - Aplica el [skill de documentación y especificaciones](.agents/skills/documentacion-especificaciones/SKILL.md) en cualquier tarea de documentación o especificaciones, junto con las responsabilidades del agente y el [flujo SDLC](README.md#flujo-sdlc-con-tdd).
-- Conserva el [reparto de la documentación](README.md#reparto-de-la-documentación). `analista-requisitos` escribe `spec.md`; `arquitecto`, `plan.md` y `tasks.md`. `documentador-codigo` actúa tras las pruebas en verde y antes que `documentador`; ambos terminan antes de QA. El desarrollador no escribe documentación ligada al código.
-- Las especificaciones pertenecen a la fábrica, no al proyecto activo. Crea especificaciones y evidencias únicamente para requerimientos aprobados, dentro de `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\` (ruta absoluta); no modifiques evidencias existentes. El `revisor` es de solo lectura.
+- Conserva el [reparto de la documentación](README.md#reparto-de-la-documentación). `documentador-codigo` actúa tras las pruebas en verde y antes que `documentador`; ambos terminan antes de QA. El desarrollador no escribe documentación ligada al código.
+- Las especificaciones pertenecen a la fábrica, no al proyecto activo. Crea especificaciones y evidencias únicamente para requerimientos aprobados, dentro de `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\` (ruta absoluta); no modifiques evidencias existentes (solo `documentador` puede editarlas). El `revisor` es de solo lectura.
 - Antes de redactar un nuevo requerimiento, valida la información contra `<factory-root>\templates\requirement.json`; aclara datos faltantes o ambiguos y no inventes respuestas. No cierres la aclaración ni planifiques mientras haya preguntas abiertas o criterios de aceptación pendientes de definir y verificar.

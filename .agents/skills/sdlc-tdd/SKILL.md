@@ -33,6 +33,8 @@ Con [roles desactivados](../../../README.md#roles-desactivados), sus fases, comp
 
 ## Responsabilidades y artefactos
 
+Esta tabla es la fuente de las fases por agente; la del README («Agentes») es un resumen. Si cambia un responsable, actualiza ambas.
+
 | Agente | Fases |
 |---|---|
 | `analista-requisitos` | 1-3 |
@@ -44,7 +46,7 @@ Con [roles desactivados](../../../README.md#roles-desactivados), sus fases, comp
 | `qa` y `revisor` | 9 |
 | `devops` | 10-11 |
 
-Cada requerimiento aprobado contiene `spec.md`, `plan.md`, `tasks.md` y `evidencias\` en `.specs\<nombre-proyecto>\NNN-nombre-requerimiento\`.
+Los artefactos y su ubicación de cada requerimiento están en las [reglas de evidencias](../documentacion-especificaciones/references/artefactos-evidencias.md).
 
 ## Referencias
 

@@ -1,12 +1,6 @@
 # Responsabilidades y aclaración
 
-| Agente | Responsabilidad |
-|---|---|
-| `analista-requisitos` | Recopila y redacta `spec.md`. |
-| `arquitecto` | Redacta `plan.md` y `tasks.md`. |
-| `documentador-codigo` | Documenta código, módulos y arquitectura. |
-| `documentador` | Mantiene README y guías generales. |
-| `devops` | Mantiene documentación operativa. |
+Los responsables de cada artefacto están en [Reparto de la documentación](../../../../README.md#reparto-de-la-documentación).
 
 Ante una solicitud nueva:
 
