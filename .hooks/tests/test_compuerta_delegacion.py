@@ -12,6 +12,9 @@ from pathlib import Path
 HOOKS = Path(__file__).resolve().parents[1]
 REQUERIMIENTO = ".specs/mi.proyecto/001-requerimiento"
 SPEC = "# Spec\n\n## Preguntas abiertas\n\nNinguna.\n"
+AJUSTES_INVALIDOS = ({"ux-designer": True}, {"roles": []}, {"roles": {"orquestador": False}},
+                     {"roles": {"inventado": False}}, {"roles": {"qa": 0}})
+ESTADOS_ILEGIBLES = (None, "no es json", "[]", "{}", '{"herdr": {}}', '{"herdr": {"enabled": "false"}}')
 
 
 class CompuertaDelegacionTest(unittest.TestCase):
@@ -53,61 +56,78 @@ class CompuertaDelegacionTest(unittest.TestCase):
     def planificar(self) -> int:
         return self.delegar("arquitecto", f"Planifica {REQUERIMIENTO}")
 
-    def test_permite_planificar_sin_preguntas_abiertas(self):
-        for texto in (SPEC, SPEC.replace("\n", "\r\n"), "﻿" + SPEC, SPEC + "\n## Notas\n\n¿algo?\n"):
+    def enviar(self, comando: str, herramienta: str = "Bash") -> int:
+        return self.ejecutar({"tool_name": herramienta, "tool_input": {"command": comando}}).returncode
+
+    def mensaje_de_espera(self) -> str:
+        guia = (HOOKS.parent / "guides" / "herdr-equipo.md").read_text(encoding="utf-8")
+        return re.search(r"```text\n(El equipo está preparado en espera\..*?)\n```", guia, re.DOTALL)[1]
+
+    def delegaciones(self, rol: str) -> dict:
+        """El mismo encargo por cada canal y plataforma."""
+        comando = f'hc send {rol} "Trabaja en {REQUERIMIENTO}"'
+        encargo = f"Trabaja en {REQUERIMIENTO}"
+        return {
+            "agente en Claude Code": {"tool_name": "Agent", "tool_input": {"subagent_type": rol, "prompt": encargo}},
+            "agente en Copilot": {"toolName": "task", "toolArgs": {"agent_type": rol, "prompt": encargo}},
+            "hc send en Claude Code": {"tool_name": "Bash", "tool_input": {"command": comando}},
+            "hc send en Copilot": {"toolName": "powershell", "toolArgs": {"command": comando}},
+        }
+
+    def test_should_allow_planning_when_there_are_no_open_questions(self):
+        for texto in (SPEC, SPEC.replace("\n", "\r\n"), "\ufeff" + SPEC, SPEC + "\n## Notas\n\n¿algo?\n"):
             with self.subTest(texto=texto):
                 self.spec(texto)
                 self.assertEqual(self.planificar(), 0)
 
-    def test_bloquea_planificar_con_preguntas_abiertas_o_sin_marcador(self):
+    def test_should_block_planning_when_there_are_open_questions_or_no_marker(self):
         for texto in (SPEC.replace("Ninguna.", "- ¿Quién aprueba?"), SPEC.replace("Ninguna.", "Ninguna.\n- ¿Y?"),
                       SPEC.replace("Ninguna.", ""), "# Spec\n\nNinguna.\n"):
             with self.subTest(texto=texto):
                 self.spec(texto)
                 self.assertEqual(self.planificar(), 2)
 
-    def test_bloquea_implementar_sin_evidencia_de_pruebas_y_lo_explica(self):
+    def test_should_block_implementing_when_there_is_no_unit_test_evidence(self):
         self.evidencia("revision.md")
         entrada = {"tool_input": {"subagent_type": "desarrollador-angular", "prompt": f"Implementa {REQUERIMIENTO}"}}
-        resultado = self.ejecutar(entrada)
-        self.assertEqual(resultado.returncode, 2)
-        self.assertIn("pruebas-unitarias", resultado.stderr.decode("utf-8"))
+        self.assertEqual(self.ejecutar(entrada).returncode, 2)
 
-    def test_permite_implementar_con_evidencia_de_pruebas(self):
+    def test_should_name_pruebas_unitarias_when_blocking_implementation_without_evidence(self):
+        self.evidencia("revision.md")
+        entrada = {"tool_input": {"subagent_type": "desarrollador-angular", "prompt": f"Implementa {REQUERIMIENTO}"}}
+        self.assertIn("pruebas-unitarias", self.ejecutar(entrada).stderr.decode("utf-8"))
+
+    def test_should_allow_implementing_when_unit_test_evidence_exists(self):
         self.evidencia("pruebas-unitarias-rojo.md")
         self.assertEqual(self.delegar("desarrollador-angular", f"Implementa {REQUERIMIENTO}"), 0)
 
-    def test_reconoce_la_ruta_absoluta_con_cualquier_separador_y_puntuacion(self):
+    def test_should_recognize_absolute_path_when_separator_or_punctuation_varies(self):
         absoluta = str(self.carpeta)
         for ruta in (absoluta, absoluta.replace("\\", "/"), f"`{REQUERIMIENTO}/spec.md`.",
                      REQUERIMIENTO.replace("/", "\\") + "\\", f"({REQUERIMIENTO})."):
             with self.subTest(ruta):
                 self.assertEqual(self.delegar("arquitecto", f"Planifica {ruta}"), 0)
 
-    def test_bloquea_sin_ruta_o_con_una_carpeta_inexistente(self):
+    def test_should_block_when_there_is_no_path_or_the_folder_does_not_exist(self):
         for prompt in ("Planifica el login", "Planifica .specs/", "Planifica .specs/mi.proyecto/002-otro",
                        f"Planifica {REQUERIMIENTO} y .specs/mi.proyecto/002-otro"):
             for rol in ("arquitecto", "desarrollador-angular"):
                 with self.subTest(prompt, rol=rol):
                     self.assertEqual(self.delegar(rol, prompt), 2)
 
-    def test_no_comprueba_otros_roles(self):
+    def test_should_not_check_other_roles_when_delegating(self):
         for rol in ("pruebas-unitarias", "revisor", "general-purpose", None):
             with self.subTest(rol):
                 self.assertEqual(self.delegar(rol, "sin ruta"), 0)
 
-    def test_aplica_la_compuerta_a_la_entrada_de_copilot(self):
+    def test_should_apply_the_gate_to_copilot_task_entries_when_prompt_varies(self):
         for prompt, esperado in (("sin ruta", 2), (f"Planifica {REQUERIMIENTO}", 0)):
             argumentos = {"agent_type": "arquitecto", "prompt": prompt}
             for valor in (argumentos, json.dumps(argumentos)):
                 with self.subTest(prompt, tipo=type(valor).__name__):
-                    resultado = self.ejecutar({"toolName": "task", "toolArgs": valor})
-                    self.assertEqual(resultado.returncode, esperado)
+                    self.assertEqual(self.ejecutar({"toolName": "task", "toolArgs": valor}).returncode, esperado)
 
-    def enviar(self, comando: str, herramienta: str = "Bash") -> int:
-        return self.ejecutar({"tool_name": herramienta, "tool_input": {"command": comando}}).returncode
-
-    def test_aplica_la_compuerta_a_hc_send(self):
+    def test_should_apply_the_gate_to_hc_send_from_claude_code_when_command_is_sent(self):
         for rol in ("arquitecto", "desarrollador-angular"):
             for mensaje, esperado in (("Planifica el login", 2), (f"Trabaja en {REQUERIMIENTO}", 0)):
                 self.evidencia("pruebas-unitarias.md")
@@ -115,15 +135,14 @@ class CompuertaDelegacionTest(unittest.TestCase):
                     with self.subTest(mensaje, rol=rol, herramienta=herramienta):
                         self.assertEqual(self.enviar(f'hc send {rol} "{mensaje}"', herramienta), esperado)
 
-    def test_aplica_la_compuerta_a_hc_send_en_copilot(self):
+    def test_should_apply_the_gate_to_hc_send_from_copilot_when_command_is_sent(self):
         for mensaje, esperado in (("sin ruta", 2), (f"Planifica {REQUERIMIENTO}", 0)):
             argumentos = {"command": f"hc send arquitecto '{mensaje}'"}
             for valor in (argumentos, json.dumps(argumentos)):
                 with self.subTest(mensaje, tipo=type(valor).__name__):
-                    resultado = self.ejecutar({"toolName": "powershell", "toolArgs": valor})
-                    self.assertEqual(resultado.returncode, esperado)
+                    self.assertEqual(self.ejecutar({"toolName": "powershell", "toolArgs": valor}).returncode, esperado)
 
-    def test_reconoce_las_formas_de_hc_send(self):
+    def test_should_recognize_all_hc_send_forms_when_command_uses_a_known_form(self):
         for comando in (
             'hc send --wait arquitecto "x"',
             'hc send --wait --timeout 300 --if idle --force --json arquitecto "x"',
@@ -141,10 +160,10 @@ class CompuertaDelegacionTest(unittest.TestCase):
             with self.subTest(comando):
                 self.assertEqual(self.enviar(comando), 2)
 
-    def test_permite_un_encargo_multilinea_con_la_carpeta(self):
+    def test_should_allow_multiline_briefing_when_it_includes_the_folder(self):
         self.assertEqual(self.enviar(f"hc send arquitecto @'\nPlanifica:\n{REQUERIMIENTO}\n'@", "PowerShell"), 0)
 
-    def test_evalua_cada_hc_send_con_su_propio_texto(self):
+    def test_should_evaluate_each_hc_send_with_its_own_text_when_several_are_chained(self):
         con_carpeta = f'hc send arquitecto "Planifica {REQUERIMIENTO}"'
         for comando, esperado in (
             (f'{con_carpeta}; hc send desarrollador-angular "x"', 2),
@@ -154,7 +173,7 @@ class CompuertaDelegacionTest(unittest.TestCase):
             with self.subTest(comando):
                 self.assertEqual(self.enviar(comando), esperado)
 
-    def test_permite_otros_destinos_y_las_menciones(self):
+    def test_should_allow_other_targets_and_mentions_when_no_factory_role_is_addressed(self):
         for comando in (
             'hc send revisor "sin ruta"',
             'hc send t7 "Informe para arquitecto"',
@@ -166,11 +185,7 @@ class CompuertaDelegacionTest(unittest.TestCase):
             with self.subTest(comando):
                 self.assertEqual(self.enviar(comando), 0)
 
-    def mensaje_de_espera(self) -> str:
-        guia = (HOOKS.parent / "guides" / "herdr-equipo.md").read_text(encoding="utf-8")
-        return re.search(r"```text\n(El equipo está preparado en espera\..*?)\n```", guia, re.DOTALL)[1]
-
-    def test_permite_solo_el_mensaje_de_espera_completo_de_la_guia(self):
+    def test_should_allow_only_the_full_wait_message_from_the_guide_when_message_matches(self):
         espera = self.mensaje_de_espera()
         for comando, esperado in (
             (f'hc send arquitecto "{espera}"', 0),
@@ -181,103 +196,150 @@ class CompuertaDelegacionTest(unittest.TestCase):
             with self.subTest(comando):
                 self.assertEqual(self.enviar(comando), esperado)
 
-    def test_con_herdr_bloquea_los_agentes_de_sesion_de_la_fabrica_y_remite_a_la_guia(self):
+    def test_should_return_code_2_when_herdr_is_enabled_and_a_session_agent_is_used(self):
         self.herdr(True)
         for entrada in (
             {"tool_name": "Agent", "tool_input": {"subagent_type": "revisor", "prompt": "x"}},
             {"toolName": "task", "toolArgs": {"agent_type": "arquitecto", "prompt": f"Planifica {REQUERIMIENTO}"}},
         ):
             with self.subTest(entrada=entrada):
-                resultado = self.ejecutar(entrada)
-                self.assertEqual(resultado.returncode, 2)
-                self.assertIn("guides/herdr-equipo.md", resultado.stderr.decode("utf-8"))
+                self.assertEqual(self.ejecutar(entrada).returncode, 2)
 
-    def test_bloquea_si_no_puede_saber_si_herdr_esta_activado(self):
+    def test_should_point_to_the_herdr_guide_when_herdr_is_enabled_and_a_session_agent_is_used(self):
+        self.herdr(True)
+        for entrada in (
+            {"tool_name": "Agent", "tool_input": {"subagent_type": "revisor", "prompt": "x"}},
+            {"toolName": "task", "toolArgs": {"agent_type": "arquitecto", "prompt": f"Planifica {REQUERIMIENTO}"}},
+        ):
+            with self.subTest(entrada=entrada):
+                self.assertIn("guides/herdr-equipo.md", self.ejecutar(entrada).stderr.decode("utf-8"))
+
+    def test_should_return_code_2_when_herdr_state_cannot_be_read(self):
         ajustes = self.raiz / "settings.json"
-        for texto in (None, "no es json", "[]", "{}", '{"herdr": {}}', '{"herdr": {"enabled": "false"}}'):
+        for texto in ESTADOS_ILEGIBLES:
             with self.subTest(texto=texto):
                 ajustes.unlink(missing_ok=True)
                 if texto is not None:
                     ajustes.write_text(texto, encoding="utf-8")
-                resultado = self.ejecutar({"tool_input": {"subagent_type": "revisor", "prompt": "x"}})
-                self.assertEqual(resultado.returncode, 2)
-                self.assertIn("settings.json", resultado.stderr.decode("utf-8"))
+                self.assertEqual(self.ejecutar({"tool_input": {"subagent_type": "revisor", "prompt": "x"}}).returncode, 2)
+
+    def test_should_name_settings_json_when_herdr_state_cannot_be_read(self):
+        ajustes = self.raiz / "settings.json"
+        for texto in ESTADOS_ILEGIBLES:
+            with self.subTest(texto=texto):
+                ajustes.unlink(missing_ok=True)
+                if texto is not None:
+                    ajustes.write_text(texto, encoding="utf-8")
+                motivo = self.ejecutar({"tool_input": {"subagent_type": "revisor", "prompt": "x"}}).stderr
+                self.assertIn(b"settings.json", motivo)
+
+    def test_should_allow_general_purpose_agent_when_herdr_state_cannot_be_read(self):
+        ajustes = self.raiz / "settings.json"
+        for texto in ESTADOS_ILEGIBLES:
+            with self.subTest(texto=texto):
+                ajustes.unlink(missing_ok=True)
+                if texto is not None:
+                    ajustes.write_text(texto, encoding="utf-8")
                 self.assertEqual(self.delegar("general-purpose", "x"), 0)
 
-    def test_entrega_el_motivo_a_copilot_en_su_formato(self):
+    def test_should_return_deny_decision_to_copilot_when_blocking(self):
         self.herdr(True)
         resultado = self.ejecutar({"toolName": "task", "toolArgs": {"agent_type": "revisor", "prompt": "x"}})
-        salida = json.loads(resultado.stdout.decode("utf-8"))
-        self.assertEqual(salida["permissionDecision"], "deny")
-        self.assertIn("guides/herdr-equipo.md", salida["permissionDecisionReason"])
+        self.assertEqual(json.loads(resultado.stdout.decode("utf-8"))["permissionDecision"], "deny")
 
-    def test_con_herdr_permite_el_orquestador_los_agentes_genericos_y_hc_send(self):
+    def test_should_give_the_herdr_guide_as_reason_to_copilot_when_blocking(self):
+        self.herdr(True)
+        resultado = self.ejecutar({"toolName": "task", "toolArgs": {"agent_type": "revisor", "prompt": "x"}})
+        self.assertIn("guides/herdr-equipo.md", json.loads(resultado.stdout.decode("utf-8"))["permissionDecisionReason"])
+
+    def test_should_allow_orquestador_and_generic_agents_when_herdr_is_enabled(self):
         self.herdr(True)
         for rol in ("orquestador", "general-purpose", "Explore", None):
             with self.subTest(rol):
                 self.assertEqual(self.delegar(rol, "x"), 0)
+
+    def test_should_allow_hc_send_to_a_role_when_herdr_is_enabled(self):
+        self.herdr(True)
         self.assertEqual(self.enviar('hc send revisor "Revisa el hook"'), 0)
 
-    def test_sin_herdr_permite_los_agentes_de_sesion(self):
+    def test_should_allow_session_agents_when_herdr_is_disabled(self):
         self.herdr(False)
         self.assertEqual(self.delegar("revisor", "x"), 0)
 
-    def delegaciones(self, rol: str) -> dict:
-        """El mismo encargo por cada canal y plataforma."""
-        comando = f'hc send {rol} "Trabaja en {REQUERIMIENTO}"'
-        encargo = f"Trabaja en {REQUERIMIENTO}"
-        return {
-            "agente en Claude Code": {"tool_name": "Agent", "tool_input": {"subagent_type": rol, "prompt": encargo}},
-            "agente en Copilot": {"toolName": "task", "toolArgs": {"agent_type": rol, "prompt": encargo}},
-            "hc send en Claude Code": {"tool_name": "Bash", "tool_input": {"command": comando}},
-            "hc send en Copilot": {"toolName": "powershell", "toolArgs": {"command": comando}},
-        }
-
-    def test_bloquea_delegar_en_un_rol_desactivado_y_dice_que_hacer(self):
+    def test_should_block_delegation_to_a_disabled_role_on_every_channel_when_role_is_disabled(self):
         for herdr in (False, True):
             self.herdr(herdr, roles={"revisor": False})
             for canal, entrada in self.delegaciones("revisor").items():
                 with self.subTest(canal, herdr=herdr):
-                    resultado = self.ejecutar(entrada)
-                    self.assertEqual(resultado.returncode, 2)
-                    motivo = resultado.stderr.decode("utf-8")
-                    self.assertIn("revisor está desactivado", motivo)
-                    self.assertIn("README.md", motivo)
-                    if "toolArgs" in entrada:
-                        salida = json.loads(resultado.stdout.decode("utf-8"))
+                    self.assertEqual(self.ejecutar(entrada).returncode, 2)
+
+    def test_should_say_the_role_is_disabled_when_blocking_a_disabled_role(self):
+        for herdr in (False, True):
+            self.herdr(herdr, roles={"revisor": False})
+            for canal, entrada in self.delegaciones("revisor").items():
+                with self.subTest(canal, herdr=herdr):
+                    self.assertIn("revisor está desactivado", self.ejecutar(entrada).stderr.decode("utf-8"))
+
+    def test_should_point_to_the_readme_when_blocking_a_disabled_role(self):
+        for herdr in (False, True):
+            self.herdr(herdr, roles={"revisor": False})
+            for canal, entrada in self.delegaciones("revisor").items():
+                with self.subTest(canal, herdr=herdr):
+                    self.assertIn("README.md", self.ejecutar(entrada).stderr.decode("utf-8"))
+
+    def test_should_return_deny_decision_to_copilot_when_blocking_a_disabled_role(self):
+        for herdr in (False, True):
+            self.herdr(herdr, roles={"revisor": False})
+            for canal, entrada in self.delegaciones("revisor").items():
+                if "toolArgs" in entrada:
+                    with self.subTest(canal, herdr=herdr):
+                        salida = json.loads(self.ejecutar(entrada).stdout.decode("utf-8"))
                         self.assertEqual(salida["permissionDecision"], "deny")
 
-    def test_permite_el_mensaje_de_espera_a_un_rol_desactivado(self):
+    def test_should_allow_the_wait_message_to_a_disabled_role_when_role_is_disabled(self):
         self.herdr(True, roles={"revisor": False})
         self.assertEqual(self.enviar(f'hc send revisor "{self.mensaje_de_espera()}"'), 0)
 
-    def test_un_rol_desactivado_no_afecta_a_los_activos(self):
+    def test_should_not_affect_active_roles_when_one_role_is_disabled(self):
         self.herdr(False, roles={"revisor": False, "arquitecto": True})
         for canal, entrada in self.delegaciones("arquitecto").items():
             with self.subTest(canal):
                 self.assertEqual(self.ejecutar(entrada).returncode, 0)
 
-    def test_sin_pruebas_unitarias_permite_implementar_sin_evidencia(self):
+    def test_should_allow_implementing_without_evidence_when_unit_tests_role_is_disabled(self):
         self.herdr(False, roles={"pruebas-unitarias": False})
         for canal, entrada in self.delegaciones("desarrollador-angular").items():
             with self.subTest(canal):
                 self.assertEqual(self.ejecutar(entrada).returncode, 0)
 
-    def test_con_la_configuracion_de_roles_no_valida_bloquea_los_roles_de_la_fabrica(self):
-        for otros in ({"ux-designer": True}, {"roles": []}, {"roles": {"orquestador": False}},
-                      {"roles": {"inventado": False}}, {"roles": {"qa": 0}}):
+    def test_should_block_factory_roles_when_roles_config_is_invalid(self):
+        for otros in AJUSTES_INVALIDOS:
             self.herdr(False, **otros)
             for canal, entrada in self.delegaciones("revisor").items():
                 with self.subTest(canal, otros=otros):
-                    resultado = self.ejecutar(entrada)
-                    self.assertEqual(resultado.returncode, 2)
-                    self.assertIn("configuración de roles", resultado.stderr.decode("utf-8"))
-            with self.subTest("exentos", otros=otros):
-                for rol in ("orquestador", "general-purpose"):
+                    self.assertEqual(self.ejecutar(entrada).returncode, 2)
+
+    def test_should_explain_invalid_roles_config_when_blocking_factory_roles(self):
+        for otros in AJUSTES_INVALIDOS:
+            self.herdr(False, **otros)
+            for canal, entrada in self.delegaciones("revisor").items():
+                with self.subTest(canal, otros=otros):
+                    self.assertIn("configuración de roles", self.ejecutar(entrada).stderr.decode("utf-8"))
+
+    def test_should_exempt_orquestador_and_generic_agents_when_roles_config_is_invalid(self):
+        for otros in AJUSTES_INVALIDOS:
+            self.herdr(False, **otros)
+            for rol in ("orquestador", "general-purpose"):
+                with self.subTest(rol, otros=otros):
                     self.assertEqual(self.delegar(rol, "x"), 0)
+
+    def test_should_allow_wait_message_when_roles_config_is_invalid(self):
+        for otros in AJUSTES_INVALIDOS:
+            self.herdr(False, **otros)
+            with self.subTest(otros=otros):
                 self.assertEqual(self.enviar(f'hc send revisor "{self.mensaje_de_espera()}"'), 0)
 
-    def test_permite_entradas_ilegibles(self):
+    def test_should_allow_unreadable_input_when_input_is_not_parsable(self):
         for entrada in ("", "no es json", "[]", {}, {"toolArgs": "x"}):
             with self.subTest(entrada=entrada):
                 self.assertEqual(self.ejecutar(entrada).returncode, 0)
