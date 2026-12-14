@@ -7,7 +7,6 @@ Usa `<factory-root>\templates\project.json` y conserva todos los campos.
 | `name` | Sí | Identificador concreto |
 | `description` | No | Descripción |
 | `technologies` | No | Tecnologías |
-| `design-system` | No | Sistema opcional |
 | `specs` | No | Lista de especificaciones existentes; `[]` cuando no hay requisitos |
 | `path` | Sí | Ruta desde la raíz |
 | `active` | Sí | `false` por defecto |

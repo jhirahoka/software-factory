@@ -102,7 +102,7 @@ class ValidarProyectosTest(unittest.TestCase):
             "ninguno activo": [proyecto(), proyecto(name="otro")],
             "uno activo": [proyecto(active=True), proyecto()],
             "nombres duplicados": [proyecto(), proyecto()],
-            "opcionales sin validar": [proyecto(description=1, technologies="x", **{"design-system": None})],
+            "opcionales sin validar": [proyecto(description=1, technologies="x")],
             "specs vacío": [proyecto(specs=[])],
             "spec existente": con_spec(),
             "fase leída del README": con_spec(state="Fase inventada"),
