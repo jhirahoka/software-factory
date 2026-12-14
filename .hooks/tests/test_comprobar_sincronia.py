@@ -50,38 +50,6 @@ class SincroniaTest(unittest.TestCase):
         resultado = self.ejecutar(entrada)
         self.assertEqual((resultado.returncode, resultado.stdout, resultado.stderr), (0, b"", b""))
 
-    def assert_avisa_a_claude(self, entrada) -> None:
-        resultado = self.ejecutar(entrada)
-        self.assertEqual(resultado.returncode, 2)
-        self.assertIn(ENLACE_ROTO, resultado.stderr.decode("utf-8"))
-
-    def test_avisa_a_claude_al_editar_una_ruta_vigilada(self):
-        self.romper()
-        for relativa in VIGILADAS:
-            for ruta in (relativa, str(self.raiz / relativa)):
-                with self.subTest(ruta):
-                    self.assert_avisa_a_claude(self.claude(ruta))
-
-    def test_resuelve_la_ruta_relativa_contra_cwd(self):
-        self.romper()
-        self.assert_avisa_a_claude(self.claude("nueva.md", self.raiz / "guides"))
-
-    def test_avisa_a_copilot_con_un_unico_objeto_json(self):
-        self.romper()
-        for entrada in self.copilot(str(self.raiz / "README.md")):
-            with self.subTest(type(entrada["toolArgs"]).__name__):
-                resultado = self.ejecutar(entrada)
-                self.assertEqual(resultado.returncode, 0)
-                salida = json.loads(resultado.stdout.decode("utf-8"))
-                self.assertEqual(list(salida), ["additionalContext"])
-                self.assertIn(ENLACE_ROTO, salida["additionalContext"])
-
-    def test_calla_sin_problemas(self):
-        ruta = str(self.raiz / "README.md")
-        for entrada in (self.claude(ruta), *self.copilot(ruta)):
-            with self.subTest(entrada=entrada):
-                self.assert_silencio(entrada)
-
     def crear_agente(self) -> Path:
         agente = self.raiz / ".agents" / "nuevo.agent.md"
         agente.parent.mkdir(exist_ok=True)
@@ -89,32 +57,100 @@ class SincroniaTest(unittest.TestCase):
         (self.raiz / "README.md").write_text("# Fábrica\n\n## Agentes\n\n| `nuevo` | x |\n", encoding="utf-8")
         return agente
 
-    def test_regenera_los_adaptadores_al_editar_un_agente(self):
-        agente = self.crear_agente()
-        adaptadores = (".claude/agents/nuevo.md", ".github/agents/nuevo.agent.md")
-        self.assert_silencio(self.claude(str(agente)))
-        for relativa in adaptadores:
-            self.assertIn("Regla.", (self.raiz / relativa).read_text(encoding="utf-8"))
-        agente.write_text(agente.read_text(encoding="utf-8") + "Otra regla.\n", encoding="utf-8")
-        self.assert_silencio(self.copilot(str(agente))[0])
-        for relativa in adaptadores:
-            self.assertIn("Otra regla.", (self.raiz / relativa).read_text(encoding="utf-8"))
+    def test_should_return_code_2_when_claude_edits_a_watched_path_with_a_broken_link(self):
+        self.romper()
+        for relativa in VIGILADAS:
+            for ruta in (relativa, str(self.raiz / relativa)):
+                with self.subTest(ruta):
+                    self.assertEqual(self.ejecutar(self.claude(ruta)).returncode, 2)
 
-    def test_regenera_los_adaptadores_al_crear_un_skill(self):
+    def test_should_report_the_broken_link_in_stderr_when_claude_edits_a_watched_path(self):
+        self.romper()
+        for relativa in VIGILADAS:
+            for ruta in (relativa, str(self.raiz / relativa)):
+                with self.subTest(ruta):
+                    self.assertIn(ENLACE_ROTO, self.ejecutar(self.claude(ruta)).stderr.decode("utf-8"))
+
+    def test_should_resolve_relative_path_against_cwd_when_edited_path_is_relative(self):
+        self.romper()
+        self.assertEqual(self.ejecutar(self.claude("nueva.md", self.raiz / "guides")).returncode, 2)
+
+    def test_should_report_broken_link_in_stderr_when_relative_path_is_edited(self):
+        self.romper()
+        salida = self.ejecutar(self.claude("nueva.md", self.raiz / "guides")).stderr.decode("utf-8")
+        self.assertIn(ENLACE_ROTO, salida)
+
+    def test_should_return_code_0_when_copilot_edits_a_watched_path_with_a_broken_link(self):
+        self.romper()
+        for entrada in self.copilot(str(self.raiz / "README.md")):
+            with self.subTest(type(entrada["toolArgs"]).__name__):
+                self.assertEqual(self.ejecutar(entrada).returncode, 0)
+
+    def test_should_print_a_single_json_object_when_copilot_gets_a_warning(self):
+        self.romper()
+        for entrada in self.copilot(str(self.raiz / "README.md")):
+            with self.subTest(type(entrada["toolArgs"]).__name__):
+                salida = json.loads(self.ejecutar(entrada).stdout.decode("utf-8"))
+                self.assertEqual(list(salida), ["additionalContext"])
+
+    def test_should_include_the_broken_link_in_additional_context_when_copilot_gets_a_warning(self):
+        self.romper()
+        for entrada in self.copilot(str(self.raiz / "README.md")):
+            with self.subTest(type(entrada["toolArgs"]).__name__):
+                salida = json.loads(self.ejecutar(entrada).stdout.decode("utf-8"))
+                self.assertIn(ENLACE_ROTO, salida["additionalContext"])
+
+    def test_should_stay_silent_when_there_are_no_problems(self):
+        ruta = str(self.raiz / "README.md")
+        for entrada in (self.claude(ruta), *self.copilot(ruta)):
+            with self.subTest(entrada=entrada):
+                self.assert_silencio(entrada)
+
+    def test_should_regenerate_adapters_when_an_agent_is_edited(self):
+        agente = self.crear_agente()
+        self.ejecutar(self.claude(str(agente)))
+        for relativa in (".claude/agents/nuevo.md", ".github/agents/nuevo.agent.md"):
+            with self.subTest(relativa):
+                self.assertIn("Regla.", (self.raiz / relativa).read_text(encoding="utf-8"))
+
+    def test_should_stay_silent_when_an_agent_is_edited_and_adapters_are_regenerated(self):
+        agente = self.crear_agente()
+        self.assert_silencio(self.claude(str(agente)))
+
+    def test_should_stay_silent_when_copilot_edits_an_agent_and_adapters_are_regenerated(self):
+        agente = self.crear_agente()
+        self.assert_silencio(self.copilot(str(agente))[0])
+
+    def test_should_regenerate_adapters_when_an_agent_content_changes(self):
+        agente = self.crear_agente()
+        self.ejecutar(self.claude(str(agente)))
+        agente.write_text(agente.read_text(encoding="utf-8") + "Otra regla.\n", encoding="utf-8")
+        self.ejecutar(self.copilot(str(agente))[0])
+        for relativa in (".claude/agents/nuevo.md", ".github/agents/nuevo.agent.md"):
+            with self.subTest(relativa):
+                self.assertIn("Otra regla.", (self.raiz / relativa).read_text(encoding="utf-8"))
+
+    def test_should_regenerate_skill_adapter_when_a_skill_is_created(self):
         skill = self.raiz / ".agents" / "skills" / "otro" / "SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.write_text("---\nname: otro\ndescription: d\n---\n", encoding="utf-8")
         self.ejecutar(self.claude(str(skill)))
         self.assertTrue((self.raiz / ".claude" / "skills" / "otro" / "SKILL.md").exists())
 
-    def test_no_regenera_al_editar_la_documentacion(self):
+    def test_should_return_code_2_when_documentation_is_edited_and_an_adapter_is_missing(self):
         self.crear_agente()
-        resultado = self.ejecutar(self.claude(str(self.raiz / "README.md")))
-        self.assertEqual(resultado.returncode, 2)
-        self.assertIn("falta adaptador", resultado.stderr.decode("utf-8"))
+        self.assertEqual(self.ejecutar(self.claude(str(self.raiz / "README.md"))).returncode, 2)
+
+    def test_should_report_missing_adapter_when_documentation_is_edited(self):
+        self.crear_agente()
+        self.assertIn("falta adaptador", self.ejecutar(self.claude(str(self.raiz / "README.md"))).stderr.decode("utf-8"))
+
+    def test_should_not_regenerate_adapters_when_documentation_is_edited(self):
+        self.crear_agente()
+        self.ejecutar(self.claude(str(self.raiz / "README.md")))
         self.assertFalse((self.raiz / ".claude" / "agents" / "nuevo.md").exists())
 
-    def test_ignora_las_rutas_no_vigiladas(self):
+    def test_should_ignore_unwatched_paths_when_edited(self):
         self.romper()
         for ruta in ("roto.md", "AGENTS.md", "docs/README.md", ".agents-notas.md", "guides.md",
                      ".claude/settings.json", ".agents/../otro.md"):
@@ -122,7 +158,7 @@ class SincroniaTest(unittest.TestCase):
                 with self.subTest(entrada=entrada):
                     self.assert_silencio(entrada)
 
-    def test_ignora_las_rutas_de_fuera_de_la_fabrica(self):
+    def test_should_ignore_paths_outside_the_factory_when_edited(self):
         self.romper()
         otro = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, otro)
@@ -130,7 +166,7 @@ class SincroniaTest(unittest.TestCase):
             with self.subTest(relativa):
                 self.assert_silencio(self.claude(str(otro / relativa), otro))
 
-    def test_ignora_las_entradas_ilegibles_o_sin_ruta(self):
+    def test_should_stay_silent_when_input_is_unreadable_or_has_no_path(self):
         self.romper()
         for entrada in ILEGIBLES:
             with self.subTest(entrada=entrada):
