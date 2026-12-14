@@ -199,7 +199,7 @@ class ComandoClaudeTest(unittest.TestCase):
         return codigos
 
     def entorno(self, **extra) -> dict:
-        return {**{k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}, **extra}
+        return {**{k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "FACTORY_ROL")}, **extra}
 
     def test_sin_la_variable_no_bloquea_una_edicion_normal(self):
         codigos = self.ejecutar_comandos("AGENTS.md", RAIZ, self.entorno())

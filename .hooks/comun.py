@@ -21,6 +21,11 @@ def normalizar(ruta: str) -> str:
     return os.path.normcase(os.path.realpath(ruta))
 
 
+def rol_de(datos: dict) -> str | None:
+    """Rol del agente: el de la entrada (subagente) o, en una pestaña, el de `FACTORY_ROL`."""
+    return datos.get("agent_type") or datos.get("agentType") or os.environ.get("FACTORY_ROL")
+
+
 def roles_de_fabrica(raiz: Path) -> frozenset[str]:
     """Nombres de los roles definidos en `raiz/.agents/*.agent.md`, sin el sufijo `.agent.md`."""
     return frozenset(a.name.removesuffix(".agent.md") for a in (raiz / ".agents").glob("*.agent.md"))
@@ -54,36 +59,74 @@ def roles_desactivados(raiz: Path) -> tuple[frozenset[str] | None, str | None]:
     return frozenset(rol for rol, activo in roles.items() if not activo), None
 
 
-def rutas_de_parche(parche: str) -> list[str]:
-    """Rutas de las cabeceras. Dentro de un `Update File`, una línea sangrada es contexto."""
-    rutas, actualizando = [], False
+def operaciones_de_parche(parche: str) -> list[tuple[str, str]]:
+    """Cabeceras del parche como (tipo, ruta). Dentro de un `Update File`, una línea sangrada es contexto."""
+    operaciones, actualizando = [], False
     for linea in parche.splitlines():
         cabecera = CABECERA_PARCHE.match(linea if actualizando else linea.lstrip())
         if cabecera:
             tipo, ruta = cabecera.groups()
-            rutas.append(ruta)
+            operaciones.append((tipo, ruta))
             actualizando = tipo in ("Update File", "Move to")
-    return rutas
+    return operaciones
 
 
-def rutas_de(datos: dict) -> list[str]:
-    """Rutas que toca la edición: la del argumento o todas las de un `apply_patch`."""
+def rutas_de_parche(parche: str) -> list[str]:
+    return [ruta for _, ruta in operaciones_de_parche(parche)]
+
+
+def _argumentos(datos: dict) -> dict | None:
+    """Argumentos de la herramienta como objeto; un texto suelto se toma como parche."""
     argumentos = datos.get("tool_input") or datos.get("toolArgs")
     if isinstance(argumentos, str) and not INICIO_PARCHE.match(argumentos):
         argumentos = json.loads(argumentos)
     if isinstance(argumentos, str):
-        argumentos = {"patch": argumentos}
-    if not isinstance(argumentos, dict):
-        return []
+        return {"patch": argumentos}
+    return argumentos if isinstance(argumentos, dict) else None
+
+
+def _ruta_normal(argumentos: dict) -> str | None:
     ruta = argumentos.get("file_path") or argumentos.get("filePath") or argumentos.get("path")
-    if isinstance(ruta, str) and ruta:
-        # Una escritura normal: su contenido no se interpreta aunque parezca un parche.
-        rutas = [ruta]
-    else:
-        parches = (v for v in argumentos.values() if isinstance(v, str) and INICIO_PARCHE.match(v))
-        rutas = [r for parche in parches for r in rutas_de_parche(parche)]
+    return ruta if isinstance(ruta, str) and ruta else None
+
+
+def _parches(argumentos: dict) -> list[str]:
+    return [v for v in argumentos.values() if isinstance(v, str) and INICIO_PARCHE.match(v)]
+
+
+def _absolutas(datos: dict, rutas: list[str]) -> list[str]:
     cwd = datos.get("cwd") or os.getcwd()
     return [os.path.join(cwd, r.strip().replace("\\", "/")) for r in rutas]
+
+
+def rutas_de(datos: dict) -> list[str]:
+    """Rutas que toca la edición: la del argumento o todas las de un `apply_patch`."""
+    argumentos = _argumentos(datos)
+    if argumentos is None:
+        return []
+    ruta = _ruta_normal(argumentos)
+    if ruta:
+        # Una escritura normal: su contenido no se interpreta aunque parezca un parche.
+        return _absolutas(datos, [ruta])
+    return _absolutas(datos, [r for parche in _parches(argumentos) for r in rutas_de_parche(parche)])
+
+
+def rutas_destructivas_de(datos: dict) -> list[str]:
+    """Rutas que la edición borra o mueve. Una escritura normal no borra nada.
+
+    En un parche cuentan `Delete File`, `Move to` y el origen de un `Update File` que se mueve.
+    """
+    argumentos = _argumentos(datos)
+    if argumentos is None or _ruta_normal(argumentos):
+        return []
+    rutas = []
+    for parche in _parches(argumentos):
+        operaciones = operaciones_de_parche(parche)
+        for indice, (tipo, ruta) in enumerate(operaciones):
+            siguiente = operaciones[indice + 1][0] if indice + 1 < len(operaciones) else None
+            if tipo in ("Delete File", "Move to") or (tipo == "Update File" and siguiente == "Move to"):
+                rutas.append(ruta)
+    return _absolutas(datos, rutas)
 
 
 def leer_entrada() -> tuple[dict, list[str]]:
