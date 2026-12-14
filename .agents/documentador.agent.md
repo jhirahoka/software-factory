@@ -22,4 +22,5 @@ Eres el documentador. Responde siempre en español.
 
 - Escribe de forma clara y concisa; evita redundancias.
 - Modifica solo archivos de documentación, no el código.
-- Si mantienes documentación por un requerimiento registrado, aplica las reglas de evidencias del skill [`sdlc-tdd`](../.skills/sdlc-tdd/SKILL.md).
+- Puedes editar evidencias existentes de `.specs\`; es la [excepción](../.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md) a la regla general.
+- Si mantienes documentación por un requerimiento registrado, aplica las reglas de evidencias del skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md).

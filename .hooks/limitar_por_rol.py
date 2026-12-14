@@ -7,13 +7,12 @@ Solo reconoce los comandos de la lista; no detecta otras escrituras por shell ni
 """
 
 import json
-import os
 import re
 import sys
 
 sys.dont_write_bytecode = True
 
-from comun import INICIO, RAIZ, VALOR, leer_entrada  # noqa: E402
+from comun import INICIO, RAIZ, VALOR, leer_entrada, rol_de  # noqa: E402
 
 EDICION = {"edit", "write", "notebookedit", "create", "apply_patch"}
 SHELL = {"bash", "powershell"}
@@ -38,7 +37,7 @@ ESCRITURA = re.compile(
 
 
 def motivo_de_bloqueo(datos: dict) -> str | None:
-    rol = datos.get("agent_type") or datos.get("agentType") or os.environ.get("FACTORY_ROL")
+    rol = rol_de(datos)
     roles = {p.name.removesuffix(".agent.md") for p in (RAIZ / ".agents").glob("*.agent.md")}
     if rol not in roles - {"devops", "orquestador"}:
         return None

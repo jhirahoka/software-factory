@@ -5,5 +5,5 @@ description: Mantenimiento de la propia fábrica (agentes, skills, guías, instr
 
 # mantenimiento-fabrica
 
-Carga y sigue el skill portable en [../../../.skills/mantenimiento-fabrica/SKILL.md](../../../.skills/mantenimiento-fabrica/SKILL.md).
+Carga y sigue el skill portable en [../../../.agents/skills/mantenimiento-fabrica/SKILL.md](../../../.agents/skills/mantenimiento-fabrica/SKILL.md).
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.

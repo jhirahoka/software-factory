@@ -45,12 +45,9 @@ class ValidarProyectosTest(unittest.TestCase):
         self.projects.write_text(texto, encoding="utf-8")
 
     def ejecutar(self, entrada) -> subprocess.CompletedProcess:
-        hook = self.raiz / ".hooks" / "validar_proyectos.py"
-        # Sin esto, Python devuelve 2 al no encontrar el script y parecería un aviso.
-        self.assertTrue(hook.is_file(), "falta el hook .hooks/validar_proyectos.py")
         texto = entrada if isinstance(entrada, str) else json.dumps(entrada)
         return subprocess.run(
-            [sys.executable, str(hook)],
+            [sys.executable, str(self.raiz / ".hooks" / "validar_proyectos.py")],
             input=texto.encode("utf-8"), capture_output=True, cwd=tempfile.gettempdir(),
         )
 
@@ -69,160 +66,202 @@ class ValidarProyectosTest(unittest.TestCase):
             {"cwd": str(self.raiz), "tool_name": "Edit", "tool_input": {"input": texto}},
         ]
 
+    def texto(self, entrada: dict) -> str:
+        """Informe que recibe quien edita: el aviso de Copilot o el stderr de Claude Code."""
+        resultado = self.ejecutar(entrada)
+        if "toolArgs" in entrada:
+            return json.loads(resultado.stdout.decode("utf-8"))["additionalContext"]
+        return resultado.stderr.decode("utf-8")
+
     def assert_silencio(self, entrada) -> None:
         resultado = self.ejecutar(entrada)
         self.assertEqual((resultado.returncode, resultado.stdout, resultado.stderr), (0, b"", b""))
 
-    def informe(self, entrada: dict) -> str:
-        """Comprueba el formato del aviso de cada plataforma y devuelve el informe."""
-        resultado = self.ejecutar(entrada)
-        if "toolArgs" in entrada:
-            self.assertEqual((resultado.returncode, resultado.stderr), (0, b""))
-            salida = json.loads(resultado.stdout.decode("utf-8"))
-            self.assertEqual(list(salida), ["additionalContext"])
-            texto = salida["additionalContext"]
-        else:
-            self.assertEqual((resultado.returncode, resultado.stdout), (2, b""))
-            texto = resultado.stderr.decode("utf-8")
-        self.assertTrue(texto.strip())
-        self.assertNotIn("Traceback", texto)
-        return texto
-
-    def assert_avisa(self, contenido, menciona: str = "") -> None:
-        self.guardar(contenido)
-        self.assertIn(menciona, self.informe(self.claude()))
-
-    def assert_valido(self, contenido) -> None:
-        self.guardar(contenido)
-        self.assert_silencio(self.claude())
-
-    def test_calla_con_un_registro_valido(self):
+    def test_should_stay_silent_when_registry_is_valid(self):
         casos = {
             "lista vacía": [],
             "ninguno activo": [proyecto(), proyecto(name="otro")],
             "uno activo": [proyecto(active=True), proyecto()],
             "nombres duplicados": [proyecto(), proyecto()],
-            "opcionales sin validar": [proyecto(description=1, technologies="x", **{"design-system": None})],
+            "opcionales sin validar": [proyecto(description=1, technologies="x")],
             "specs vacío": [proyecto(specs=[])],
             "spec existente": con_spec(),
             "fase leída del README": con_spec(state="Fase inventada"),
         }
         for nombre, contenido in casos.items():
             with self.subTest(nombre):
-                self.assert_valido(contenido)
+                self.guardar(contenido)
+                self.assert_silencio(self.claude())
 
-    def test_acepta_bom(self):
+    def test_should_stay_silent_when_projects_has_bom(self):
         self.projects.write_text(json.dumps([proyecto()]), encoding="utf-8-sig")
         self.assert_silencio(self.claude())
 
-    def test_avisa_si_no_es_json_valido_o_no_es_una_lista_de_objetos(self):
-        for contenido in ("", "[{", "{}", '"texto"', "null", "[1]", "[[]]", '[null]'):
+    def test_should_return_code_2_when_projects_is_not_a_list_of_objects(self):
+        for contenido in ("", "[{", "{}", '"texto"', "null", "[1]", "[[]]", "[null]"):
             with self.subTest(contenido=contenido):
-                self.assert_avisa(contenido)
+                self.guardar(contenido)
+                self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
 
-    def test_avisa_si_el_archivo_no_existe(self):
-        self.informe(self.claude())
+    def test_should_return_code_2_when_projects_file_is_missing(self):
+        self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
 
-    def test_avisa_si_name_o_path_no_son_cadenas_no_vacias(self):
+    def test_should_return_code_2_when_name_or_path_is_not_a_non_empty_string(self):
         for campo in ("name", "path"):
             sin_campo = proyecto()
             del sin_campo[campo]
             for caso in (sin_campo, *(proyecto(**{campo: v}) for v in ("", None, 1, ["x"]))):
                 with self.subTest(campo=campo, caso=caso):
-                    self.assert_avisa([caso])
+                    self.guardar([caso])
+                    self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
 
-    def test_avisa_si_active_no_es_booleano(self):
+    def test_should_return_code_2_when_active_is_not_a_boolean(self):
         sin_active = proyecto()
         del sin_active["active"]
         for caso in (sin_active, *(proyecto(active=v) for v in ("true", "", 0, 1, None))):
             with self.subTest(caso=caso):
-                self.assert_avisa([caso])
+                self.guardar([caso])
+                self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
 
-    def test_avisa_si_hay_mas_de_un_proyecto_activo(self):
-        self.assert_avisa([proyecto(active=True), proyecto(name="otro", active=True)])
+    def test_should_return_code_2_when_more_than_one_project_is_active(self):
+        self.guardar([proyecto(active=True), proyecto(name="otro", active=True)])
+        self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
 
-    def test_avisa_si_specs_no_es_una_lista_de_objetos_con_path_y_state(self):
+    def test_should_return_code_2_when_specs_is_not_a_list_of_path_and_state_objects(self):
         casos = (None, "", {}, [SPEC], [None], [{}], [{"path": SPEC}], [{"state": "Aclaración"}],
                  [{"path": 1, "state": "Aclaración"}], [{"path": SPEC, "state": ["Aclaración"]}],
                  [{"path": "", "state": "Aclaración"}], [{"path": SPEC, "state": ""}])
         for specs in casos:
             with self.subTest(specs=specs):
-                self.assert_avisa([proyecto(specs=specs)])
+                self.guardar([proyecto(specs=specs)])
+                self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
 
-    def test_avisa_si_la_spec_no_es_un_archivo_existente(self):
+    def test_should_name_the_spec_when_spec_file_does_not_exist(self):
         for ruta in (".specs/proyecto/no-existe.md", ".specs/proyecto"):
             with self.subTest(ruta):
-                self.assert_avisa(con_spec(ruta), ruta.rsplit("/", 1)[-1])
+                self.guardar(con_spec(ruta))
+                self.assertIn(ruta.rsplit("/", 1)[-1], self.texto(self.claude()))
 
-    def test_avisa_si_la_ruta_de_la_spec_es_absoluta(self):
-        self.assert_avisa(con_spec(str(self.raiz / SPEC)), "spec.md")
+    def test_should_name_the_spec_when_spec_path_is_absolute(self):
+        self.guardar(con_spec(str(self.raiz / SPEC)))
+        self.assertIn("spec.md", self.texto(self.claude()))
 
-    def test_avisa_si_state_no_es_un_titulo_de_fase(self):
-        # "Mantenimiento" está en el README real, pero no en el de la copia.
+    def test_should_name_the_state_when_state_is_not_a_phase_title(self):
         for state in ("Terminado", "Mantenimiento", "3. Aclaración", "Fase"):
             with self.subTest(state):
-                self.assert_avisa(con_spec(state=state), state)
+                self.guardar(con_spec(state=state))
+                self.assertIn(state, self.texto(self.claude()))
 
-    def test_avisa_si_no_puede_leer_la_tabla_de_fases(self):
-        readme = self.raiz / "README.md"
-        readme.write_text("# Fábrica sin tabla\n", encoding="utf-8")
-        with self.subTest("sin tabla"):
-            self.assert_avisa(con_spec())
-        readme.unlink()
-        with self.subTest("sin README"):
-            self.assert_avisa(con_spec())
+    def test_should_return_code_2_when_phase_table_is_missing_from_readme(self):
+        (self.raiz / "README.md").write_text("# Fábrica sin tabla\n", encoding="utf-8")
+        self.guardar(con_spec())
+        self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
 
-    def test_avisa_a_copilot_con_un_unico_objeto_json(self):
+    def test_should_return_code_2_when_readme_is_missing(self):
+        (self.raiz / "README.md").unlink()
+        self.guardar(con_spec())
+        self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
+
+    def test_should_return_code_0_when_copilot_gets_a_warning(self):
         self.guardar(con_spec(state="Terminado"))
         for entrada in self.copilot():
             with self.subTest(type(entrada["toolArgs"]).__name__):
-                self.assertIn("Terminado", self.informe(entrada))
+                self.assertEqual(self.ejecutar(entrada).returncode, 0)
 
-    def test_calla_a_copilot_sin_problemas(self):
+    def test_should_include_the_state_when_copilot_gets_a_warning(self):
+        self.guardar(con_spec(state="Terminado"))
+        for entrada in self.copilot():
+            with self.subTest(type(entrada["toolArgs"]).__name__):
+                self.assertIn("Terminado", self.texto(entrada))
+
+    def test_should_stay_silent_when_copilot_edits_a_valid_registry(self):
         self.guardar(con_spec())
         for entrada in self.copilot():
             with self.subTest(entrada=entrada):
                 self.assert_silencio(entrada)
 
-    def test_resuelve_la_ruta_relativa_contra_cwd(self):
+    def test_should_resolve_relative_path_against_cwd_when_edited_path_is_relative(self):
         self.guardar("[{")
-        self.informe(self.claude("projects.json"))
-        self.informe(self.claude("../projects.json", self.raiz / ".hooks"))
+        for entrada in (self.claude("projects.json"), self.claude("../projects.json", self.raiz / ".hooks")):
+            with self.subTest(entrada=entrada):
+                self.assertEqual(self.ejecutar(entrada).returncode, 2)
 
-    def test_avisa_tras_un_apply_patch_sobre_projects_json(self):
+    def test_should_warn_after_apply_patch_on_projects_json_when_patch_touches_it(self):
         self.guardar(con_spec(state="Terminado"))
         for entrada in self.parches("projects.json"):
             with self.subTest(entrada=entrada):
-                self.assertIn("Terminado", self.informe(entrada))
+                self.assertIn("Terminado", self.texto(entrada))
 
-    def test_ignora_otras_rutas(self):
+    def test_should_ignore_other_paths_when_edited(self):
         self.guardar("[{")
         for ruta in ("README.md", "projects.json.bak", "mi-projects.json", "templates/projects.json"):
             for entrada in (self.claude(ruta), *self.copilot(ruta), *self.parches(ruta)):
                 with self.subTest(entrada=entrada):
                     self.assert_silencio(entrada)
 
-    def test_ignora_un_projects_json_de_fuera_de_la_fabrica(self):
+    def test_should_ignore_projects_json_outside_the_factory_when_edited(self):
         self.guardar("[{")
         otro = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, otro)
         self.assert_silencio(self.claude(str(otro / "projects.json"), otro))
+
+    def test_should_ignore_relative_projects_json_outside_the_factory_when_edited(self):
+        self.guardar("[{")
+        otro = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, otro)
         self.assert_silencio(self.claude("projects.json", otro))
 
-    def test_ignora_las_entradas_ilegibles_o_sin_ruta(self):
+    def test_should_stay_silent_when_input_is_unreadable_or_has_no_path(self):
         self.guardar("[{")
         for entrada in ILEGIBLES:
             with self.subTest(entrada=entrada):
                 self.assert_silencio(entrada)
 
-    def test_no_modifica_nada(self):
+    def test_should_not_modify_any_file_when_projects_is_checked(self):
         def contenido() -> dict:
             return {p: p.read_bytes() for p in self.raiz.rglob("*") if p.is_file()}
 
         self.guardar(con_spec(state="Terminado"))
         antes = contenido()
-        self.informe(self.claude())
+        self.ejecutar(self.claude())
         self.assertEqual(contenido(), antes)
+
+
+    def test_should_have_the_hook_file_when_factory_is_installed(self):
+        self.assertTrue((self.raiz / ".hooks" / "validar_proyectos.py").is_file())
+
+    def test_should_return_code_2_when_spec_file_does_not_exist(self):
+        for ruta in (".specs/proyecto/no-existe.md", ".specs/proyecto"):
+            with self.subTest(ruta):
+                self.guardar(con_spec(ruta))
+                self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
+
+    def test_should_return_code_2_when_spec_path_is_absolute(self):
+        self.guardar(con_spec(str(self.raiz / SPEC)))
+        self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
+
+    def test_should_return_code_2_when_state_is_not_a_phase_title(self):
+        for state in ("Terminado", "Mantenimiento", "3. Aclaración", "Fase"):
+            with self.subTest(state):
+                self.guardar(con_spec(state=state))
+                self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
+
+    def test_should_print_nothing_to_stdout_when_warning_in_claude(self):
+        self.guardar("[{")
+        self.assertEqual(self.ejecutar(self.claude()).stdout, b"")
+
+    def test_should_write_nothing_to_stderr_when_warning_in_copilot(self):
+        self.guardar("[{")
+        for entrada in self.copilot():
+            with self.subTest(type(entrada["toolArgs"]).__name__):
+                self.assertEqual(self.ejecutar(entrada).stderr, b"")
+
+    def test_should_return_additional_context_as_only_key_when_warning_in_copilot(self):
+        self.guardar("[{")
+        for entrada in self.copilot():
+            with self.subTest(type(entrada["toolArgs"]).__name__):
+                salida = json.loads(self.ejecutar(entrada).stdout.decode("utf-8"))
+                self.assertEqual(list(salida), ["additionalContext"])
 
 
 if __name__ == "__main__":

@@ -1,11 +1,10 @@
 [
   {
-    "name": "nippi-design-system",
-    "description": "",
-    "technologies": [],
-    "design-system": "",
+    "name": "nippi",
+    "description": "Aplicación Angular del proyecto Nippi",
+    "technologies": ["Angular", "TypeScript", "RxJS", "Vitest"],
     "specs": [],
-    "path": "../projects/nippi-design-system",
-    "active": false
+    "path": "../../nippi",
+    "active": true
   }
 ]

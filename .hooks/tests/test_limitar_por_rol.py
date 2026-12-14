@@ -29,7 +29,7 @@ LECTURAS = (
     "git config --get user.name", "gh pr view 1", "python -m unittest", "ls .git/hooks", "digit add",
     "git tag --contains HEAD", "git tag --points-at HEAD", "git tag --sort=-creatordate", "git tag -n",
     "git tag -v v1", "git tag 2>/dev/null", "git apply --check x.patch", "git worktree list",
-    'grep -rn "git commit" README.md', "rg 'git push' .skills", 'echo "no hagas git add"',
+    'grep -rn "git commit" README.md', "rg 'git push' .agents/skills", 'echo "no hagas git add"',
 )
 
 
@@ -62,50 +62,59 @@ class LimitarPorRolTest(unittest.TestCase):
             entrada["agent_type"] = rol
         return self.ejecutar(entrada).returncode
 
-    def test_bloquea_las_escrituras_git_de_un_rol_distinto_de_devops_y_orquestador(self):
+    def test_should_block_git_writes_when_role_is_not_devops_or_orquestador(self):
         for comando in ESCRITURAS:
             with self.subTest(comando):
                 self.assertEqual(self.shell("qa", comando), 2)
 
-    def test_permite_las_lecturas_y_otros_comandos(self):
+    def test_should_allow_reads_and_other_commands_when_role_is_qa(self):
         for comando in LECTURAS:
             with self.subTest(comando):
                 self.assertEqual(self.shell("qa", comando), 0)
 
-    def test_bloquea_en_powershell_y_explica_el_motivo(self):
-        resultado = self.ejecutar(
-            {"agent_type": "qa", "tool_name": "PowerShell", "tool_input": {"command": "git push"}}
-        )
-        self.assertEqual(resultado.returncode, 2)
-        self.assertIn("devops", resultado.stderr.decode("utf-8"))
+    def test_should_block_git_push_in_powershell_when_role_is_qa(self):
+        entrada = {"agent_type": "qa", "tool_name": "PowerShell", "tool_input": {"command": "git push"}}
+        self.assertEqual(self.ejecutar(entrada).returncode, 2)
 
-    def test_permite_a_devops_el_orquestador_la_sesion_principal_y_los_agentes_genericos(self):
+    def test_should_name_devops_in_the_reason_when_blocking_a_powershell_write(self):
+        entrada = {"agent_type": "qa", "tool_name": "PowerShell", "tool_input": {"command": "git push"}}
+        self.assertIn("devops", self.ejecutar(entrada).stderr.decode("utf-8"))
+
+    def test_should_allow_git_writes_when_role_is_devops_orquestador_session_or_generic_agent(self):
         for rol in ("devops", "orquestador", None, "claude", "general-purpose", "fork"):
             with self.subTest(rol):
                 self.assertEqual(self.shell(rol, "git commit -m x"), 0)
 
-    def test_bloquea_las_ediciones_del_revisor(self):
+    def test_should_block_edits_when_role_is_revisor(self):
         for herramienta in ("Edit", "Write", "NotebookEdit"):
             with self.subTest(herramienta):
                 entrada = {"agent_type": "revisor", "tool_name": herramienta, "tool_input": {"file_path": "a.md"}}
-                resultado = self.ejecutar(entrada)
-                self.assertEqual(resultado.returncode, 2)
-                self.assertIn("solo lectura", resultado.stderr.decode("utf-8"))
+                self.assertEqual(self.ejecutar(entrada).returncode, 2)
 
-    def test_permite_al_orquestador_en_powershell_copilot_y_pestana(self):
+    def test_should_explain_read_only_when_blocking_an_edit_by_revisor(self):
+        for herramienta in ("Edit", "Write", "NotebookEdit"):
+            with self.subTest(herramienta):
+                entrada = {"agent_type": "revisor", "tool_name": herramienta, "tool_input": {"file_path": "a.md"}}
+                self.assertIn("solo lectura", self.ejecutar(entrada).stderr.decode("utf-8"))
+
+    def test_should_allow_orquestador_git_push_in_powershell_when_running_in_claude(self):
         self.assertEqual(self.shell("orquestador", "git push", "PowerShell"), 0)
+
+    def test_should_allow_orquestador_git_push_when_entry_is_copilot(self):
         copilot = {"agentType": "orquestador", "toolName": "powershell", "toolArgs": {"command": "git push"}}
         self.assertEqual(self.ejecutar(copilot).returncode, 0)
+
+    def test_should_allow_orquestador_git_push_when_tab_role_is_orquestador(self):
         pestana = {"toolName": "powershell", "toolArgs": {"command": "git push"}}
         self.assertEqual(self.ejecutar(pestana, "orquestador").returncode, 0)
 
-    def test_permite_las_ediciones_de_otros_roles(self):
+    def test_should_allow_edits_when_role_is_qa_devops_or_session(self):
         for rol in ("qa", "devops", None):
             with self.subTest(rol):
                 entrada = {"agent_type": rol, "tool_name": "Write", "tool_input": {"file_path": "a.md"}}
                 self.assertEqual(self.ejecutar(entrada).returncode, 0)
 
-    def test_bloquea_la_entrada_de_copilot(self):
+    def test_should_block_copilot_writes_when_role_is_revisor(self):
         casos = (
             ("powershell", {"command": "git commit --dry-run"}),
             ("bash", json.dumps({"command": "git push"})),
@@ -118,28 +127,35 @@ class LimitarPorRolTest(unittest.TestCase):
                 entrada = {"agentType": "revisor", "toolName": herramienta, "toolArgs": argumentos}
                 self.assertEqual(self.ejecutar(entrada).returncode, 2)
 
-    def test_permite_las_lecturas_de_copilot(self):
+    def test_should_allow_copilot_reads_when_role_is_revisor(self):
         for herramienta, argumentos in (("view", {"path": "a.md"}), ("powershell", {"command": "git status"})):
             with self.subTest(herramienta):
                 entrada = {"agentType": "revisor", "toolName": herramienta, "toolArgs": argumentos}
                 self.assertEqual(self.ejecutar(entrada).returncode, 0)
 
-    def test_limita_la_pestana_de_copilot_por_su_variable_de_entorno(self):
+    def test_should_block_git_write_when_copilot_tab_role_is_qa(self):
         escritura = {"toolName": "powershell", "toolArgs": {"command": "git add ."}}
-        edicion = {"toolName": "edit", "toolArgs": {"path": "a.md"}}
         self.assertEqual(self.ejecutar(escritura, "qa").returncode, 2)
-        self.assertEqual(self.ejecutar(edicion, "revisor").returncode, 2)
-        for rol in ("devops", "inventado"):
-            with self.subTest(rol=rol):
-                self.assertEqual(self.ejecutar(escritura, rol).returncode, 0)
 
-    def test_el_rol_de_la_entrada_prevalece_sobre_el_de_la_pestana(self):
+    def test_should_block_edit_when_copilot_tab_role_is_revisor(self):
+        edicion = {"toolName": "edit", "toolArgs": {"path": "a.md"}}
+        self.assertEqual(self.ejecutar(edicion, "revisor").returncode, 2)
+
+    def test_should_allow_git_write_when_copilot_tab_role_is_devops(self):
+        escritura = {"toolName": "powershell", "toolArgs": {"command": "git add ."}}
+        self.assertEqual(self.ejecutar(escritura, "devops").returncode, 0)
+
+    def test_should_allow_git_write_when_copilot_tab_role_is_not_a_factory_role(self):
+        escritura = {"toolName": "powershell", "toolArgs": {"command": "git add ."}}
+        self.assertEqual(self.ejecutar(escritura, "inventado").returncode, 0)
+
+    def test_should_use_input_role_over_tab_role_when_both_are_set(self):
         for rol_de_pestana, rol, codigo in (("qa", "devops", 0), ("devops", "qa", 2)):
             with self.subTest(pestana=rol_de_pestana, rol=rol):
                 entrada = {"agentType": rol, "toolName": "bash", "toolArgs": {"command": "git push"}}
                 self.assertEqual(self.ejecutar(entrada, rol_de_pestana).returncode, codigo)
 
-    def test_permite_entradas_ilegibles_o_sin_comando(self):
+    def test_should_allow_unreadable_input_when_no_command_is_found(self):
         for entrada in ("", "no es json", "[]", {"agent_type": "qa"}, {"agentType": "qa", "toolArgs": "x"},
                         {"agent_type": "qa", "tool_name": "Bash", "tool_input": {}}):
             with self.subTest(entrada=entrada):

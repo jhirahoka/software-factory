@@ -1,7 +1,7 @@
 """Hook posterior a editar: verifica la sincronía de la fábrica y avisa al agente.
 
-Solo actúa tras cambiar `README.md`, `settings.json`, `.agents/`, `.skills/` o `guides/`. Tras cambiar una
-fuente (`settings.json`, `.agents/` o `.skills/`) regenera antes los adaptadores. Si quedan problemas,
+Solo actúa tras cambiar `README.md`, `settings.json`, `.agents/` o `guides/`. Tras cambiar una
+fuente (`settings.json` o `.agents/`) regenera antes los adaptadores. Si quedan problemas,
 los devuelve con `comun.avisar`.
 """
 
@@ -14,9 +14,9 @@ sys.dont_write_bytecode = True
 from comun import RAIZ, avisar, leer_entrada, normalizar  # noqa: E402
 
 # Las fuentes de los adaptadores se regeneran; la documentación solo se comprueba.
-FUENTES = (("settings.json",), (".agents", ".skills"))
+FUENTES = (("settings.json",), (".agents",))
 DOCUMENTOS = (("README.md",), ("guides",))
-VERIFICADOR = ".skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
+VERIFICADOR = ".agents/skills/mantenimiento-fabrica/scripts/verificar_sincronia.py"
 
 
 def esta_en(ruta: str, grupo: tuple) -> bool:

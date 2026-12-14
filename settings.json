@@ -1,7 +1,7 @@
 {
   "herdr": {
-    "enabled": false,
-    "defaults": { "cli": "copilot" },
+    "enabled": true,
+    "defaults": { "cli": "claude" },
     "roles": {}
   },
   "claude": {

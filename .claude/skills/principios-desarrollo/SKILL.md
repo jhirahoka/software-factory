@@ -5,5 +5,5 @@ description: "Principios transversales de arquitectura y calidad: Clean Architec
 
 # principios-desarrollo
 
-Carga y sigue el skill portable en [../../../.skills/principios-desarrollo/SKILL.md](../../../.skills/principios-desarrollo/SKILL.md).
+Carga y sigue el skill portable en [../../../.agents/skills/principios-desarrollo/SKILL.md](../../../.agents/skills/principios-desarrollo/SKILL.md).
 Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una version independiente.

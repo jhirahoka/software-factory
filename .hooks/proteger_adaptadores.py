@@ -13,8 +13,8 @@ from comun import RAIZ, bloquear_si, normalizar  # noqa: E402
 
 PROTEGIDAS = (".claude/agents", ".claude/skills", ".github/agents", ".github/skills")
 MOTIVO = (
-    "Bloqueado: es un adaptador generado. Edita su fuente en .agents/ o .skills/ y ejecuta "
-    "python .skills/mantenimiento-fabrica/scripts/verificar_sincronia.py --regenerar"
+    "Bloqueado: es un adaptador generado. Edita su fuente en .agents/ y ejecuta "
+    "python .agents/skills/mantenimiento-fabrica/scripts/verificar_sincronia.py --regenerar"
 )
 
 
