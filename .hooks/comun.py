@@ -59,7 +59,7 @@ def roles_desactivados(raiz: Path) -> tuple[frozenset[str] | None, str | None]:
     return frozenset(rol for rol, activo in roles.items() if not activo), None
 
 
-LIBRERIAS_DISENO = ("design-taste-frontend", "frontend-design", "web-design-guidelines", "awwwards-web-design", "impeccable")
+LIBRERIAS_DISENO = ("design-taste-frontend", "frontend-design", "web-design-guidelines", "awwwards-web-design", "ui-ux-pro-max", "impeccable")
 
 
 def libreria_diseno(raiz: Path) -> tuple[str | None, str | None]:

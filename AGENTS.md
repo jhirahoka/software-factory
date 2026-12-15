@@ -17,6 +17,7 @@ Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orde
 - Si un agente requerido no está disponible, informa el bloqueo en lugar de asumir su rol. Un [rol desactivado](README.md#roles-desactivados) no cuenta como no disponible: no le delegues y aplica a su fase lo que indica esa tabla. No copies las definiciones de agentes a los proyectos registrados.
 - Aplica el [skill de principios de desarrollo](.agents/skills/principios-desarrollo/SKILL.md) y corrige los incumplimientos antes de aprobar el cambio.
 - Para decidir la disponibilidad de Herdr y delegar, sigue [la guía operativa](guides/herdr-equipo.md); no dupliques sus pasos.
+- Evita crear shells en segundo plano siempre que sea posible: ejecuta los comandos en primer plano.
 - Cuando haya que preguntar al usuario, usa siempre `ask user` (la herramienta AskUserQuestion); nunca preguntes en texto plano. Los agentes delegados no preguntan directamente: informan la pregunta a quien los llamó, que la plantea con `ask user`.
 
 ### Trabajo directo

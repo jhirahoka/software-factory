@@ -1,10 +1,28 @@
 [
   {
+    "name": "blueline",
+    "description": "",
+    "technologies": [],
+    "specs": [
+      {
+        "path": ".specs/blueline/001-landing-blueline/spec.md",
+        "state": "Revisión"
+      }
+    ],
+    "path": "../projects/blueline",
+    "active": true
+  },
+  {
     "name": "nippi",
-    "description": "Aplicación Angular del proyecto Nippi",
-    "technologies": ["Angular", "TypeScript", "RxJS", "Vitest"],
+    "description": "Aplicación Angular de Nippi con una página de inicio provisional",
+    "technologies": [
+      "Angular",
+      "TypeScript",
+      "RxJS",
+      "Vitest"
+    ],
     "specs": [],
-    "path": "../../nippi",
+    "path": "../projects/nippi",
     "active": false
   }
 ]

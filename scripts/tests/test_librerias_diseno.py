@@ -14,7 +14,7 @@ sys.path.insert(0, str(RAIZ / ".agents/skills/mantenimiento-fabrica/scripts"))
 
 import verificar_sincronia  # noqa: E402
 
-LIBRERIAS = ("design-taste-frontend", "frontend-design", "web-design-guidelines", "awwwards-web-design", "impeccable")
+LIBRERIAS = ("design-taste-frontend", "frontend-design", "web-design-guidelines", "awwwards-web-design", "ui-ux-pro-max", "impeccable")
 IMPECCABLE_AGENTES = ("impeccable-documenter", "impeccable-finish-reviewer")
 
 

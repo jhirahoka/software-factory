@@ -13,7 +13,7 @@ sys.path.insert(0, str(HOOKS))
 
 import comun  # noqa: E402
 
-LIBRERIAS = ("design-taste-frontend", "frontend-design", "web-design-guidelines", "awwwards-web-design", "impeccable")
+LIBRERIAS = ("design-taste-frontend", "frontend-design", "web-design-guidelines", "awwwards-web-design", "ui-ux-pro-max", "impeccable")
 
 
 class LibreriaDisenoTest(unittest.TestCase):

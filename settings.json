@@ -9,7 +9,7 @@
       "orquestador": "sonnet",
       "analista-requisitos": "sonnet",
       "arquitecto": "opus",
-      "disenador-ui-ux": "sonnet",
+      "disenador-ui-ux": "opus",
       "pruebas-unitarias": "sonnet",
       "desarrollador-angular": "sonnet",
       "documentador-codigo": "haiku",
@@ -38,15 +38,15 @@
     "analista-requisitos": true,
     "arquitecto": true,
     "disenador-ui-ux": true,
-    "pruebas-unitarias": true,
+    "pruebas-unitarias": false,
     "desarrollador-angular": true,
-    "documentador-codigo": true,
+    "documentador-codigo": false,
     "documentador": true,
     "qa": true,
     "revisor": true,
     "devops": true
   },
   "design": {
-    "library": "ninguna"
+    "library": "ui-ux-pro-max"
   }
 }

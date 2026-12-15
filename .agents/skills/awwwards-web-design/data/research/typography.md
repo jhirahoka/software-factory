@@ -2,7 +2,7 @@
 
 Last updated: 2026-09-24
 
-Scope: which typefaces and foundries recent Awwwards winners actually ship, what the licences allow, the numbers (sizes, tracking, leading, measure) they set, and working recipes for the signature type moves. The house law ([deslop-law.md](../../../../../deslop-law.md)) outranks award-site habit. Where winners do something the law calls slop, this file says so and gives the crafted alternative.
+Scope: which typefaces and foundries recent Awwwards winners actually ship, what the licences allow, the numbers (sizes, tracking, leading, measure) they set, and working recipes for the signature type moves. The house law (`deslop-law.md`) outranks award-site habit. Where winners do something the law calls slop, this file says so and gives the crafted alternative.
 
 ## How this was gathered
 
