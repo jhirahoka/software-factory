@@ -6,5 +6,18 @@
     "specs": [],
     "path": "../../nippi",
     "active": false
+  },
+  {
+    "name": "awwwards-web-design-proto-design",
+    "description": "",
+    "technologies": [],
+    "specs": [
+      {
+        "path": ".specs/awwwards-web-design-proto-design/001-landing-blueline/spec.md",
+        "state": "Análisis de coherencia"
+      }
+    ],
+    "path": "../projects/awwwards-web-design-proto-design",
+    "active": true
   }
 ]
