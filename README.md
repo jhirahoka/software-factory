@@ -342,6 +342,8 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 Los commits, push y PR requieren solicitud y confirmación explícitas del usuario, con los datos que indica [Confirmaciones obligatorias](.agents/skills/flujos-git/references/confirmaciones.md). La excepción es el commit inicial de un repositorio nuevo, según [Proyectos registrados](#proyectos-registrados). No se reescribe el historial.
 
+Todo commit que cambie el comportamiento de la fábrica añade su entrada a [`CHANGELOG.md`](CHANGELOG.md) en `[Sin publicar]`. Un commit que cambie la versión pide además aprobación explícita del version bump, con la versión actual y la nueva. El commit de versión mueve `[Sin publicar]` a `[x.y.z]` con su fecha.
+
 Quien hace el commit, push o PR (la sesión principal, el orquestador o `devops`, según el [trabajo directo](AGENTS.md#trabajo-directo)) aplica estas reglas. Al solicitar `commit <nombre del proyecto>`, resuelve el proyecto en `projects.json` y usa su repositorio local. El procedimiento operativo detallado está en [Flujos Git](.agents/skills/flujos-git/SKILL.md).
 
 ## Proyectos registrados

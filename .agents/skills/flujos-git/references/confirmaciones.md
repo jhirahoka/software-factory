@@ -5,10 +5,15 @@ Commit, push y PR requieren solicitud y confirmación explícitas. La solicitud 
 | Operación | Datos |
 |---|---|
 | Commit posterior al inicial | Repositorio, archivos exactos y mensaje |
+| Version bump (dentro de un commit) | Versión actual y nueva, y la entrada de `CHANGELOG.md` que la acompaña |
 | Push | Remoto, rama y commits |
 | Pull request | Base, head, título y descripción |
 
 El commit inicial de un repositorio nuevo contiene solo `README.md` y usa `docs: add initial README`.
+
+Un commit que cambie la versión pide aprobación explícita del version bump, además de los archivos y el mensaje. Sin esa aprobación, el commit no incluye el cambio de versión.
+
+Todo commit que cambie el comportamiento de la fábrica añade su entrada a `CHANGELOG.md`, en `[Sin publicar]`, dentro del mismo commit. El commit de versión mueve esa sección a `[x.y.z]` con su fecha.
 
 ## Commit de proyecto registrado
 

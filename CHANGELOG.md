@@ -8,6 +8,7 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- docs(flujos-git): exigir la entrada en el changelog en cada commit que cambie la fábrica, y la aprobación explícita del version bump en los commits que cambien la versión.
 - feat(design): seleccionar una librería de diseño en `settings.json` (`deb009a`).
 - feat(specs): permitir a cualquier agente editar evidencias existentes (`60e7a76`).
 - feat(specs): hacer obligatoria la creación de evidencias por fase (`7e3d582`).
