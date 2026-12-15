@@ -20,6 +20,7 @@
 | 8. Implementación | `evidencias\implementacion*.md` | `desarrollador-angular` |
 | 8. Documentación | `evidencias\documentacion*.md` | `documentador-codigo` y/o `documentador`, según lo que documenten |
 | 9. Revisión | `evidencias\revision*.md` | El llamador, con el dictamen del `revisor` |
+| 9. Revisión de diseño (solo con `impeccable`) | `evidencias\revision-diseno*.md` | El llamador, con el dictamen de `impeccable-finish-reviewer` |
 | 9. QA | `evidencias\qa*.md` | `qa` |
 | 10. Despliegue (si lo hay) | `evidencias\despliegue*.md` | `devops` |
 | Commit del requerimiento | `evidencias\coste.md` | Quien prepara el commit, según [flujos Git](../../flujos-git/references/confirmaciones.md#reporte-de-coste-del-requerimiento) |

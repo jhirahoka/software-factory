@@ -13,6 +13,7 @@ Se aplica a la fábrica en sí, no a los proyectos registrados. El objetivo es q
 |---|---|---|
 | `.agents/*.agent.md` | Fuente portable de cada agente | A mano |
 | `.agents/skills/*/` | Fuente portable de cada skill | A mano, salvo los externos de `skills-lock.json` |
+| `.agents/skills/impeccable/agents/*.agent.md` | Fuente de los agentes de la librería `impeccable` (solo se adapta si es la elegida en `design.library`) | A mano; tras `npx impeccable update`, comprueba que siguen y repite la extracción de `.claude/agents/` |
 | `.claude/agents/`, `.claude/skills/`, `.github/agents/`, `.github/skills/` | Adaptadores de plataforma | Solo regenerándolos con el script |
 | `.hooks/` | Fuente portable de los hooks y sus pruebas | A mano |
 | `.claude/settings.json` (clave `hooks`), `.github/hooks/` | Configuración de hooks de cada plataforma | Solo regenerándola con el script |
@@ -27,7 +28,7 @@ Fuera de alcance: las evidencias de `.specs/` (el mantenimiento no las modifica)
 2. **Mantén el contenido conciso, organizado y sincronizado.** Revisa las fuentes según [criterios de contenido](references/criterios-contenido.md). Corrige primero las fuentes de `.agents/` y después el resto.
 3. **Elimina la duplicación** y conserva las responsabilidades y el flujo. Cada regla vive en un único lugar (su responsable o su skill) y los demás la enlazan. Al mover texto, comprueba que no cambie quién hace qué ni el orden SDLC/TDD; consulta [duplicación y responsabilidades](references/duplicacion-responsabilidades.md).
 4. **Usa tablas** para comparaciones, datos estructurados y estructuras repetitivas (listas de agentes, skills, opciones o ramas). Deja en prosa o listas las reglas y los pasos secuenciales.
-5. **Regenera los adaptadores** con `--regenerar` cuando cambie cualquier parte de un agente (su adaptador incluye la definición completa) o el nombre o la descripción de un skill, cuando se añada una fuente o cuando cambien `claude.models` o `copilot.models` en `settings.json`. El hook de sincronía lo hace solo tras las ediciones de un agente, no tras las hechas a mano o por shell. No edites los adaptadores a mano. Borra los huérfanos solo cuando confirmes que su fuente se eliminó a propósito.
+5. **Regenera los adaptadores** con `--regenerar` cuando cambie cualquier parte de un agente (su adaptador incluye la definición completa) o el nombre o la descripción de un skill, cuando se añada una fuente, cuando cambien `claude.models`, `copilot.models` o `design.library` en `settings.json`. El hook de sincronía lo hace solo tras las ediciones de un agente, no tras las hechas a mano o por shell. No edites los adaptadores a mano. Borra los huérfanos solo cuando confirmes que su fuente se eliminó a propósito.
 6. **Vuelve a ejecutar el script** hasta que informe «Sin problemas de sincronía».
 
 ## Límites

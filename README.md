@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.14:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.15:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -109,6 +109,18 @@ Las reglas, compuertas y diagramas de la fábrica que exigen un rol se aplican s
 
 La configuración no es válida si `roles` no es un objeto, incluye `orquestador` o un rol inexistente, o tiene un valor no booleano. En ese caso el contexto de inicio y `despertar_equipo.py` muestran el motivo, y la [compuerta de delegación](#hooks) bloquea los roles de la fábrica.
 
+### Librería de diseño
+
+`design.library` en `settings.json` elige la librería de diseño visual que `disenador-ui-ux` usa además de `diseno-frontend`. Solo puede haber una activa y, por defecto, es `ninguna`. Solo la elegida genera adaptadores en `.claude/` y `.github/`; las demás tienen su skill en `.agents/skills/`, pero no se cargan.
+
+```json
+"design": { "library": "impeccable" }
+```
+
+Valores: `ninguna`, `design-taste-frontend`, `frontend-design`, `web-design-guidelines`, `awwwards-web-design` e `impeccable`. Un valor desconocido se avisa al iniciar sesión y la sincronía no toca ningún adaptador.
+
+Tras cambiarla, regenera los adaptadores con `verificar_sincronia.py --regenerar` y abre una sesión nueva. Con `impeccable` se añaden cinco agentes (`impeccable-asset-producer`, `impeccable-documenter`, `impeccable-finish-reviewer`, `impeccable-manual-edit-applier` e `impeccable-motion-reviewer`). No son roles de la fábrica: no figuran en `roles` ni en la tabla de agentes. El flujo con cada fase está en [librería de diseño](.agents/skills/diseno-frontend/references/libreria-diseno.md).
+
 ### Medición de coste
 
 `python scripts/medir_coste.py` resume el consumo por agente, fase y modelo a partir de los registros locales de Claude Code (tokens) y Copilot (tokens y AIC). `--desde` y `--hasta` (`AAAA-MM-DD`, UTC) acotan el periodo, por ejemplo al de un requerimiento.
@@ -127,7 +139,7 @@ La configuración no es válida si `roles` no es un objeto, incluye `orquestador
 | 6. Análisis de coherencia | Verificar que especificación, plan y tareas sean consistentes y sin huecos. |
 | 7. Pruebas unitarias | Escribir primero las pruebas unitarias del comportamiento esperado (deben fallar). En un proyecto Angular nuevo, antes `desarrollador-angular` prepara el andamiaje con Angular CLI y lo entrega a `pruebas-unitarias`. |
 | 8. Implementación | Escribir el código según las tareas hasta que las pruebas pasen (`desarrollador-angular`), con cambios mínimos y enfocados. Después, en este orden: 1º documentar el código y la arquitectura de los módulos afectados (`documentador-codigo`); 2º actualizar el README y las guías de uso afectadas (`documentador`). Ambos pasos ocurren antes de la fase 9 y de la fase 10. |
-| 9. Revisión | Validar el resultado, revisar código y pruebas, corregir hallazgos y obtener aprobación. |
+| 9. Revisión | Validar el resultado, revisar código y pruebas, corregir hallazgos y obtener aprobación. Con `design.library` en `impeccable` y una interfaz, antes de QA se encarga la [revisión de diseño](#librería-de-diseño). |
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
@@ -199,7 +211,7 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 | `devops` | 10–11 | Administra Git (ramas, commits, push y PRs), despliega, define la reversión, monitorea y mantiene la documentación operativa. |
 | `documentador` | 8 | Mantiene el README, la documentación general y las guías de uso del proyecto; actúa después de `documentador-codigo` y antes de QA y devops. Enlaza la documentación de código de `documentador-codigo` sin copiarla. |
 
-Las definiciones portables viven en `.agents\`; el frontmatter conserva únicamente nombre y descripción. Las capacidades disponibles las controla cada plataforma que carga los agentes.
+Las definiciones portables viven en `.agents\`; el frontmatter conserva únicamente nombre y descripción. Como excepción, los agentes de `impeccable` de solo lectura declaran `tools` o `disallowedTools`: el adaptador de Claude Code las aplica y el de Copilot no las recibe. Las demás capacidades las controla cada plataforma que carga los agentes.
 
 ### Reparto de la documentación
 
@@ -279,7 +291,11 @@ Las reglas reutilizables están separadas del resumen público:
 | [`angular-developer`](.agents/skills/angular-developer/SKILL.md) | Guías y referencias de Angular moderno (externo, en `skills-lock.json`). |
 | [`desarrollo-angular`](.agents/skills/desarrollo-angular/SKILL.md) | Reglas propias de implementación Angular segura y reactiva. |
 | [`angular-new-app`](.agents/skills/angular-new-app/SKILL.md) | Creación de aplicaciones con Angular CLI (externo, en `skills-lock.json`). |
-| [`design-taste-frontend`](.agents/skills/design-taste-frontend/SKILL.md) | Criterio de diseño frontend con referencias y librería propias (externo, en `skills-lock.json`). |
+| [`design-taste-frontend`](.agents/skills/design-taste-frontend/SKILL.md) | Criterio de diseño frontend con referencias y librería propias (externo, en `skills-lock.json`; librería de diseño). |
+| [`frontend-design`](.agents/skills/frontend-design/SKILL.md) | Dirección visual distintiva para interfaces nuevas o rediseñadas (externo, en `skills-lock.json`; librería de diseño). |
+| [`web-design-guidelines`](.agents/skills/web-design-guidelines/SKILL.md) | Revisión de la interfaz frente a las guías de diseño web (externo, en `skills-lock.json`; librería de diseño). |
+| [`awwwards-web-design`](.agents/skills/awwwards-web-design/SKILL.md) | Diseño de sitios de calidad premiada (externo, en `skills-lock.json`; librería de diseño). |
+| [`impeccable`](.agents/skills/impeccable/SKILL.md) | Diseño, revisión y pulido de interfaces, con sus agentes (externo, instalado con `npx impeccable install`, fuera de `skills-lock.json`; librería de diseño). |
 | [`unit-testing`](.agents/skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
 | [`uso-eficiente-contexto`](.agents/skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
 | [`mantenimiento-fabrica`](.agents/skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores. |

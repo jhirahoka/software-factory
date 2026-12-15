@@ -45,5 +45,8 @@
     "qa": true,
     "revisor": true,
     "devops": true
+  },
+  "design": {
+    "library": "ninguna"
   }
 }
