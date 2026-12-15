@@ -1,0 +1,73 @@
+# Changelog
+
+Todos los cambios notables de la fábrica se documentan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+
+Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no hay etiquetas de versión, así que las secciones agrupan los commits entre los commits de «bump» de cada versión. Las fechas son las de los commits.
+
+## [Sin publicar]
+
+- feat(design): seleccionar una librería de diseño en `settings.json` (`deb009a`).
+- feat(specs): permitir a cualquier agente editar evidencias existentes (`60e7a76`).
+- feat(specs): hacer obligatoria la creación de evidencias por fase (`7e3d582`).
+- feat(specs): exigir checkboxes de avance en `plan.md` y `tasks.md` (`cea91ff`).
+- feat(skills): añadir `design-taste-frontend` y actualizar la configuración (`872ebee`).
+- feat(flujo): preparar el andamiaje Angular antes de las pruebas en rojo (`c3bbcda`).
+
+## [0.13.0-beta.9] - 2026-12-14
+
+- test(hooks): aplicar las convenciones de pruebas unitarias a los tests restantes (`57ebd3a`, `7a9bc0b`).
+- docs(factory): alinear la versión del README (`cfdd536`).
+
+## [0.13.0-beta.2 a 0.13.0-beta.7] - 2026-12-14
+
+- fix(hooks): permitir a `documentador` editar evidencias existentes (`b8fb6d1`).
+- docs(hooks): referencia de límites de los hooks (`136e3eb`).
+- docs(factory): deduplicar reglas y actualizar la documentación del flujo (`e164b84`).
+- chore(factory): ignorar `.tmp` y activar Herdr (`83ebe6e`).
+- docs(factory): alinear la versión del README (`2d1397a`).
+- build(factory): subir la versión a 0.13.0-beta.2 (`8d10aae`).
+
+## [0.12.x a 0.13.0-beta.1] - 2026-12-11 a 2026-12-12
+
+- chore(factory)!: eliminar el design-system del flujo (**cambio incompatible**, `09ec5f2`).
+- refactor(factory): reubicar los skills bajo `.agents` (`f119ab3`).
+- docs(factory): alinear las referencias de Gitflow con `master` (`2097d3a`).
+- chore(release): versión 0.12.0-beta.2 (`4e13486`).
+- fix(readme): corregir confirmaciones del diagrama de flujo y fallos de QA (`b8d2505`); corregir revisiones de «cómo empezar» (`dead52e`).
+- feat(readme): documentar los adaptadores de Claude Code (`f183089`, en 0.10.0).
+- chore: eliminar Spec Kit y graphify (`3625fc9`).
+
+## [0.10.0-beta.0 a 0.12.0-beta.1] - 2026-12-11
+
+- feat(factory): activar o desactivar roles del flujo en `settings.json` (`03334d2`).
+- feat(factory): exigir pestañas de Herdr para delegar cuando está activado (`c276c18`).
+- feat(factory): configurar el CLI y el modelo por agente de Herdr (`947a17d`).
+- feat(factory): añadir un script que abre cada agente de Herdr en su pestaña (`760980f`).
+- feat(factory): añadir el informe de uso de tokens por agente y fase (`e85d2d5`), con filtro por fechas (`86b7f69`).
+- feat(factory): añadir hooks para proteger adaptadores, evidencias y registro de proyectos, limitar herramientas por rol, validar la delegación y comprobar la sincronía (`961aa81`, `9ee32a3`, `f1be001`, `02f7efe`, `4581286`, `b45db4b`, `ab56d60`).
+- feat(factory): configurar el modelo por rol en `settings.json` (`57850f0`).
+- feat(factory): cargar el contexto al iniciar sesión (`7fa386c`).
+- feat(factory): permitir trabajo directo sin delegación (`c3cf5dd`).
+- refactor(factory): centralizar definiciones de agentes y skills, y eliminar reglas repetidas (`c02e3cf`, `8050722`).
+- fix(factory): restaurar reglas de flujo perdidas (`0b3a125`).
+
+## [0.3.0-beta.2 a 0.4.1-beta.0] - 2026-12-08 a 2026-12-11
+
+- feat(factory): añadir soporte para el diseño UX en el flujo (`89c42c2`).
+- refactor(factory): reorganizar los skills y la configuración del flujo (`dceb091`, `10abad7`, `b7ac1d1`).
+- feat(factory): configurar el CLI y el modelo por agente de Herdr (`947a17d`).
+- fix(factory): cubrir las ediciones `apply_patch` de Copilot en los hooks (`8c5da28`).
+
+## [0.2.0-beta.0] - 2026-12-08
+
+- feat(factory): mejorar la captación de requerimientos (`3bc080d`).
+- docs(factory): aclarar la coordinación de agentes y el uso de contexto (`cd8649f`).
+
+## [0.1.0-beta.0] - 2026-12-06 a 2026-12-08
+
+- chore(factory): definir el flujo SDLC y los agentes de Copilot (`c4f3859`).
+- chore(agents): configurar los modelos de los agentes (`9c5d562`).
+- docs(herdr): añadir la guía de arranque del equipo (`f5dc316`).
+- docs(agents): añadir el agente documentador de código (`d45f247`).
