@@ -1,4 +1,4 @@
-# Prompt replicable: 004 Landing BlueLine (awwwards-web-design)
+# Prompt replicable: 007 Landing BlueLine (awwwwards + ui-ux-pro-max)
 
 Pega este encargo al orquestador para repetir el requerimiento.
 
@@ -20,12 +20,16 @@ nuevo requisito:
 
 - HTML+CSS+JS estáticos con three.js, sin framework; servidor local simple.
 - Secciones completas: navbar, Hero, 4 estaciones, beneficios, prueba social provisional, FAQ, CTA final, footer.
-- CTA con `mailto:` o ancla, sin backend.
+- Botones «Hablemos», «Cuéntanos tu idea» y «Escribir a BlueLine» sin `mailto:` y sin acción; el único contacto es el enlace `mailto:hola@blueline.example` (provisional) del footer. Sin backend.
+- Distintivo de alerta «Prueba de diseño» fijo en la esquina superior derecha durante todo el recorrido, sin tapar la navegación.
+- En escritorio, un objeto 3D (gota de metal líquido) nace en el Hero y baja con el scroll hasta la estación 1, aunque cruce el título de la sección; no sustituirlo por un fundido.
+- Fuentes alojadas en el proyecto, sin CDN.
 - Copy provisional profesional-cercano, sin cifras ni clientes reales.
 - Imágenes: Hero obligatorio; el resto lo decide el diseñador (Copilot, una por panel, contexto limpio).
 - Accesibilidad básica, `prefers-reduced-motion`, fallback sin WebGL; verificado en 375 y 1366 px.
 - Fuera de alcance: backend, CMS, analítica, multi-idioma, hosting productivo.
-- Librería de diseño: `awwwards-web-design` (`design.library`).
-- Aprobar todo hasta hacer commit (con excepción de aclaraciones).
+- Librería de diseño: `ui-ux-pro-max` (`design.library`).
+- Aprobar todo hasta hacer commit, incluidos los paneles de Copilot (con excepción de aclaraciones).
+- Puedes leer otras carpetas de `.specs`, `.prompts` o proyectos hermanos.
 
-Especificación completa: `.specs/awwwards-web-design-proto-design/001-landing-blueline/spec.md`.
+Especificación completa: `.specs/blueline/001-landing-blueline/spec.md`.

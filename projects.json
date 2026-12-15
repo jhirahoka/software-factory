@@ -1,23 +1,28 @@
 [
   {
-    "name": "nippi",
-    "description": "Aplicación Angular del proyecto Nippi",
-    "technologies": ["Angular", "TypeScript", "RxJS", "Vitest"],
-    "specs": [],
-    "path": "../../nippi",
-    "active": false
-  },
-  {
-    "name": "awwwards-web-design-proto-design",
+    "name": "blueline",
     "description": "",
     "technologies": [],
     "specs": [
       {
-        "path": ".specs/awwwards-web-design-proto-design/001-landing-blueline/spec.md",
-        "state": "Análisis de coherencia"
+        "path": ".specs/blueline/001-landing-blueline/spec.md",
+        "state": "Revisión"
       }
     ],
-    "path": "../projects/awwwards-web-design-proto-design",
+    "path": "../projects/blueline",
     "active": true
+  },
+  {
+    "name": "nippi",
+    "description": "Aplicación Angular de Nippi con una página de inicio provisional",
+    "technologies": [
+      "Angular",
+      "TypeScript",
+      "RxJS",
+      "Vitest"
+    ],
+    "specs": [],
+    "path": "../projects/nippi",
+    "active": false
   }
 ]

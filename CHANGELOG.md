@@ -8,6 +8,15 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.17] - 2026-12-15
+
+- feat(design): añadir la librería `ui-ux-pro-max` y seleccionarla en `settings.json`.
+- feat(roles): desactivar `pruebas-unitarias` y `documentador-codigo` en `settings.json`, y usar `opus` para `disenador-ui-ux`.
+- docs(agents): evitar shells en segundo plano y ejecutar los comandos en primer plano.
+- fix(hooks): reconocer `ui-ux-pro-max` como librería de diseño válida en `comun.py` y sus pruebas.
+- chore(projects): registrar el proyecto BlueLine y actualizar la ruta de Nippi en `projects.json`.
+- docs(prompts): sustituir el prompt de landing BlueLine por la versión con `ui-ux-pro-max`.
+
 ## [0.13.0-beta.16] - 2026-12-14
 
 - docs(flujos-git): exigir la entrada en el changelog en cada commit que cambie la fábrica, y la aprobación explícita del version bump en los commits que cambien la versión.

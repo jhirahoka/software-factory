@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.16:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.17:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -117,7 +117,7 @@ La configuración no es válida si `roles` no es un objeto, incluye `orquestador
 "design": { "library": "impeccable" }
 ```
 
-Valores: `ninguna`, `design-taste-frontend`, `frontend-design`, `web-design-guidelines`, `awwwards-web-design` e `impeccable`. Un valor desconocido se avisa al iniciar sesión y la sincronía no toca ningún adaptador.
+Valores: `ninguna`, `design-taste-frontend`, `frontend-design`, `web-design-guidelines`, `awwwards-web-design`, `ui-ux-pro-max` e `impeccable`. Un valor desconocido se avisa al iniciar sesión y la sincronía no toca ningún adaptador.
 
 Tras cambiarla, regenera los adaptadores con `verificar_sincronia.py --regenerar` y abre una sesión nueva. Con `impeccable` se añaden cinco agentes (`impeccable-asset-producer`, `impeccable-documenter`, `impeccable-finish-reviewer`, `impeccable-manual-edit-applier` e `impeccable-motion-reviewer`). No son roles de la fábrica: no figuran en `roles` ni en la tabla de agentes. El flujo con cada fase está en [librería de diseño](.agents/skills/diseno-frontend/references/libreria-diseno.md).
 
@@ -295,6 +295,7 @@ Las reglas reutilizables están separadas del resumen público:
 | [`frontend-design`](.agents/skills/frontend-design/SKILL.md) | Dirección visual distintiva para interfaces nuevas o rediseñadas (externo, en `skills-lock.json`; librería de diseño). |
 | [`web-design-guidelines`](.agents/skills/web-design-guidelines/SKILL.md) | Revisión de la interfaz frente a las guías de diseño web (externo, en `skills-lock.json`; librería de diseño). |
 | [`awwwards-web-design`](.agents/skills/awwwards-web-design/SKILL.md) | Diseño de sitios de calidad premiada (externo, en `skills-lock.json`; librería de diseño). |
+| [`ui-ux-pro-max`](.agents/skills/ui-ux-pro-max/SKILL.md) | Inteligencia de diseño UI/UX con estilos, paletas, tipografías y guías de UX consultables (externo, en `skills-lock.json`; librería de diseño). |
 | [`impeccable`](.agents/skills/impeccable/SKILL.md) | Diseño, revisión y pulido de interfaces, con sus agentes (externo, instalado con `npx impeccable install`, fuera de `skills-lock.json`; librería de diseño). |
 | [`unit-testing`](.agents/skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
 | [`uso-eficiente-contexto`](.agents/skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
