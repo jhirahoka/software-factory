@@ -27,6 +27,7 @@ Con [roles desactivados](../../../README.md#roles-desactivados), sus fases, comp
 
 - No planifiques con preguntas abiertas.
 - No implementes antes de las pruebas, si `pruebas-unitarias` está activo.
+- En un proyecto Angular nuevo, el andamiaje (fase 8, `desarrollador-angular`) va antes de las pruebas en rojo (fase 7, `pruebas-unitarias`); las pruebas no se escriben sobre un proyecto inexistente.
 - No declares éxito sin pruebas en verde.
 - No pases a documentación antes de pruebas verdes.
 - No despliegues sin aprobación de `revisor`, si está activo, ni sin las confirmaciones del usuario.

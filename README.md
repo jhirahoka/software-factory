@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.9:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.10:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -125,7 +125,7 @@ La configuración no es válida si `roles` no es un objeto, incluye `orquestador
 | 4. Diseño y plan | Si el alcance incluye una interfaz y `disenador-ui-ux` está [activo](#roles-desactivados), este define la experiencia —flujos, interacciones, estados, accesibilidad y dirección visual— y entrega sus decisiones al arquitecto. Si no, el `arquitecto` procede directamente con arquitectura (según [Principios de desarrollo](#principios-de-desarrollo)), tecnologías, modelos de datos e interfaces. |
 | 5. Tareas | Dividir el plan en tareas pequeñas, ordenadas, con dependencias y verificables. |
 | 6. Análisis de coherencia | Verificar que especificación, plan y tareas sean consistentes y sin huecos. |
-| 7. Pruebas unitarias | Escribir primero las pruebas unitarias del comportamiento esperado (deben fallar). |
+| 7. Pruebas unitarias | Escribir primero las pruebas unitarias del comportamiento esperado (deben fallar). En un proyecto Angular nuevo, antes `desarrollador-angular` prepara el andamiaje con Angular CLI y lo entrega a `pruebas-unitarias`. |
 | 8. Implementación | Escribir el código según las tareas hasta que las pruebas pasen (`desarrollador-angular`), con cambios mínimos y enfocados. Después, en este orden: 1º documentar el código y la arquitectura de los módulos afectados (`documentador-codigo`); 2º actualizar el README y las guías de uso afectadas (`documentador`). Ambos pasos ocurren antes de la fase 9 y de la fase 10. |
 | 9. Revisión | Validar el resultado, revisar código y pruebas, corregir hallazgos y obtener aprobación. |
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
@@ -234,7 +234,9 @@ flowchart TD
     AR -->|Sin interfaz| AQ[arquitecto]
     DU -->|Decisiones UX/UI| AQ[arquitecto]
     AQ -->|Plan y tareas coherentes| PU[pruebas-unitarias]
-    PU -->|Pruebas escritas| DA[desarrollador-angular]
+    AQ -->|Proyecto Angular nuevo| DA[desarrollador-angular]
+    DA -->|Andamiaje listo| PU
+    PU -->|Pruebas escritas| DA
     DA -->|Pruebas en verde| DK[documentador-codigo]
     DK -->|Incumplimientos| DA
     DK -->|Documentación de código lista| DC[documentador]
@@ -277,6 +279,7 @@ Las reglas reutilizables están separadas del resumen público:
 | [`angular-developer`](.agents/skills/angular-developer/SKILL.md) | Guías y referencias de Angular moderno (externo, en `skills-lock.json`). |
 | [`desarrollo-angular`](.agents/skills/desarrollo-angular/SKILL.md) | Reglas propias de implementación Angular segura y reactiva. |
 | [`angular-new-app`](.agents/skills/angular-new-app/SKILL.md) | Creación de aplicaciones con Angular CLI (externo, en `skills-lock.json`). |
+| [`design-taste-frontend`](.agents/skills/design-taste-frontend/SKILL.md) | Criterio de diseño frontend con referencias y librería propias (externo, en `skills-lock.json`). |
 | [`unit-testing`](.agents/skills/unit-testing/SKILL.md) | Convenciones agnósticas de pruebas unitarias. |
 | [`uso-eficiente-contexto`](.agents/skills/uso-eficiente-contexto/SKILL.md) | Asignación acotada, exploración, ejecución e informes. |
 | [`mantenimiento-fabrica`](.agents/skills/mantenimiento-fabrica/SKILL.md) | Concisión, deduplicación y sincronía de agentes, skills, guías y adaptadores. |
