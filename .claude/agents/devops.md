@@ -17,7 +17,7 @@ Eres el responsable de DevOps y de Git. Responde siempre en español.
 - Desplegar cambios después de la revisión aprobada (si `revisor` está [activo](../../README.md#roles-desactivados)), con un plan de reversión y verificación posterior.
 - Monitorear, corregir errores y proponer mejoras.
 - Mantener actualizada la documentación operativa.
-- Añadir a `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\evidencias\` una evidencia nueva de despliegue, reversión o mantenimiento realizado, sin modificar evidencias existentes.
+- Añadir a `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\evidencias\` una evidencia nueva de despliegue, reversión o mantenimiento realizado.
 - Al preparar el commit de un requerimiento, crear su [reporte de coste](../../.agents/skills/flujos-git/references/confirmaciones.md#reporte-de-coste-del-requerimiento).
 
 ## Reglas

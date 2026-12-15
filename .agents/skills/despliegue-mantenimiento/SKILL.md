@@ -21,4 +21,4 @@ Aplica estas reglas a operaciones de despliegue y mantenimiento después de una 
 - Actualiza únicamente la documentación operativa afectada.
 - Mantén Git y proyectos separados según sus skills.
 
-Añade una evidencia nueva en `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\evidencias\`, solo para un requerimiento aprobado. No modifiques evidencias existentes.
+Añade una evidencia nueva en `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\evidencias\`, solo para un requerimiento aprobado.

@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.13:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.14:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -291,7 +291,6 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 | Hook | Efecto |
 |---|---|
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. Revisa también las rutas de `apply_patch`; no intercepta escrituras por shell. |
-| [`proteger_evidencias.py`](.hooks/proteger_evidencias.py) | Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas y deja que `documentador` modifique las existentes, pero no las borre ni mueva (lo reconoce igual que `limitar_por_rol.py`). Sus limitaciones son las de `limitar_por_rol.py`. |
 | [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` y `orquestador` ejecutan escrituras Git y `revisor` no edita archivos. Límites en [`.hooks/README.md`](.hooks/README.md). |
 | [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: bloquea los [roles desactivados](#roles-desactivados) y las configuraciones de `roles` no válidas. Con `herdr.enabled: true` bloquea la delegación de sesión a roles de `.agents\` (salvo `orquestador`). En `arquitecto` y `desarrollador-angular` exige la carpeta del requerimiento y los marcadores de evidencia. Límites en [`.hooks/README.md`](.hooks/README.md). |
 | [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `.agents\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json` o `.agents\`, regenera antes los adaptadores. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |

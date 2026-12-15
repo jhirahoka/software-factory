@@ -54,7 +54,6 @@ Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una
 EDICION = ("Edit|Write", "edit|create|apply_patch")
 HOOKS = {
     "proteger-adaptadores": ("PreToolUse", *EDICION),
-    "proteger-evidencias": ("PreToolUse", *EDICION),
     "limitar-por-rol": (
         "PreToolUse",
         "Edit|Write|NotebookEdit|Bash|PowerShell",

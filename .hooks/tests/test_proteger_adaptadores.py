@@ -92,7 +92,6 @@ class ConfiguracionTest(unittest.TestCase):
             shutil.copy(script, self.raiz / ".hooks")
         self.claude = self.raiz / ".claude" / "settings.json"
         self.copilot = self.raiz / ".github" / "hooks" / "proteger-adaptadores.json"
-        self.evidencias = self.copilot.with_name("proteger-evidencias.json")
         self.sincronia = self.copilot.with_name("comprobar-sincronia.json")
         self.contexto = self.copilot.with_name("cargar-contexto.json")
 
@@ -109,8 +108,8 @@ class ConfiguracionTest(unittest.TestCase):
     def hooks_de_claude(self) -> dict:
         return self.leer(self.claude)["hooks"]
 
-    def test_should_report_eight_missing_configurations_when_nothing_is_generated(self):
-        self.assertEqual(len(self.verificar()), 8)
+    def test_should_report_seven_missing_configurations_when_nothing_is_generated(self):
+        self.assertEqual(len(self.verificar()), 7)
 
     def test_should_return_no_problems_after_regenerating_when_config_is_missing(self):
         self.assertEqual(self.verificar(regenerar=True), [])
@@ -126,14 +125,6 @@ class ConfiguracionTest(unittest.TestCase):
     def test_should_declare_pre_tool_use_in_copilot_when_generated(self):
         self.generar()
         self.assertIn("preToolUse", self.copilot.read_text(encoding="utf-8"))
-
-    def test_should_run_proteger_evidencias_in_claude_when_generated(self):
-        self.generar()
-        self.assertIn("proteger_evidencias.py", self.claude.read_text(encoding="utf-8"))
-
-    def test_should_run_proteger_evidencias_in_copilot_when_generated(self):
-        self.generar()
-        self.assertIn("proteger_evidencias.py", self.evidencias.read_text(encoding="utf-8"))
 
     def test_should_declare_post_tool_use_sync_check_in_claude_when_generated(self):
         self.generar()
@@ -156,16 +147,15 @@ class ConfiguracionTest(unittest.TestCase):
         _, proyectos = [h["command"] for h in posterior["hooks"]]
         self.assertIn("validar_proyectos.py", proyectos)
 
-    def test_should_declare_four_pre_tool_use_hooks_in_claude_when_generated(self):
+    def test_should_declare_three_pre_tool_use_hooks_in_claude_when_generated(self):
         self.generar()
         previos = [h["command"] for entrada in self.hooks_de_claude()["PreToolUse"] for h in entrada["hooks"]]
-        self.assertEqual(len(previos), 4)
+        self.assertEqual(len(previos), 3)
 
     def test_should_order_pre_tool_use_hooks_in_claude_when_generated(self):
         self.generar()
         previos = [h["command"] for entrada in self.hooks_de_claude()["PreToolUse"] for h in entrada["hooks"]]
-        for indice, script in enumerate(("proteger_adaptadores.py", "proteger_evidencias.py",
-                                         "limitar_por_rol.py", "compuerta_delegacion.py")):
+        for indice, script in enumerate(("proteger_adaptadores.py", "limitar_por_rol.py", "compuerta_delegacion.py")):
             with self.subTest(script):
                 self.assertIn(script, previos[indice])
 
@@ -187,7 +177,7 @@ class ConfiguracionTest(unittest.TestCase):
 
     def test_should_declare_pre_tool_use_in_copilot_files_when_generated(self):
         self.generar()
-        for previo in (self.copilot, self.evidencias):
+        for previo in (self.copilot,):
             with self.subTest(previo.name):
                 self.assertEqual(list(self.leer(previo)["hooks"]), ["preToolUse"])
 
@@ -257,7 +247,7 @@ class ConfiguracionTest(unittest.TestCase):
         self.assertEqual(self.claude.read_text(encoding="utf-8"), "{roto")
 
     def test_should_report_one_problem_and_skip_generation_when_a_script_is_missing(self):
-        for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py", "comprobar_sincronia.py",
+        for nombre in ("comun.py", "proteger_adaptadores.py", "comprobar_sincronia.py",
                        "validar_proyectos.py", "cargar_contexto.py", "limitar_por_rol.py",
                        "compuerta_delegacion.py"):
             with self.subTest(nombre):
@@ -268,7 +258,7 @@ class ConfiguracionTest(unittest.TestCase):
                 script.write_bytes(contenido)
 
     def test_should_not_create_claude_settings_when_a_script_is_missing(self):
-        for nombre in ("comun.py", "proteger_adaptadores.py", "proteger_evidencias.py", "comprobar_sincronia.py",
+        for nombre in ("comun.py", "proteger_adaptadores.py", "comprobar_sincronia.py",
                        "validar_proyectos.py", "cargar_contexto.py", "limitar_por_rol.py",
                        "compuerta_delegacion.py"):
             with self.subTest(nombre):
