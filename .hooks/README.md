@@ -11,10 +11,6 @@ Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de 
 - Solo reconoce esos comandos: no detecta otras escrituras por shell ni alias.
 - En Copilot depende de `agentType` (subagentes), un campo que envía pero no documenta, o de `FACTORY_ROL` (pestañas abiertas con `despertar_equipo.py`).
 
-### `proteger_evidencias.py`
-
-Bloquea modificar archivos existentes en las carpetas `evidencias\` de `.specs\`; permite crear evidencias nuevas y deja que `documentador` modifique las existentes (lo reconoce igual que `limitar_por_rol.py`). Tiene las mismas limitaciones que `limitar_por_rol.py`.
-
 ### `compuerta_delegacion.py`
 
 - Antes de delegar: bloquea los roles desactivados y, si la configuración de `roles` no es válida, todos los de `.agents\` salvo `orquestador`.

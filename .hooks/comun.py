@@ -59,6 +59,35 @@ def roles_desactivados(raiz: Path) -> tuple[frozenset[str] | None, str | None]:
     return frozenset(rol for rol, activo in roles.items() if not activo), None
 
 
+LIBRERIAS_DISENO = ("design-taste-frontend", "frontend-design", "web-design-guidelines", "awwwards-web-design", "impeccable")
+
+
+def libreria_diseno(raiz: Path) -> tuple[str | None, str | None]:
+    """Librería de `design.library` en `raiz/settings.json`.
+
+    Devuelve `(valor, None)` con `ninguna` si no hay bloque o no hay librería, `(None, motivo)` si la
+    configuración no es válida.
+    """
+    ruta = raiz / "settings.json"
+    if not ruta.exists():
+        return "ninguna", None
+    try:
+        ajustes = json.loads(ruta.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        ajustes = None
+    if not isinstance(ajustes, dict):
+        return None, "settings.json no se puede leer o no es un objeto JSON"
+    diseno = ajustes.get("design", {})
+    if not isinstance(diseno, dict):
+        return None, "`design` debe ser un objeto"
+    libreria = diseno.get("library", "ninguna")
+    if not isinstance(libreria, str):
+        return None, "`design.library` debe ser un texto"
+    if libreria == "ninguna" or libreria in LIBRERIAS_DISENO:
+        return libreria, None
+    return None, f"`design.library`: «{libreria}» no es una librería conocida"
+
+
 def operaciones_de_parche(parche: str) -> list[tuple[str, str]]:
     """Cabeceras del parche como (tipo, ruta). Dentro de un `Update File`, una línea sangrada es contexto."""
     operaciones, actualizando = [], False

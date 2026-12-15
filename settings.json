@@ -1,6 +1,6 @@
 {
   "herdr": {
-    "enabled": true,
+    "enabled": false,
     "defaults": { "cli": "claude" },
     "roles": {}
   },
@@ -45,5 +45,8 @@
     "qa": true,
     "revisor": true,
     "devops": true
+  },
+  "design": {
+    "library": "ninguna"
   }
 }

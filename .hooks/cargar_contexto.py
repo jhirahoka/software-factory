@@ -8,7 +8,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from comun import RAIZ, leer_entrada, roles_desactivados  # noqa: E402
+from comun import RAIZ, leer_entrada, libreria_diseno, roles_desactivados  # noqa: E402
 
 AJUSTES = "settings.json"
 REGISTRO = "projects.json"
@@ -26,8 +26,13 @@ def textos(objeto: object, *claves: str) -> bool:
     return isinstance(objeto, dict) and all(isinstance(objeto.get(c), str) for c in claves)
 
 
+def describir_libreria() -> str:
+    valor, motivo = libreria_diseno(RAIZ)
+    return f"Librería de diseño: {valor}" if motivo is None else f"Librería de diseño: desconocida; {motivo}"
+
+
 def describir_ajustes() -> str:
-    """Línea de `herdr.enabled` y de los roles desactivados, o el motivo si la configuración no es válida."""
+    """Línea de `herdr.enabled`, de los roles desactivados y de la librería de diseño."""
     ajustes = leer_json(AJUSTES)
     herdr = ajustes.get("herdr") if isinstance(ajustes, dict) else None
     activado = herdr.get("enabled") if isinstance(herdr, dict) else None
@@ -37,7 +42,7 @@ def describir_ajustes() -> str:
         linea = f"{AJUSTES}: no se puede leer o no define `herdr.enabled` como true o false."
     desactivados, motivo = roles_desactivados(RAIZ)
     roles = f"desconocido; {motivo}" if motivo else ", ".join(sorted(desactivados)) or "ninguno"
-    return f"{linea}\nRoles desactivados: {roles}"
+    return f"{linea}\nRoles desactivados: {roles}\n{describir_libreria()}"
 
 
 def describir_proyecto() -> str:

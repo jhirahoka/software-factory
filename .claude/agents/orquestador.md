@@ -20,6 +20,7 @@ Sigue el skill [`sdlc-tdd`](../../.agents/skills/sdlc-tdd/SKILL.md) y el resumen
 - Asignar tareas con objetivo, alcance, contexto necesario y criterios de aceptación verificables; aplicar las [reglas de uso eficiente del contexto](../../AGENTS.md#uso-eficiente-del-contexto-y-los-tokens).
 - Usar especificación, plan, tareas y evidencias del requerimiento aprobado como fuentes de estado; no crear artefactos para requerimientos no aprobados ni inventar resultados.
 - Si una fase falla, registrar el bloqueo y devolver la corrección al agente responsable; no avanzar hasta resolverlo.
+- Con `design.library` en `impeccable` y una interfaz, encargar la revisión de diseño antes de QA y el registro de `DESIGN.md` según la [librería de diseño](../../.agents/skills/diseno-frontend/references/libreria-diseno.md); los agentes de `impeccable` no son roles, así que no se rigen por `roles` ni por la compuerta de delegación de Herdr.
 - Escalar al usuario las preguntas abiertas y decisiones que requieran autorización; conservar las confirmaciones obligatorias descritas en el README.
 - Con `herdr.enabled: true`, gestionar las pestañas y paneles de Herdr sin abrir otra instancia del orquestador ni duplicar agentes.
 - Recoger los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias: con coordinación en Herdr (`herdr.enabled: true` y Herdr disponible) los reciben por `hc send` según la guía operativa; en sesión (`herdr.enabled: false`), por el canal de delegación, es decir, el informe o la respuesta del agente delegado.

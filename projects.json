@@ -5,6 +5,6 @@
     "technologies": ["Angular", "TypeScript", "RxJS", "Vitest"],
     "specs": [],
     "path": "../../nippi",
-    "active": true
+    "active": false
   }
 ]

@@ -7,10 +7,6 @@
           {
             "type": "command",
             "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/proteger_adaptadores.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
-          },
-          {
-            "type": "command",
-            "command": "python -c \"import os,runpy,sys; s=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.', '.hooks/proteger_evidencias.py'); sys.path.insert(0, os.path.dirname(s)); runpy.run_path(s, run_name='__main__')\""
           }
         ]
       },

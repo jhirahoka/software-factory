@@ -59,14 +59,6 @@ class ApplyPatchTest(unittest.TestCase):
                 codigos = self.codigos("proteger_adaptadores", parche("*** Update File: AGENTS.md", cabecera))
                 self.assertEqual(set(codigos), {2})
 
-    def test_should_block_existing_evidence_when_patch_updates_it(self):
-        codigos = self.codigos("proteger_evidencias", parche(f"*** Update File: {EVIDENCIA}"))
-        self.assertEqual(set(codigos), {2})
-
-    def test_should_allow_new_evidence_when_patch_adds_it(self):
-        codigos = self.codigos("proteger_evidencias", parche(f"*** Add File: {EVIDENCIA}.nueva.md"))
-        self.assertEqual(set(codigos), {0})
-
     def test_should_allow_normal_patch_when_its_content_cites_a_protected_path(self):
         texto = parche("*** Update File: AGENTS.md").replace("+línea", f"+*** Update File: {ADAPTADOR}")
         codigos = self.codigos("proteger_adaptadores", texto)

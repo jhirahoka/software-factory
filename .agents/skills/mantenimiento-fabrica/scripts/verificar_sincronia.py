@@ -11,13 +11,17 @@ Comprueba:
   3. No hay adaptadores huérfanos (sin fuente portable).
   4. La tabla «Skills operativos» del README enumera todos los skills de `.agents/skills/`.
   5. La tabla «Agentes» del README enumera exactamente los agentes de `.agents/`.
-  6. El frontmatter de cada agente contiene solo `name` y `description`.
+  6. El frontmatter de cada agente contiene solo `name`, `description` y, en los revisores de
+     solo lectura, `tools` o `disallowedTools` (solo el adaptador de Claude Code las aplica).
   7. Los enlaces relativos de los Markdown de la fábrica apuntan a archivos existentes.
   8. La configuración de los hooks de `.hooks/` está al día en cada plataforma.
   9. `claude.models` y `copilot.models` de `settings.json` nombran agentes existentes, y
      los adaptadores de `.claude/agents/` y `.github/agents/` llevan ese modelo.
+ 10. Solo se generan los skills y agentes de la librería de diseño elegida en `design.library`
+     (`.hooks/comun.py`); las demás librerías no tienen adaptadores.
 
-Con --regenerar reescribe los adaptadores y la configuración de hooks (no borra huérfanos).
+Con --regenerar reescribe los adaptadores y la configuración de hooks, y retira los de las
+librerías no elegidas (no borra huérfanos).
 Sale con código 1 si quedan problemas.
 """
 
@@ -25,16 +29,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
+
+RAIZ_FABRICA = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(RAIZ_FABRICA / ".hooks"))
+from comun import LIBRERIAS_DISENO, libreria_diseno  # noqa: E402
 
 PLANTILLA_AGENTE = """---
 name: {name}
 description: {description}
 ---
 
-<!-- Generado desde .agents/{name}.agent.md: no lo edites. -->
+<!-- Generado desde {fuente}: no lo edites. -->
 
 {cuerpo}
 """
@@ -54,7 +63,6 @@ Usa sus referencias desde ese directorio portable. No dupliques ni mantengas una
 EDICION = ("Edit|Write", "edit|create|apply_patch")
 HOOKS = {
     "proteger-adaptadores": ("PreToolUse", *EDICION),
-    "proteger-evidencias": ("PreToolUse", *EDICION),
     "limitar-por-rol": (
         "PreToolUse",
         "Edit|Write|NotebookEdit|Bash|PowerShell",
@@ -71,6 +79,12 @@ MODULO_COMUN = ".hooks/comun.py"
 PLATAFORMAS = {".claude/agents/": "claude", ".github/agents/": "copilot"}
 # El nombre va al frontmatter del adaptador: sin espacios ni saltos de línea.
 MODELO = re.compile(r"\w[\w.:/-]*")
+
+# Agentes que aporta cada librería de diseño, en la carpeta de su skill. Solo se generan si es la elegida.
+AGENTES_DE_LIBRERIA = {"impeccable": ".agents/skills/impeccable/agents"}
+# Restricciones de herramientas que puede declarar un agente; solo el adaptador de Claude Code las aplica.
+RESTRICCIONES = ("tools", "disallowedTools")
+PERMITIDOS_AGENTE = {"name", "description", *RESTRICCIONES}
 
 
 def script_hook(nombre: str) -> str:
@@ -132,23 +146,72 @@ EXCLUIDOS = {".git", "node_modules", ".specs", ".tmp"}
 ENLACE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
 
+def desentrecomillar(valor: str) -> str:
+    """Texto de un escalar YAML entre comillas, sin ellas; sin comillas, lo deja igual."""
+    if len(valor) >= 2 and valor[0] == valor[-1] == '"':
+        try:
+            return json.loads(valor)
+        except ValueError:
+            return valor[1:-1]
+    if len(valor) >= 2 and valor[0] == valor[-1] == "'":
+        return valor[1:-1].replace("''", "'")
+    return valor
+
+
 def leer_frontmatter(ruta: Path) -> dict[str, str]:
+    """Campos de primer nivel del frontmatter. Un escalar en bloque (`>`, `|`) se une en una línea."""
     texto = ruta.read_text(encoding="utf-8")
     if not texto.startswith("---"):
         return {}
-    bloque = texto.split("---", 2)[1]
+    lineas = texto.split("---", 2)[1].splitlines()
     datos = {}
-    for linea in bloque.splitlines():
-        if ":" in linea:
-            clave, valor = linea.split(":", 1)
-            datos[clave.strip()] = valor.strip()
+    i = 0
+    while i < len(lineas):
+        linea = lineas[i]
+        i += 1
+        if not linea.strip() or linea[0] in " \t" or ":" not in linea:
+            continue
+        clave, valor = (parte.strip() for parte in linea.split(":", 1))
+        if re.fullmatch(r"[>|][+-]?", valor):
+            continuacion = []
+            while i < len(lineas) and (not lineas[i].strip() or lineas[i][0] in " \t"):
+                continuacion.append(lineas[i].strip())
+                i += 1
+            valor = " ".join(parte for parte in continuacion if parte)
+        else:
+            valor = desentrecomillar(valor)
+        datos[clave] = valor
     return datos
 
 
-def cuerpo_agente(ruta: Path) -> str:
-    """Definición sin frontmatter; los adaptadores están una carpeta más abajo que la fuente."""
-    partes = ruta.read_text(encoding="utf-8").split("---", 2)
-    return partes[-1].strip().replace("](../", "](../../")
+def valor_yaml(texto: str) -> str:
+    """Escalar seguro para el frontmatter: plano si YAML lo leería igual; si no, entre comillas dobles."""
+    plano = re.match(r"[^\s#&*!|>'\"%@`\-?:,\[\]{}]", texto) and not re.search(r": |\s#|:$|\s$", texto)
+    return texto if plano or not texto else json.dumps(texto, ensure_ascii=False)
+
+
+def generado_por_sincronia(ruta: Path, fuente: str, tipo: str, nombre: str) -> bool:
+    """Si el adaptador lo escribió esta sincronía. Un archivo de otro origen no se borra nunca."""
+    texto = ruta.read_text(encoding="utf-8")
+    if tipo == "agente":
+        return f"<!-- Generado desde {fuente}: no lo edites. -->" in texto
+    return f"Carga y sigue el skill portable en [../../../.agents/skills/{nombre}/SKILL.md]" in texto
+
+
+def cuerpo_agente(ruta: Path, carpeta_adaptador: Path) -> str:
+    """Definición sin frontmatter, con los enlaces relativos recalculados desde la carpeta del adaptador."""
+    cuerpo = ruta.read_text(encoding="utf-8").split("---", 2)[-1].strip()
+    carpeta = carpeta_adaptador.resolve()
+
+    def recalcular(enlace: re.Match) -> str:
+        destino = enlace.group(1)
+        if re.match(r"^[a-z]+:", destino) or destino.startswith("#"):
+            return enlace.group(0)
+        archivo, _, ancla = destino.partition("#")
+        nuevo = os.path.relpath((ruta.parent / archivo).resolve(), carpeta).replace("\\", "/")
+        return f"]({nuevo}{'#' + ancla if ancla else ''})"
+
+    return re.sub(r"\]\(([^)\s]+)\)", recalcular, cuerpo)
 
 
 def escribir(ruta: Path, contenido: str) -> None:
@@ -166,6 +229,19 @@ def fuentes(raiz: Path) -> tuple[dict[str, dict], dict[str, dict]]:
         for p in sorted((raiz / ".agents" / "skills").glob("*/SKILL.md"))
     }
     return agentes, skills
+
+
+def fuentes_de_libreria(raiz: Path) -> dict[tuple[str, str], tuple[str, Path, dict]]:
+    """Skills y agentes de las librerías de diseño: {(tipo, nombre): (librería, ruta, frontmatter)}."""
+    encontradas = {}
+    for lib in LIBRERIAS_DISENO:
+        ruta = raiz / ".agents" / "skills" / lib / "SKILL.md"
+        if ruta.exists():
+            encontradas[("skill", lib)] = (lib, ruta, leer_frontmatter(ruta))
+    for lib, carpeta in AGENTES_DE_LIBRERIA.items():
+        for p in sorted((raiz / carpeta).glob("*.agent.md")):
+            encontradas[("agente", p.name.removesuffix(".agent.md"))] = (lib, p, leer_frontmatter(p))
+    return encontradas
 
 
 def modelos_por_rol(raiz: Path, agentes: dict) -> tuple[dict[str, dict | None], list[str]]:
@@ -216,33 +292,85 @@ def adaptadores() -> list[tuple[str, str, str]]:
 def verificar_adaptadores(raiz: Path, regenerar: bool) -> list[str]:
     agentes, skills = fuentes(raiz)
     modelos, problemas = modelos_por_rol(raiz, agentes)
-    por_tipo = {"agente": agentes, "skill": skills}
+    elegida, motivo = libreria_diseno(raiz)
+    if motivo:
+        # Con una librería no válida no se toca ninguna: ni se genera ni se retira.
+        # Si `settings.json` ilegible ya se avisó con los modelos, no se repite.
+        if not any(p.startswith("settings.json ilegible") for p in problemas):
+            problemas.append(f"settings.json: {motivo}")
+    de_libreria = fuentes_de_libreria(raiz)
+    propios_por_tipo = {
+        "agente": {n: (raiz / ".agents" / f"{n}.agent.md", m) for n, m in agentes.items()},
+        "skill": {
+            n: (raiz / ".agents" / "skills" / n / "SKILL.md", m)
+            for n, m in skills.items()
+            if n not in LIBRERIAS_DISENO
+        },
+    }
     for tipo, patron, plantilla in adaptadores():
-        origen = por_tipo[tipo]
+        propios = propios_por_tipo[tipo]
+        de_tipo = {n: (lib, ruta, meta) for (t, n), (lib, ruta, meta) in de_libreria.items() if t == tipo}
+        deseados = dict(propios)
+        if motivo is None:
+            deseados.update({n: (ruta, meta) for n, (lib, ruta, meta) in de_tipo.items() if lib == elegida})
         plataforma = PLATAFORMAS.get(patron.split("{n}")[0])
-        propios = modelos[plataforma] if plataforma else {}
+        propios_modelo = modelos[plataforma] if plataforma else {}
         # Sin ajustes válidos no se reescriben: perderían el modelo que ya tienen.
-        for nombre, meta in {} if propios is None else origen.items():
+        for nombre, (ruta_fuente, meta) in {} if propios_modelo is None else deseados.items():
             ruta = raiz / patron.format(n=nombre)
-            cuerpo = cuerpo_agente(raiz / ".agents" / f"{nombre}.agent.md") if tipo == "agente" else ""
-            esperado = plantilla.format(name=nombre, description=meta.get("description", ""), cuerpo=cuerpo)
-            if nombre in propios:
-                esperado = esperado.replace("\n---\n", f"\nmodel: {propios[nombre]}\n---\n", 1)
+            cuerpo = cuerpo_agente(ruta_fuente, ruta.parent) if tipo == "agente" else ""
+            fuente = ruta_fuente.relative_to(raiz).as_posix()
+            esperado = plantilla.format(
+                name=nombre, description=valor_yaml(meta.get("description", "")), cuerpo=cuerpo, fuente=fuente
+            )
+            if nombre in propios_modelo:
+                esperado = esperado.replace("\n---\n", f"\nmodel: {propios_modelo[nombre]}\n---\n", 1)
+            if tipo == "agente" and plataforma == "claude":
+                for clave in RESTRICCIONES:
+                    if clave in meta:
+                        esperado = esperado.replace("\n---\n", f"\n{clave}: {meta[clave]}\n---\n", 1)
             if regenerar:
-                if not ruta.exists() or ruta.read_text(encoding="utf-8") != esperado:
+                rel = ruta.relative_to(raiz).as_posix()
+                if not ruta.exists():
                     escribir(ruta, esperado)
-                    print(f"regenerado: {ruta.relative_to(raiz).as_posix()}")
+                    print(f"regenerado: {rel}")
+                elif ruta.read_text(encoding="utf-8") != esperado:
+                    # Solo se reescribe lo que escribió esta sincronía; un archivo ajeno se informa.
+                    if generado_por_sincronia(ruta, fuente, tipo, nombre):
+                        escribir(ruta, esperado)
+                        print(f"regenerado: {rel}")
+                    else:
+                        problemas.append(f"no se sobrescribe, no lo generó la sincronía: {rel}")
                 continue
             if not ruta.exists():
                 problemas.append(f"falta adaptador de {tipo} '{nombre}': {patron.format(n=nombre)}")
             elif ruta.read_text(encoding="utf-8") != esperado:
                 problemas.append(f"adaptador desincronizado: {ruta.relative_to(raiz).as_posix()}")
+        if motivo is None:
+            # Librerías no elegidas: su adaptador sobra. Solo se retira si lo escribió esta sincronía;
+            # un archivo ajeno (p. ej. de una instalación oficial) se informa y se conserva.
+            for nombre, (lib, ruta_fuente, _) in de_tipo.items():
+                ruta = raiz / patron.format(n=nombre)
+                if lib == elegida or not ruta.exists():
+                    continue
+                rel = ruta.relative_to(raiz).as_posix()
+                fuente = ruta_fuente.relative_to(raiz).as_posix()
+                if not regenerar:
+                    problemas.append(f"adaptador de librería no elegida: {rel}")
+                elif generado_por_sincronia(ruta, fuente, tipo, nombre):
+                    ruta.unlink()
+                    if tipo == "skill" and not any(ruta.parent.iterdir()):
+                        ruta.parent.rmdir()
+                    print(f"eliminado: {rel}")
+                else:
+                    problemas.append(f"no se borra, no lo generó la sincronía: {rel}")
         # Huérfanos: adaptadores cuyo nombre no existe en las fuentes.
         base = raiz / patron.split("{n}")[0]
         if base.is_dir():
+            conocidos = set(propios) | set(de_tipo)
             for entrada in base.iterdir():
                 nombre = entrada.name.removesuffix(".agent.md").removesuffix(".md")
-                if nombre not in origen:
+                if nombre not in conocidos:
                     problemas.append(f"adaptador huérfano sin fuente: {entrada.relative_to(raiz).as_posix()}")
     return problemas
 
@@ -305,11 +433,15 @@ def verificar_tabla_agentes(raiz: Path) -> list[str]:
 
 
 def verificar_frontmatter_agentes(raiz: Path) -> list[str]:
+    """Revisa también los agentes de las librerías, estén o no elegidas."""
     agentes, _ = fuentes(raiz)
+    todos = {n: (meta, raiz / ".agents" / f"{n}.agent.md") for n, meta in agentes.items()}
+    todos.update({n: (meta, ruta) for (t, n), (_, ruta, meta) in fuentes_de_libreria(raiz).items() if t == "agente"})
     return [
-        f"frontmatter de .agents/{n}.agent.md con campos extra: {', '.join(sorted(set(meta) - {'name', 'description'}))}"
-        for n, meta in agentes.items()
-        if set(meta) - {"name", "description"}
+        f"frontmatter de {ruta.relative_to(raiz).as_posix()} con campos extra: "
+        f"{', '.join(sorted(set(meta) - PERMITIDOS_AGENTE))}"
+        for meta, ruta in todos.values()
+        if set(meta) - PERMITIDOS_AGENTE
     ]
 
 
@@ -329,7 +461,7 @@ def verificar_enlaces(raiz: Path) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--raiz", type=Path, default=Path(__file__).resolve().parents[4])
+    parser.add_argument("--raiz", type=Path, default=RAIZ_FABRICA)
     parser.add_argument("--regenerar", action="store_true", help="reescribe los adaptadores desde las fuentes")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
