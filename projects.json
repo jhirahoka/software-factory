@@ -28,6 +28,14 @@
       }
     ],
     "path": "../projects/nippi",
+    "active": false
+  },
+  {
+    "name": "Vesper",
+    "description": "",
+    "technologies": [],
+    "specs": [],
+    "path": "../projects/vesper",
     "active": true
   }
 ]

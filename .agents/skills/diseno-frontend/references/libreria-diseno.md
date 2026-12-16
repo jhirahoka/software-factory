@@ -1,10 +1,10 @@
 # Librería de diseño
 
-`design.library` en `settings.json` elige la librería que `disenador-ui-ux` aplica además de `diseno-frontend`. Solo puede haber una activa y, por defecto, es `ninguna`. Las demás librerías tienen su skill en `.agents/skills/`, pero no reciben adaptadores ni se cargan.
+`design.library` en `settings.json` elige la librería que `disenador-ui-ux` aplica además de `diseno-frontend`. Solo puede haber una activa y, por defecto, es `none`. Las demás librerías tienen su skill en `.agents/skills/`, pero no reciben adaptadores ni se cargan.
 
 | Valor | Skill | Uso en la fase 4 |
 |---|---|---|
-| `ninguna` | — | Solo `diseno-frontend`. |
+| `none` | — | Solo `diseno-frontend`. |
 | `design-taste-frontend` | [`design-taste-frontend`](../../design-taste-frontend/SKILL.md) | Criterio anti-genérico para sitios de empresa. |
 | `frontend-design` | [`frontend-design`](../../frontend-design/SKILL.md) | Dirección visual distintiva y tipografía. |
 | `web-design-guidelines` | [`web-design-guidelines`](../../web-design-guidelines/SKILL.md) | Revisión de la interfaz frente a las guías de diseño web. |

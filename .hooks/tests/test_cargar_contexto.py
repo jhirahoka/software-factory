@@ -115,8 +115,8 @@ class CargarContextoTest(unittest.TestCase):
             with self.subTest(entrada=entrada):
                 self.assertEqual(self.lineas_de_roles(entrada), ["Roles desactivados: disenador-ui-ux, revisor"])
 
-    def test_should_report_ninguna_design_library_when_block_is_absent(self):
-        self.assertIn("Librería de diseño: ninguna", self.contexto())
+    def test_should_report_none_design_library_when_block_is_absent(self):
+        self.assertIn("Librería de diseño: none", self.contexto())
 
     def test_should_report_the_chosen_design_library(self):
         self.guardar(self.settings, {**AJUSTES, "design": {"library": "impeccable"}})

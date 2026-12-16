@@ -111,13 +111,13 @@ La configuración no es válida si `roles` no es un objeto, incluye `orquestador
 
 ### Librería de diseño
 
-`design.library` en `settings.json` elige la librería de diseño visual que `disenador-ui-ux` usa además de `diseno-frontend`. Solo puede haber una activa y, por defecto, es `ninguna`. Solo la elegida genera adaptadores en `.claude/` y `.github/`; las demás tienen su skill en `.agents/skills/`, pero no se cargan.
+`design.library` en `settings.json` elige la librería de diseño visual que `disenador-ui-ux` usa además de `diseno-frontend`. Solo puede haber una activa y, por defecto, es `none`. Solo la elegida genera adaptadores en `.claude/` y `.github/`; las demás tienen su skill en `.agents/skills/`, pero no se cargan.
 
 ```json
 "design": { "library": "impeccable" }
 ```
 
-Valores: `ninguna`, `design-taste-frontend`, `frontend-design`, `web-design-guidelines`, `awwwards-web-design`, `ui-ux-pro-max` e `impeccable`. Un valor desconocido se avisa al iniciar sesión y la sincronía no toca ningún adaptador.
+Valores: `none`, `design-taste-frontend`, `frontend-design`, `web-design-guidelines`, `awwwards-web-design`, `ui-ux-pro-max` e `impeccable`. Un valor desconocido se avisa al iniciar sesión y la sincronía no toca ningún adaptador.
 
 Tras cambiarla, regenera los adaptadores con `verificar_sincronia.py --regenerar` y abre una sesión nueva. Con `impeccable` se añaden cinco agentes (`impeccable-asset-producer`, `impeccable-documenter`, `impeccable-finish-reviewer`, `impeccable-manual-edit-applier` e `impeccable-motion-reviewer`). No son roles de la fábrica: no figuran en `roles` ni en la tabla de agentes. El flujo con cada fase está en [librería de diseño](.agents/skills/diseno-frontend/references/libreria-diseno.md).
 
