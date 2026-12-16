@@ -65,12 +65,12 @@ LIBRERIAS_DISENO = ("design-taste-frontend", "frontend-design", "web-design-guid
 def libreria_diseno(raiz: Path) -> tuple[str | None, str | None]:
     """Librería de `design.library` en `raiz/settings.json`.
 
-    Devuelve `(valor, None)` con `ninguna` si no hay bloque o no hay librería, `(None, motivo)` si la
+    Devuelve `(valor, None)` con `none` si no hay bloque o no hay librería, `(None, motivo)` si la
     configuración no es válida.
     """
     ruta = raiz / "settings.json"
     if not ruta.exists():
-        return "ninguna", None
+        return "none", None
     try:
         ajustes = json.loads(ruta.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
@@ -80,10 +80,10 @@ def libreria_diseno(raiz: Path) -> tuple[str | None, str | None]:
     diseno = ajustes.get("design", {})
     if not isinstance(diseno, dict):
         return None, "`design` debe ser un objeto"
-    libreria = diseno.get("library", "ninguna")
+    libreria = diseno.get("library", "none")
     if not isinstance(libreria, str):
         return None, "`design.library` debe ser un texto"
-    if libreria == "ninguna" or libreria in LIBRERIAS_DISENO:
+    if libreria == "none" or libreria in LIBRERIAS_DISENO:
         return libreria, None
     return None, f"`design.library`: «{libreria}» no es una librería conocida"
 
