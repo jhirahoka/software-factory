@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.18] - 2026-12-16
+
 - refactor(design): renombrar el valor `ninguna` de `design.library` a `none`.
 - chore(roles): reactivar `pruebas-unitarias` y `documentador-codigo` en `settings.json`.
 - chore(projects): registrar el proyecto Vesper y dejarlo activo en `projects.json`.
