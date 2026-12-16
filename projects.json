@@ -10,19 +10,24 @@
       }
     ],
     "path": "../projects/blueline",
-    "active": true
+    "active": false
   },
   {
     "name": "nippi",
-    "description": "Aplicación Angular de Nippi con una página de inicio provisional",
+    "description": "Aplicación Angular de Nippi en scaffolding de ng new, sin página de inicio propia",
     "technologies": [
       "Angular",
       "TypeScript",
       "RxJS",
       "Vitest"
     ],
-    "specs": [],
+    "specs": [
+      {
+        "path": ".specs/nippi/001-proyecto-en-scaffolding/spec.md",
+        "state": "Revisión"
+      }
+    ],
     "path": "../projects/nippi",
-    "active": false
+    "active": true
   }
 ]
