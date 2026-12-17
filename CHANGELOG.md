@@ -8,7 +8,7 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
-- docs(evidencias): `plan.md` y `tasks.md` dejan de llevar casillas de avance; el avance lo acreditan las evidencias.
+- docs(evidencias): `plan.md` y `tasks.md` muestran el avance con texto (`Pendiente` o `Hecho`) en lugar de casillas.
 
 ## [0.13.0-beta.30] - 2026-12-17
 
