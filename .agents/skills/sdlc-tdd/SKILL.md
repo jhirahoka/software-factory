@@ -14,7 +14,7 @@ Aplica este flujo a requerimientos aprobados.
 3. Aclaración
 4. Diseño y plan
 5. Tareas
-6. Coherencia
+6. Análisis de coherencia
 7. Pruebas unitarias
 8. Implementación
 9. Revisión

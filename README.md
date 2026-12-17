@@ -65,7 +65,9 @@ Una descripción incompleta («Quiero una lista de favoritos») recibe preguntas
 
 | Opción | `true` | `false` |
 |---|---|---|
-| `herdr.enabled` | Cada agente delegado se ejecuta siempre en su propia pestaña; la coordinación sigue la [delegación](guides/delegacion.md) y la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
+| `herdr.enabled` | Los agentes delegados trabajan en pestañas de Herdr ([guía de Herdr](guides/herdr-equipo.md)). | Trabajan como agentes de la sesión, sin pestañas. |
+
+El canal de delegación en cada caso se decide según la [delegación](guides/delegacion.md#elección-del-canal).
 
 Dentro de `herdr`, `defaults` y `roles` definen con qué CLI se abre la pestaña de cada rol: `defaults` vale para todos y `roles` cambia solo lo que difiera. Los agentes de la sesión no los usan.
 
