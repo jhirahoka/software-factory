@@ -8,6 +8,11 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.26] - 2026-12-17
+
+- docs(orquestador): el orquestador conserva solo las reglas de coordinación y enlaza la guía de Herdr y `AGENTS.md` para el canal, el trabajo directo, Git y los despliegues.
+- test(sdlc): `test_escenario_sdlc.py` ejecuta el mismo escenario con `herdr.enabled` en false y en true y comprueba que la compuerta de delegación decide igual.
+
 ## [0.13.0-beta.25] - 2026-12-17
 
 - docs(factory): README, AGENTS.md y el orquestador enlazan a `sdlc-tdd`, al README (roles desactivados), a `AGENTS.md` (trabajo directo), a `artefactos-evidencias.md` (ruta de `.specs`) y a `confirmaciones.md` en lugar de copiar sus reglas.

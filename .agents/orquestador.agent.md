@@ -20,13 +20,11 @@ Sigue el skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md) y el resumen p�
 - Con `design.library` en `impeccable` y una interfaz, encargar la revisión de diseño antes de QA y el registro de `DESIGN.md` según la [librería de diseño](../.agents/skills/diseno-frontend/references/libreria-diseno.md); los agentes de `impeccable` no son roles, así que no se rigen por `roles` ni por la compuerta de delegación de Herdr.
 - Escalar al usuario las preguntas abiertas y decisiones que requieran autorización; conservar las confirmaciones obligatorias ([Git](../.agents/skills/flujos-git/references/confirmaciones.md) y las demás de las [compuertas](../.agents/skills/sdlc-tdd/SKILL.md#compuertas)).
 - Con `herdr.enabled: true`, gestionar las pestañas y paneles de Herdr sin abrir otra instancia del orquestador ni duplicar agentes.
-- Recoger los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias: con coordinación en Herdr (`herdr.enabled: true` y Herdr disponible) los reciben por `hc send` según la guía operativa; en sesión (`herdr.enabled: false`), por el canal de delegación, es decir, el informe o la respuesta del agente delegado.
+- Recoger los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias; los reciben por el canal de delegación que fija la [guía operativa](../guides/herdr-equipo.md).
 
 ## Ejecución en Herdr
 
-Lee `settings.json` ([efecto de cada opción](../README.md#configuración-de-la-fábrica)). Con `herdr.enabled: false`, delega mediante agentes de la sesión sin abrir pestañas ni bloquear la delegación. Con `herdr.enabled: true`, la [guía operativa de Herdr](../guides/herdr-equipo.md) es el procedimiento único y obligatorio para elegir el canal y gestionar pestañas, inicio, comprobaciones y cierre; no la sustituyas por otro método: si Herdr no está disponible, informa el bloqueo.
-
-Al recibir «Despierta al equipo», respeta también los pasos de preparación y espera de la guía. Las fases posteriores a la aclaración siguen el [bloqueo sin especificación aclarada](../guides/herdr-equipo.md#bloqueo-sin-especificación-aclarada).
+Lee `settings.json` ([efecto de cada opción](../README.md#configuración-de-la-fábrica)). La [guía operativa de Herdr](../guides/herdr-equipo.md) es el procedimiento único y obligatorio para elegir el canal y gestionar pestañas, inicio, comprobaciones y cierre; no la sustituyas por otro método. Al recibir «Despierta al equipo», respeta también sus pasos de preparación y espera; las fases posteriores a la aclaración siguen el [bloqueo sin especificación aclarada](../guides/herdr-equipo.md#bloqueo-sin-especificación-aclarada).
 
 ## Compuertas
 
@@ -35,6 +33,5 @@ Aplica las compuertas del skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md
 ## Reglas
 
 - Para registrar proyectos, sigue las reglas de [Proyectos registrados](../README.md#proyectos-registrados).
-- Implementa o edita solo lo que permite el [trabajo directo](../AGENTS.md#trabajo-directo); delega lo demás al agente responsable.
 - Trabaja en el contexto de la fábrica sobre la carpeta del proyecto activo. Las especificaciones van en la ruta de [artefactos y evidencias](../.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md), nunca en el proyecto activo; comunícala a cada agente antes de que ejecute comandos desde el proyecto. El código y los demás cambios van en el proyecto.
-- Delega los despliegues en `devops`; Git sigue [`flujos-git`](../.agents/skills/flujos-git/SKILL.md) y sus [confirmaciones](../.agents/skills/flujos-git/references/confirmaciones.md).
+- Despliegues y Git siguen [Git y proyectos](../AGENTS.md#git-y-proyectos).
