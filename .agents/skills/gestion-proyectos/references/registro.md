@@ -13,6 +13,8 @@ Usa `<factory-root>\templates\project.json` y conserva todos los campos.
 
 Como máximo una entrada puede tener `active: true`.
 
+El `projects.json` versionado va vacío (`[]`): el registro es local. En cada clon se ejecuta una vez `git update-index --skip-worktree projects.json` y nunca se sube un registro con proyectos.
+
 Cada entrada de `specs` representa una especificación existente, no la carpeta contenedora, y tiene la forma `{"path": ".specs/<nombre-proyecto>/NNN-nombre-requerimiento/spec.md", "state": "Aclaración"}`. La ruta es relativa a la raíz de la fábrica y `state` debe ser exactamente un título de fase SDLC del [README](../../../../README.md#flujo-sdlc-con-tdd), sin su prefijo numérico.
 
 DevOps mantiene las entradas y su fase real con evidencia, sin alterar las compuertas ni inventar fases.
