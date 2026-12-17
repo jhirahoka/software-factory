@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.31] - 2026-12-17
+
 - docs(evidencias): `plan.md` y `tasks.md` muestran el avance con texto (`Pendiente` o `Hecho`) en lugar de casillas.
 
 ## [0.13.0-beta.30] - 2026-12-17
