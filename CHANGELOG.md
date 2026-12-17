@@ -8,7 +8,10 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.24] - 2026-12-17
+
 - docs(git): `flujos-git` define cómo se decide el salto de versión según SemVer.
+- feat(roles): `verificar_sincronia.py` falla si el texto de una compuerta de `roles.json` no aparece literal en `sdlc-tdd` o se repite en otro Markdown (solo copias literales); `sdlc-tdd` reordena cuatro compuertas sin cambiar su sentido.
 
 ## [0.13.0-beta.23] - 2026-12-17
 

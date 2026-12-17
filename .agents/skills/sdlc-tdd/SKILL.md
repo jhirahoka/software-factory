@@ -27,12 +27,12 @@ Con [roles desactivados](../../../README.md#roles-desactivados), sus fases, comp
 
 - No planifiques con preguntas abiertas.
 - No implementes antes de las pruebas, si `pruebas-unitarias` está activo.
-- En un proyecto Angular nuevo, el andamiaje (fase 8, `desarrollador-angular`) va antes de las pruebas en rojo (fase 7, `pruebas-unitarias`); las pruebas no se escriben sobre un proyecto inexistente.
-- Con `design.library` en `impeccable` y una interfaz, la revisión de diseño (`impeccable-finish-reviewer`, y `impeccable-motion-reviewer` si hay animación) va antes de QA; su evidencia es `revision-diseno*.md` ([librería de diseño](../diseno-frontend/references/libreria-diseno.md)).
-- No cierres una fase sin su evidencia obligatoria (creación de evidencias obligatoria; tabla en [reglas de evidencias](../documentacion-especificaciones/references/artefactos-evidencias.md#evidencias-obligatorias)) ni delegues la siguiente sin ella.
+- En un proyecto Angular nuevo, el andamiaje (fase 8) va antes de las pruebas en rojo (fase 7); las pruebas no se escriben sobre un proyecto inexistente. El andamiaje lo hace `desarrollador-angular`; las pruebas, `pruebas-unitarias`.
+- Con `design.library` en `impeccable` y una interfaz, la revisión de diseño va antes de QA. La hacen `impeccable-finish-reviewer` (y `impeccable-motion-reviewer` si hay animación); su evidencia es `revision-diseno*.md` ([librería de diseño](../diseno-frontend/references/libreria-diseno.md)).
+- No cierres una fase sin su evidencia obligatoria ni delegues la siguiente sin ella (creación de evidencias obligatoria; tabla en [reglas de evidencias](../documentacion-especificaciones/references/artefactos-evidencias.md#evidencias-obligatorias)).
 - No declares éxito sin pruebas en verde.
 - No pases a documentación antes de pruebas verdes.
-- No despliegues sin aprobación de `revisor`, si está activo, ni sin las confirmaciones del usuario.
+- No despliegues sin aprobación de `revisor` ni sin las confirmaciones del usuario (la aprobación de `revisor` solo si está activo).
 
 ## Responsabilidades y artefactos
 

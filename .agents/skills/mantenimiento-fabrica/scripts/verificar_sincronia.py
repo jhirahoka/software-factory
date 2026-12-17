@@ -21,6 +21,8 @@ Comprueba:
      (`.hooks/comun.py`); las demás librerías no tienen adaptadores.
  11. Las tablas del README entre marcadores `<!-- generado:... -->` (fases de «Agentes» y «Roles
      desactivados») coinciden con `roles.json`.
+ 12. El texto de cada compuerta de `roles.json` aparece literal en su dueño (`sdlc-tdd`) y no se repite
+     en otro Markdown (solo copias literales, no paráfrasis).
 
 Con --regenerar reescribe los adaptadores, la configuración de hooks y las tablas generadas del
 README, y retira los adaptadores de las librerías no elegidas (no borra huérfanos).
@@ -534,6 +536,48 @@ def verificar_frontmatter_agentes(raiz: Path) -> list[str]:
     ]
 
 
+# Dueños de las compuertas (fuera de `roles.json`) y adaptadores generados: no cuentan como copias.
+DUENO_COMPUERTAS = ".agents/skills/sdlc-tdd/SKILL.md"
+DUENOS_COMPUERTAS = {DUENO_COMPUERTAS, "guides/inventario-reglas.md"}
+ADAPTADORES = {".claude", ".github"}
+
+
+def normalizar_regla(texto: str) -> str:
+    """Minúsculas, sin marcas Markdown ni puntuación final, espacios colapsados."""
+    return re.sub(r"\s+", " ", re.sub(r"[`*_]", "", texto).lower()).strip(" .")
+
+
+def verificar_reglas_duplicadas(raiz: Path) -> list[str]:
+    """Falla si el texto de una compuerta de `roles.json` no está literal en su dueño (`sdlc-tdd`) o se repite
+    en otro Markdown. Solo detecta copias literales (normalizadas), no paráfrasis."""
+    ruta = raiz / "roles.json"
+    if not ruta.exists():
+        return []
+    try:
+        compuertas = json.loads(ruta.read_text(encoding="utf-8-sig")).get("compuertas", [])
+        reglas = {c["id"]: normalizar_regla(c["texto"]) for c in compuertas}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return ["roles.json no se puede leer o `compuertas` no es válido: no se buscan reglas duplicadas"]
+    dueno = raiz / DUENO_COMPUERTAS
+    texto_dueno = normalizar_regla(dueno.read_text(encoding="utf-8")) if dueno.exists() else ""
+    problemas = [
+        f"la compuerta '{id_}' de roles.json no aparece literal en {DUENO_COMPUERTAS}; alinea los textos"
+        for id_, regla in reglas.items()
+        if regla and regla not in texto_dueno
+    ]
+    for md in sorted(raiz.rglob("*.md")):
+        relativa = md.relative_to(raiz)
+        if (EXCLUIDOS | ADAPTADORES) & set(relativa.parts) or relativa.as_posix() in DUENOS_COMPUERTAS:
+            continue
+        texto = normalizar_regla(md.read_text(encoding="utf-8"))
+        problemas += [
+            f"la compuerta '{id_}' se repite en {relativa.as_posix()}; enlaza a sdlc-tdd"
+            for id_, regla in reglas.items()
+            if regla and regla in texto
+        ]
+    return problemas
+
+
 def verificar_enlaces(raiz: Path) -> list[str]:
     problemas = []
     for md in sorted(raiz.rglob("*.md")):
@@ -563,6 +607,7 @@ def main() -> int:
         + verificar_tabla_agentes(raiz)
         + verificar_tablas_generadas(raiz, args.regenerar)
         + verificar_frontmatter_agentes(raiz)
+        + verificar_reglas_duplicadas(raiz)
         + verificar_enlaces(raiz)
     )
     if problemas:

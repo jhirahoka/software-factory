@@ -121,6 +121,59 @@ class ModeloPorRol(unittest.TestCase):
                 self.assertIn("settings.json", problemas[0])
                 self.assertEqual(self.modelo(".claude/agents/revisor.md"), "opus")
 
+DUENO = ".agents/skills/sdlc-tdd/SKILL.md"
+
+
+class ReglasDuplicadas(unittest.TestCase):
+    TEXTO = "No implementes antes de las pruebas."
+
+    def setUp(self):
+        temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(temporal.cleanup)
+        self.raiz = Path(temporal.name)
+        self.catalogo({"compuertas": [{"id": "pruebas-antes", "texto": self.TEXTO}]})
+        self.escribir(DUENO, f"- {self.TEXTO[:-1]}, si está activo.\n")
+
+    def catalogo(self, datos) -> None:
+        texto = datos if isinstance(datos, str) else json.dumps(datos)
+        (self.raiz / "roles.json").write_text(texto, encoding="utf-8")
+
+    def escribir(self, relativa: str, texto: str) -> None:
+        ruta = self.raiz / relativa
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text(texto, encoding="utf-8")
+
+    def test_otro_dueno_se_detecta_aunque_cambie_el_formato(self):
+        self.escribir("AGENTS.md", "- **NO implementes**  antes de las `pruebas`\n")
+        self.escribir("README.md", "- No implementes antes de las pruebas, si el rol está activo.\n")
+        problemas = verificar_sincronia.verificar_reglas_duplicadas(self.raiz)
+        self.assertEqual(len(problemas), 2)
+        self.assertTrue(all("pruebas-antes" in p for p in problemas))
+        self.assertIn("AGENTS.md", problemas[0])
+        self.assertIn("README.md", problemas[1])
+
+    def test_los_duenos_y_los_adaptadores_no_cuentan(self):
+        for ruta in (DUENO, "guides/inventario-reglas.md",
+                     ".claude/agents/x.md", ".github/agents/x.agent.md"):
+            self.escribir(ruta, self.TEXTO + "\n")
+        self.assertEqual(verificar_sincronia.verificar_reglas_duplicadas(self.raiz), [])
+
+    def test_una_compuerta_que_no_esta_literal_en_su_dueno_se_avisa(self):
+        self.escribir(DUENO, "- No implementes, `si` quieres, antes de las pruebas.\n")
+        problemas = verificar_sincronia.verificar_reglas_duplicadas(self.raiz)
+        self.assertEqual(len(problemas), 1)
+        self.assertIn("pruebas-antes", problemas[0])
+        self.assertIn("sdlc-tdd", problemas[0])
+
+    def test_sin_catalogo_no_hay_problemas_y_uno_ilegible_se_avisa(self):
+        self.escribir("README.md", self.TEXTO)
+        (self.raiz / "roles.json").unlink()
+        self.assertEqual(verificar_sincronia.verificar_reglas_duplicadas(self.raiz), [])
+        for ilegible in ("no es json", "[]", '{"compuertas": 5}'):
+            with self.subTest(ilegible):
+                self.catalogo(ilegible)
+                self.assertEqual(len(verificar_sincronia.verificar_reglas_duplicadas(self.raiz)), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 {
   "herdr": {
-    "enabled": true,
+    "enabled": false,
     "defaults": { "cli": "claude" },
     "roles": {}
   },
