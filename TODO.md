@@ -1,3 +1,21 @@
 # TODO
 
-- [ ] si hay libreria de diseño seleccionada, no debe usar el skill `diseno-frontend`.
+## Plan: una sola fuente por regla
+
+Problema: las reglas de flujo, roles y Herdr están escritas en varios archivos (README, AGENTS.md, orquestador, guía de Herdr) y pueden contradecirse.
+
+Objetivo: mantener la fábrica fácil de leer y de mantener, dando a cada regla una única fuente de verdad. La fábrica debe funcionar tanto con pestañas de Herdr (`herdr.enabled: true`) como sin ellas (`herdr.enabled: false`, delegación mediante agentes de la sesión), y las mismas reglas deben aplicarse en ambos modos.
+
+- [ ] Inventariar las reglas duplicadas y asignar un dueño a cada una (`sdlc-tdd`, `flujos-git`, `guides/herdr-equipo.md`, catálogo de roles).
+- [ ] Crear `roles.json` con roles, fase de cada uno, compuertas y roles desactivados.
+- [ ] Hacer que los hooks y `despertar_equipo.py` lean `roles.json` (o `settings.json` para la parte configurable).
+- [ ] Generar desde `roles.json` las tablas del README que se desvían con facilidad (roles, roles desactivados).
+- [ ] Ampliar `comprobar_sincronia.py` para fallar si una tabla no coincide con el catálogo, si una regla tiene dos dueños o si un enlace interno no existe.
+- [ ] Sustituir en README, AGENTS.md y orquestador las copias por enlaces al dueño.
+- [ ] Reducir las instrucciones del orquestador a las reglas de coordinación; el resto se enlaza.
+- [ ] Añadir tests en `.hooks/tests` y `scripts/tests` para la sincronía y la lectura de `roles.json`.
+- [ ] Probar el primer paso con la tabla de roles desactivados antes de extender el patrón al canal de Herdr.
+- [ ] Separar las reglas específicas del canal Herdr de las que valen en ambos modos, y dejar las compartidas en un solo lugar.
+- [ ] Hacer que `roles.json` y las compuertas funcionen también con `herdr.enabled: false`, para que la delegación con agentes de la sesión siga las mismas fases.
+- [ ] Añadir una prueba o lista de verificación que ejecute el mismo escenario SDLC en ambos modos y compruebe fases, compuertas y aprobaciones.
+- [ ] Actualizar la tabla del README sobre canales de delegación para que la regla figure una sola vez para ambos modos.
