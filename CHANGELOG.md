@@ -8,6 +8,10 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.20] - 2026-12-17
+
+- docs(todo): inventariar las reglas duplicadas y asignar su dueño en `guides/inventario-reglas.md`.
+
 ## [0.13.0-beta.19] - 2026-12-17
 
 - refactor(architect): eliminar la regla de checkboxes de avance en `plan.md` y `tasks.md`.

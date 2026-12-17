@@ -6,7 +6,7 @@ Problema: las reglas de flujo, roles y Herdr están escritas en varios archivos 
 
 Objetivo: mantener la fábrica fácil de leer y de mantener, dando a cada regla una única fuente de verdad. La fábrica debe funcionar tanto con pestañas de Herdr (`herdr.enabled: true`) como sin ellas (`herdr.enabled: false`, delegación mediante agentes de la sesión), y las mismas reglas deben aplicarse en ambos modos.
 
-- [ ] Inventariar las reglas duplicadas y asignar un dueño a cada una (`sdlc-tdd`, `flujos-git`, `guides/herdr-equipo.md`, catálogo de roles).
+- [x] Inventariar las reglas duplicadas y asignar un dueño a cada una (`sdlc-tdd`, `flujos-git`, `guides/herdr-equipo.md`, catálogo de roles).
 - [ ] Crear `roles.json` con roles, fase de cada uno, compuertas y roles desactivados.
 - [ ] Hacer que los hooks y `despertar_equipo.py` lean `roles.json` (o `settings.json` para la parte configurable).
 - [ ] Generar desde `roles.json` las tablas del README que se desvían con facilidad (roles, roles desactivados).
