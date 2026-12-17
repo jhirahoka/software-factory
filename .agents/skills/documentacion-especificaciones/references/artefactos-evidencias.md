@@ -4,7 +4,7 @@
 - Guarda cada requerimiento aprobado en `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\` (ruta absoluta). Quien delega la comunica al agente antes de que ejecute comandos desde el proyecto.
 - Conserva `spec.md`, `plan.md`, `tasks.md` y `evidencias\`.
 - El proyecto activo no contiene especificaciones.
-- `plan.md` y `tasks.md` muestran el avance con checkboxes: `[ ]` al crearlos (`arquitecto`) y `[x]` solo cuando la verificación de la tarea o fase se cumple y su evidencia existe. Los marca el orquestador o la sesión principal al comprobar esa evidencia, no el agente que ejecuta la tarea.
+- `plan.md` y `tasks.md` no llevan casillas de avance: lo acreditan las [evidencias](#evidencias-obligatorias).
 - Cualquier agente puede editar las evidencias existentes; no hay protección automática.
 - `spec.md` incluye la sección `## Preguntas abiertas`; cuando no quede ninguna, su único contenido es `Ninguna.`. Sin ese marcador no se delega en `arquitecto`.
 - La evidencia de las pruebas unitarias se llama `evidencias\pruebas-unitarias*.md`. Sin ella no se delega en `desarrollador-angular`, salvo con `pruebas-unitarias` [desactivado](../../../../README.md#roles-desactivados).
