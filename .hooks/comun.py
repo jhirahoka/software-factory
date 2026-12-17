@@ -31,8 +31,43 @@ def roles_de_fabrica(raiz: Path) -> frozenset[str]:
     return frozenset(a.name.removesuffix(".agent.md") for a in (raiz / ".agents").glob("*.agent.md"))
 
 
+def _es_entero(valor: object) -> bool:
+    return isinstance(valor, int) and not isinstance(valor, bool)
+
+
+def _forma_valida(catalogo: object) -> bool:
+    """Indica si el catálogo tiene la forma que leen los hooks y los scripts."""
+    if not isinstance(catalogo, dict):
+        return False
+    roles, compuertas = catalogo.get("roles"), catalogo.get("compuertas", [])
+    if not isinstance(roles, dict) or not isinstance(compuertas, list):
+        return False
+    for datos in roles.values():
+        if not isinstance(datos, dict) or not isinstance(datos.get("desactivable"), bool):
+            return False
+        fases = datos.get("fases")
+        if not isinstance(fases, list) or not all(map(_es_entero, fases)):
+            return False
+    return all(
+        isinstance(c, dict) and _es_entero(c.get("fase")) and "requiere" in c and isinstance(c["requiere"], str | None)
+        for c in compuertas
+    )
+
+
+def catalogo_roles(raiz: Path) -> dict:
+    """Contenido de `raiz/roles.json`, o `{}` si falta, es ilegible o no tiene la forma esperada."""
+    try:
+        catalogo = json.loads((raiz / "roles.json").read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+    return catalogo if _forma_valida(catalogo) else {}
+
+
 def roles_desactivados(raiz: Path) -> tuple[frozenset[str] | None, str | None]:
     """Roles con `false` en el bloque `roles` de `raiz/settings.json`.
+
+    Solo admite roles que `roles.json` marca como desactivables; con entradas en `roles` y un catálogo
+    ilegible o mal formado, la configuración se rechaza.
 
     Devuelve `(desactivados, None)` si la configuración es válida y `(None, motivo)` si no lo es.
     """
@@ -47,12 +82,17 @@ def roles_desactivados(raiz: Path) -> tuple[frozenset[str] | None, str | None]:
     roles = ajustes.get("roles", {})
     if not isinstance(roles, dict):
         return None, "`roles` debe ser un objeto"
-    if "orquestador" in roles:
-        return None, "`roles.orquestador` no se admite: el orquestador no se desactiva"
+    catalogo = catalogo_roles(raiz).get("roles")
+    if roles and not isinstance(catalogo, dict):
+        return None, "roles.json no se puede leer o no tiene la forma esperada"
     existentes = roles_de_fabrica(raiz)
     for rol in roles:
+        if rol == "orquestador":
+            return None, "`roles.orquestador` no se admite: el orquestador no se desactiva"
         if rol not in existentes:
             return None, f"`roles.{rol}`: ese rol no existe en .agents/"
+        if not catalogo.get(rol, {}).get("desactivable", False):
+            return None, f"`roles.{rol}` no se admite: roles.json lo marca como no desactivable"
     for rol, activo in roles.items():
         if not isinstance(activo, bool):
             return None, f"`roles.{rol}` debe ser true o false"

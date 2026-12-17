@@ -40,6 +40,7 @@ class CargarContextoTest(unittest.TestCase):
         (self.raiz / ".hooks").mkdir()
         for script in (RAIZ / ".hooks").glob("*.py"):
             shutil.copy(script, self.raiz / ".hooks")
+        shutil.copy(RAIZ / "roles.json", self.raiz)
         (self.raiz / ".agents").mkdir()
         for rol in ROLES:
             (self.raiz / ".agents" / f"{rol}.agent.md").write_text("x", encoding="utf-8")

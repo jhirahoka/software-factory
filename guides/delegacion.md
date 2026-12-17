@@ -1,0 +1,45 @@
+# Delegación a los agentes
+
+Reglas de delegación que valen con `herdr.enabled` en true o en false. Lo propio de las pestañas de Herdr está en la [guía de Herdr](herdr-equipo.md).
+
+## Antes de delegar
+
+- Usa los roles de la [tabla de agentes](../README.md#agentes) que no estén [desactivados](../README.md#roles-desactivados). No dupliques agentes ni abras otra instancia del orquestador.
+- La carpeta del proyecto (`path` en `projects.json`, relativa a la fábrica) debe existir. Su registro exige Git local según [Proyectos registrados](../README.md#proyectos-registrados). No copies definiciones de agentes al proyecto.
+- Conserva alcance, fases, [compuertas SDLC/TDD](../.agents/skills/sdlc-tdd/SKILL.md#compuertas) y aprobaciones, independientemente del canal de delegación.
+
+## Elección del canal
+
+Lee `settings.json` antes de cada delegación y decide el canal:
+
+| Configuración y estado | Acción |
+|---|---|
+| `herdr.enabled: false` | Delega al rol responsable mediante agentes de la sesión (task/subagent), sin abrir pestañas ni inspeccionar Herdr. Su disponibilidad no bloquea esta delegación. |
+| `herdr.enabled: true`, Herdr disponible | Usa siempre pestañas: `hc send` a la terminal del responsable, que lleva el nombre del rol. Si no está viva, prepárala según la [guía de Herdr](herdr-equipo.md#2-apertura-de-las-pestañas). |
+| `herdr.enabled: true`, Herdr no disponible, inspección fallida o estado ambiguo | Informa el bloqueo; no delegues con agentes de la sesión. |
+
+Por cualquier canal, comprueba la respuesta o el estado de trabajo antes de avanzar y recoge resultados, bloqueos y permisos por ese mismo canal.
+
+Con agentes de la sesión, encarga cada fase o requerimiento nuevo con una delegación nueva, sin reanudar un agente anterior: la [compuerta de delegación](../.hooks/README.md#compuerta_delegacionpy) no revisa la reanudación.
+
+## Instrucciones iniciales
+
+Por cualquier canal, la instrucción inicial debe indicar:
+
+| Dato | Regla |
+|---|---|
+| Responsable y contexto | Agente, proyecto y fase asignada; trabajar solo en esa fase |
+| Especificación | Ruta absoluta de la carpeta de la especificación aclarada ([artefactos y evidencias](../.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md)), nunca relativa al proyecto |
+| Escritura de especificaciones | Solo en la carpeta `.specs` de la fábrica, nunca en el proyecto |
+| Levantamiento sin especificación | Solo si se asignó explícitamente a `analista-requisitos`: consultar al usuario y plantear preguntas, sin inventar requisitos |
+| Informe | Devolver al llamador, por el canal de delegación, el resultado, el bloqueo o el permiso pendiente, en breve; si es largo, en un archivo y su ruta |
+
+## Trabajo en paralelo
+
+Delega a la vez solo lo que no dependa de un resultado pendiente: `qa` y `revisor` en la fase 9, o requerimientos distintos que no toquen los mismos archivos. Las compuertas SDLC/TDD y los relevos (`disenador-ui-ux` → `arquitecto`, `documentador-codigo` → `documentador`) van en serie. Un rol no trabaja en paralelo consigo mismo.
+
+## Espera y cierre del equipo
+
+- Preparar agentes y dejarlos en espera no autoriza ejecutar fases ni inventar una especificación: rigen las [compuertas](../.agents/skills/sdlc-tdd/SKILL.md#compuertas).
+- Comunica qué agentes están listos o bloqueados.
+- Solo cierra el equipo cuando el usuario lo pida **expresamente**. Con agentes de sesión, gestiona el cierre por ese canal; con Herdr, según su [cierre del equipo](herdr-equipo.md#5-cierre-del-equipo).

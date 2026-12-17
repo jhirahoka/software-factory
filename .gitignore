@@ -1,3 +1,4 @@
 /.specs/
 /.tmp/
 projects.json
+__pycache__/

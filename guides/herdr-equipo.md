@@ -1,28 +1,10 @@
 # Despertar el equipo de un proyecto en Herdr
 
-Guía operativa única para elegir el canal de delegación, preparar, verificar y cerrar el equipo. El [orquestador](../.agents/orquestador.agent.md) y el [README](../README.md) remiten aquí sin duplicar el procedimiento.
+Procedimiento propio de Herdr (`herdr.enabled: true`) para preparar, usar, verificar y cerrar el equipo. Antes, aplica [Delegación](delegacion.md): elección del canal, requisitos previos e instrucciones iniciales, comunes a ambos modos.
 
 Los marcadores `<...>` se sustituyen por valores de la sesión actual.
 
-## Antes de empezar
-
-- Usa los roles de la [tabla de agentes](../README.md#agentes) que no estén [desactivados](../README.md#roles-desactivados). No dupliques agentes ni abras otra instancia del orquestador.
-- La carpeta del proyecto (`path` en `projects.json`, relativa a la fábrica) debe existir. Su registro exige Git local según [Proyectos registrados](../README.md#proyectos-registrados). No copies definiciones de agentes al proyecto.
-- Conserva alcance, fases, compuertas SDLC/TDD y aprobaciones, independientemente del canal de delegación.
-
 ## 1. Inspección antes de delegar
-
-Lee `settings.json` antes de cada delegación y decide el canal:
-
-| Configuración y estado | Acción |
-|---|---|
-| `herdr.enabled: false` | Delega al rol responsable mediante agentes de la sesión (task/subagent), sin abrir pestañas ni inspeccionar Herdr. Su disponibilidad no bloquea esta delegación. |
-| `herdr.enabled: true`, Herdr disponible | Usa siempre pestañas: `hc send` a la terminal del responsable, que lleva el nombre del rol. Si no está viva, prepárala según la sección 2. |
-| `herdr.enabled: true`, Herdr no disponible, inspección fallida o estado ambiguo | Informa el bloqueo; no delegues con agentes de la sesión. |
-
-Por cualquier canal, comprueba la respuesta o el estado de trabajo antes de avanzar y recoge resultados, bloqueos y permisos por ese mismo canal. El resto de la guía solo aplica a Herdr, salvo lo que diga otra cosa.
-
-Con Herdr, inspecciona:
 
 ```powershell
 herdr-app status     # disponibilidad real y errores
@@ -47,25 +29,13 @@ El script crea en el espacio activo una pestaña por rol con una terminal de ese
 
 ### Preparar todo el equipo y dejarlo en espera
 
-Si el usuario pide «Despierta al equipo» antes de asignar o aclarar una especificación, prepara cada agente activo de la tabla del README por el canal configurado. No inicies ninguna fase ni inventes una especificación. Envía a cada agente que admita mensajes:
+Si el usuario pide «Despierta al equipo» antes de asignar o aclarar una especificación, prepara cada agente activo de la tabla del README por el canal configurado. Se aplica la [espera](delegacion.md#espera-y-cierre-del-equipo). Envía a cada agente que admita mensajes:
 
 ```text
 El equipo está preparado en espera. No inicies tu fase, no redactes ni supongas una especificación, y no crees planes, tareas, pruebas ni cambios. Espera a que el usuario asigne y aclare la especificación y a que el orquestador te indique explícitamente tu fase. Se mantienen todas las compuertas SDLC/TDD y aprobaciones.
 ```
 
-## 3. Instrucciones iniciales
-
-Por cualquier canal, la instrucción inicial debe indicar:
-
-| Dato | Regla |
-|---|---|
-| Responsable y contexto | Agente, proyecto y fase asignada; trabajar solo en esa fase |
-| Especificación | Ruta absoluta `<factory-root>\.specs\<nombre-proyecto>\<NNN-nombre-requerimiento>\` de la especificación aclarada, nunca relativa al proyecto |
-| Escritura de especificaciones | Solo en `<factory-root>\.specs\`, nunca en el proyecto |
-| Levantamiento sin especificación | Solo si se asignó explícitamente a `analista-requisitos`: consultar al usuario y plantear preguntas, sin inventar requisitos |
-| Informe | Devolver al llamador, por el canal de delegación, el resultado, el bloqueo o el permiso pendiente, en breve; si es largo, en un archivo y su ruta |
-
-## 4. Enviar y esperar
+## 3. Enviar y esperar
 
 ```powershell
 hc wait <rol>                                    # recién abierto: espera a que esté listo
@@ -79,29 +49,21 @@ hc send --wait <rol> "<INSTRUCCIONES_INICIALES>" # envía y espera el fin del tu
 
 ### Trabajo en paralelo
 
-Delega a la vez solo lo que no dependa de un resultado pendiente: `qa` y `revisor` en la fase 9, o requerimientos distintos que no toquen los mismos archivos. Las compuertas SDLC/TDD y los relevos (`disenador-ui-ux` → `arquitecto`, `documentador-codigo` → `documentador`) van en serie. Hay una terminal por rol: un rol no trabaja en paralelo consigo mismo.
-
-Envía a todos sin `--wait` y después usa `hc wait --children any` o `all`. Para agentes que no abriste tú, `hc wait <rol>`.
+Qué puede ir a la vez lo fija [Delegación](delegacion.md#trabajo-en-paralelo). Hay una terminal por rol. Envía a todos sin `--wait` y después usa `hc wait --children any` o `all`. Para agentes que no abriste tú, `hc wait <rol>`.
 
 ### Reutilizar un agente vivo
 
 - Antes de enviarle un encargo, mira su estado en `hc ls --table`. Si está `working`, espera; si está `blocked` o `error`, léelo.
-- Envíale el encargo directamente: conserva su contexto. Si es de otro requerimiento, indica en las [instrucciones iniciales](#3-instrucciones-iniciales) que sustituye al anterior.
-- No limpies su contexto con `/clear` ni `/new`: en Copilot abren una sesión sin el rol. Si necesita empezar de cero, pide confirmación para cerrar su pestaña (como en la [sección 6](#6-cierre-del-equipo)) y reábrela con el script.
+- Envíale el encargo directamente: conserva su contexto. Si es de otro requerimiento, indica en las [instrucciones iniciales](delegacion.md#instrucciones-iniciales) que sustituye al anterior.
+- No limpies su contexto con `/clear` ni `/new`: en Copilot abren una sesión sin el rol. Si necesita empezar de cero, pide confirmación para cerrar su pestaña (como en la [sección 5](#5-cierre-del-equipo)) y reábrela con el script.
 
-## Bloqueo sin especificación aclarada
+## 4. Verificación final
 
-Antes de ejecutar fases posteriores a la 3, exige una carpeta `<factory-root>\.specs\<nombre-proyecto>\<NNN-nombre-requerimiento>\` con especificación aclarada y aprobada, sin preguntas abiertas.
+Con Herdr, `herdr-app status` debe tener `errors` vacío y `hc ls --table`, cada agente vivo, sin errores, sin duplicados y en la pestaña con su nombre exacto. Si un nombre no coincide, informa al orquestador; no lo renombres ni cierres terminales (`hc kill`, `tab.close`) para reiniciar agentes sin confirmación del usuario.
 
-Si falta alguna condición, delega solo a `analista-requisitos` para levantar o aclarar requisitos. El orquestador comunica las preguntas al usuario y espera respuestas y aprobación; no las asumas ni avances a planificación. Un equipo preparado en espera sigue en espera hasta su asignación y el cumplimiento de las compuertas.
+## 5. Cierre del equipo
 
-## 5. Verificación final
-
-Comunica qué agentes están listos o bloqueados. En Herdr, `herdr-app status` debe tener `errors` vacío y `hc ls --table`, cada agente vivo, sin errores, sin duplicados y en la pestaña con su nombre exacto. Si un nombre no coincide, informa al orquestador; no lo renombres ni cierres terminales (`hc kill`, `tab.close`) para reiniciar agentes sin confirmación del usuario.
-
-## 6. Cierre del equipo
-
-Solo cierra el equipo cuando el usuario lo pida **expresamente**. Con agentes de sesión, gestiona el cierre por ese canal.
+Cuándo cerrar lo fija [Delegación](delegacion.md#espera-y-cierre-del-equipo).
 
 1. Identifica en vivo las pestañas del equipo del proyecto con `herdr-app ls` y `hc ls --table`, según la tabla de agentes.
 2. Si hay agentes trabajando, trabajo pendiente u origen dudoso de pestañas o terminales, **no interrumpas ni cierres**. Resuelve el alcance con el usuario o comunica el bloqueo al llamador.

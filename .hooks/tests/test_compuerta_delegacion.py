@@ -28,8 +28,9 @@ class CompuertaDelegacionTest(unittest.TestCase):
         (self.carpeta / "evidencias").mkdir(parents=True)
         self.spec(SPEC)
         (self.raiz / ".agents").mkdir()
-        for rol in ("arquitecto", "desarrollador-angular", "pruebas-unitarias", "revisor", "orquestador"):
+        for rol in ("arquitecto", "desarrollador-angular", "pruebas-unitarias", "revisor", "orquestador", "qa"):
             (self.raiz / ".agents" / f"{rol}.agent.md").write_text("x", encoding="utf-8")
+        shutil.copy(HOOKS.parent / "roles.json", self.raiz / "roles.json")
         self.herdr(False)
 
     def herdr(self, activado: bool, **otros) -> None:
@@ -311,6 +312,56 @@ class CompuertaDelegacionTest(unittest.TestCase):
         for canal, entrada in self.delegaciones("desarrollador-angular").items():
             with self.subTest(canal):
                 self.assertEqual(self.ejecutar(entrada).returncode, 0)
+
+    def test_should_require_evidence_when_another_role_is_disabled(self):
+        self.herdr(False, roles={"qa": False})
+        for canal, entrada in self.delegaciones("desarrollador-angular").items():
+            with self.subTest(canal):
+                self.assertEqual(self.ejecutar(entrada).returncode, 2)
+
+    def catalogo(self, **cambios) -> None:
+        catalogo = json.loads((self.raiz / "roles.json").read_text(encoding="utf-8-sig"))
+        catalogo.update(cambios)
+        (self.raiz / "roles.json").write_text(json.dumps(catalogo), encoding="utf-8")
+
+    def compuertas_con(self, *extra, **requiere_por_id) -> list:
+        catalogo = json.loads((self.raiz / "roles.json").read_text(encoding="utf-8-sig"))
+        base = [dict(c, requiere=requiere_por_id.get(c["id"].replace("-", "_"), c["requiere"]))
+                for c in catalogo["compuertas"]]
+        return base + list(extra)
+
+    def test_should_skip_evidence_when_the_implementation_gate_requires_a_disabled_role(self):
+        self.catalogo(compuertas=self.compuertas_con(pruebas_antes_de_implementar="revisor"))
+        self.herdr(False, roles={"revisor": False})
+        self.assertEqual(self.delegar("desarrollador-angular", f"Implementa {REQUERIMIENTO}"), 0)
+
+    def test_should_require_evidence_when_another_phase_8_gate_requires_a_disabled_role(self):
+        extra = {"id": "otra", "fase": 8, "requiere": "revisor", "texto": "x"}
+        self.catalogo(compuertas=self.compuertas_con(extra, pruebas_antes_de_implementar="pruebas-unitarias"))
+        self.herdr(False, roles={"revisor": False})
+        self.assertEqual(self.delegar("desarrollador-angular", f"Implementa {REQUERIMIENTO}"), 2)
+
+    def test_should_block_instead_of_failing_when_the_catalog_is_valid_json_but_malformed(self):
+        malformados = (
+            {"roles": {"qa": True}}, {"roles": []},
+            {"roles": {"desarrollador-angular": {"fases": 8, "desactivable": True}}},
+            {"compuertas": ["texto"]}, {"compuertas": {}},
+            {"compuertas": [{"id": "x", "fase": "8", "requiere": None}]},
+            {"compuertas": [{"id": "pruebas-antes-de-implementar", "fase": 8}]},
+        )
+        base = json.loads((self.raiz / "roles.json").read_text(encoding="utf-8-sig"))
+        for cambio in malformados:
+            for ajustes in ({}, {"roles": {"qa": False}}):
+                with self.subTest(cambio=cambio, ajustes=ajustes):
+                    self.catalogo(**{**base, **cambio})
+                    self.herdr(False, **ajustes)
+                    resultado = self.ejecutar({"tool_name": "Agent", "tool_input": {
+                        "subagent_type": "desarrollador-angular", "prompt": "Implementa .specs/mi.proyecto/002-otro"}})
+                    self.assertEqual(resultado.returncode, 2, resultado.stderr.decode("utf-8"))
+
+    def test_should_require_evidence_when_the_disabled_role_gates_a_phase_outside_the_role(self):
+        self.herdr(False, roles={"revisor": False})
+        self.assertEqual(self.delegar("desarrollador-angular", f"Implementa {REQUERIMIENTO}"), 2)
 
     def test_should_block_factory_roles_when_roles_config_is_invalid(self):
         for otros in AJUSTES_INVALIDOS:
