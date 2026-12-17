@@ -236,5 +236,44 @@ class PruebasPlan(unittest.TestCase):
             self.assertIsNone(self.plan(return_value=mock.Mock(stdout=texto)))
 
 
+class PruebasFases(unittest.TestCase):
+    def test_agrupa_enteros_consecutivos_en_rangos(self):
+        for fases, esperado in (([1, 2, 3], "1-3"), ([4], "4"), ([8, 11], "8, 11"), ([10, 11], "10-11")):
+            with self.subTest(fases=fases):
+                self.assertEqual(medir_coste.formatear_fases(fases), esperado)
+
+    def test_construye_las_fases_de_cada_rol_desde_el_catalogo(self):
+        esperado = {
+            "analista-requisitos": "1-3",
+            "disenador-ui-ux": "4",
+            "arquitecto": "4-6",
+            "pruebas-unitarias": "7",
+            "desarrollador-angular": "8",
+            "documentador-codigo": "8, 11",
+            "documentador": "8",
+            "qa": "9",
+            "revisor": "9",
+            "devops": "10-11",
+        }
+        self.assertEqual(medir_coste.FASES, esperado)
+
+    def test_termina_con_mensaje_claro_si_roles_json_falta_o_es_invalido(self):
+        for texto in (None, "no es json", "[]", '{"roles": []}', '{"roles": {"qa": {"desactivable": true}}}'):
+            with self.subTest(texto=texto), tempfile.TemporaryDirectory() as carpeta:
+                raiz = Path(carpeta)
+                if texto is not None:
+                    (raiz / "roles.json").write_text(texto, encoding="utf-8")
+                with self.assertRaises(SystemExit) as error:
+                    medir_coste.fases_de_catalogo(raiz)
+                self.assertIn("roles.json", str(error.exception))
+
+    def test_fases_de_catalogo_excluye_al_orquestador(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            catalogo = {"roles": {"orquestador": {"fases": [1, 2], "desactivable": False},
+                                  "qa": {"fases": [9], "desactivable": True}}}
+            (Path(carpeta) / "roles.json").write_text(json.dumps(catalogo), encoding="utf-8")
+            self.assertEqual(medir_coste.fases_de_catalogo(Path(carpeta)), {"qa": "9"})
+
+
 if __name__ == "__main__":
     unittest.main()

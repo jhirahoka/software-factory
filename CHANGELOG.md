@@ -8,6 +8,10 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.22] - 2026-12-17
+
+- refactor(roles): hooks y `medir_coste.py` leen las fases, los roles desactivables y las compuertas de `roles.json`; el catálogo mal formado bloquea la delegación.
+
 ## [0.13.0-beta.21] - 2026-12-17
 
 - feat(roles): añadir `roles.json` con las fases, el efecto de desactivar cada rol y las compuertas, y su prueba de coherencia.

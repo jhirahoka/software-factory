@@ -8,7 +8,7 @@ Objetivo: mantener la fábrica fácil de leer y de mantener, dando a cada regla 
 
 - [x] Inventariar las reglas duplicadas y asignar un dueño a cada una (`sdlc-tdd`, `flujos-git`, `guides/herdr-equipo.md`, catálogo de roles).
 - [x] Crear `roles.json` con roles, fase de cada uno, compuertas y roles desactivados.
-- [ ] Hacer que los hooks y `despertar_equipo.py` lean `roles.json` (o `settings.json` para la parte configurable).
+- [x] Hacer que los hooks y `despertar_equipo.py` lean `roles.json` (o `settings.json` para la parte configurable).
 - [ ] Generar desde `roles.json` las tablas del README que se desvían con facilidad (roles, roles desactivados).
 - [ ] Ampliar `comprobar_sincronia.py` para fallar si una tabla no coincide con el catálogo, si una regla tiene dos dueños o si un enlace interno no existe.
 - [ ] Sustituir en README, AGENTS.md y orquestador las copias por enlaces al dueño.
