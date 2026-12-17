@@ -8,6 +8,10 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.25] - 2026-12-17
+
+- docs(factory): README, AGENTS.md y el orquestador enlazan a `sdlc-tdd`, al README (roles desactivados), a `AGENTS.md` (trabajo directo), a `artefactos-evidencias.md` (ruta de `.specs`) y a `confirmaciones.md` en lugar de copiar sus reglas.
+
 ## [0.13.0-beta.24] - 2026-12-17
 
 - docs(git): `flujos-git` define cómo se decide el salto de versión según SemVer.

@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.24:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.25:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -146,7 +146,7 @@ Tras cambiarla, regenera los adaptadores con `verificar_sincronia.py --regenerar
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
-**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado se guarda en la carpeta de su proyecto, por ejemplo `<factory-root>\.specs\tienda-web\001-nombre-requerimiento\` (ruta absoluta), con los artefactos de [artefactos y evidencias](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md). Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
+**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado se guarda en la carpeta de su proyecto, por ejemplo `<factory-root>\.specs\tienda-web\001-nombre-requerimiento\`, con los artefactos y la ruta que fijan [artefactos y evidencias](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md).
 
 Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.agents/skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.agents/skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.agents/orquestador.agent.md).
 
@@ -198,7 +198,7 @@ Definidos de forma portable en [`.agents\`](.agents/) y como adaptadores disponi
 
 Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.agents/skills/uso-eficiente-contexto/SKILL.md): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
 
-El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada. Con o sin él, los commits, push, PR y cambios pequeños pueden hacerse sin delegar, según el [trabajo directo](AGENTS.md#trabajo-directo).
+El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada. Con o sin él rige el [trabajo directo](AGENTS.md#trabajo-directo).
 
 La columna «Fases» se genera desde [`roles.json`](roles.json): edítala allí y ejecuta `verificar_sincronia.py --regenerar`.
 

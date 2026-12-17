@@ -11,7 +11,7 @@ Objetivo: mantener la fábrica fácil de leer y de mantener, dando a cada regla 
 - [x] Hacer que los hooks y `despertar_equipo.py` lean `roles.json` (o `settings.json` para la parte configurable).
 - [x] Generar desde `roles.json` las tablas del README que se desvían con facilidad (roles, roles desactivados).
 - [x] Ampliar `comprobar_sincronia.py` para fallar si una tabla no coincide con el catálogo, si el texto de una compuerta tiene dos dueños (solo copias literales, no paráfrasis) o si un enlace interno no existe.
-- [ ] Sustituir en README, AGENTS.md y orquestador las copias por enlaces al dueño.
+- [x] Sustituir en README, AGENTS.md y orquestador las copias por enlaces al dueño.
 - [ ] Reducir las instrucciones del orquestador a las reglas de coordinación; el resto se enlaza.
 - [ ] Añadir tests en `.hooks/tests` y `scripts/tests` para la sincronía y la lectura de `roles.json`.
 - [ ] Probar el primer paso con la tabla de roles desactivados antes de extender el patrón al canal de Herdr.

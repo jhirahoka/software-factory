@@ -1,7 +1,7 @@
 # Artefactos y evidencias
 
 - Las especificaciones pertenecen a la fábrica.
-- Guarda cada requerimiento aprobado en `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\`.
+- Guarda cada requerimiento aprobado en `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\` (ruta absoluta). Quien delega la comunica al agente antes de que ejecute comandos desde el proyecto.
 - Conserva `spec.md`, `plan.md`, `tasks.md` y `evidencias\`.
 - El proyecto activo no contiene especificaciones.
 - `plan.md` y `tasks.md` muestran el avance con checkboxes: `[ ]` al crearlos (`arquitecto`) y `[x]` solo cuando la verificación de la tarea o fase se cumple y su evidencia existe. Los marca el orquestador o la sesión principal al comprobar esa evidencia, no el agente que ejecuta la tarea.
