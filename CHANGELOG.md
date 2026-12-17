@@ -8,6 +8,12 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- docs(git): `flujos-git` define cómo se decide el salto de versión según SemVer.
+
+## [0.13.0-beta.23] - 2026-12-17
+
+- feat(roles): `verificar_sincronia.py` genera desde `roles.json` las fases de la tabla «Agentes» y la tabla «Roles desactivados» del README (marcadores `generado:`) y falla si no coinciden; el hook de sincronía también vigila `roles.json`.
+
 ## [0.13.0-beta.22] - 2026-12-17
 
 - refactor(roles): hooks y `medir_coste.py` leen las fases, los roles desactivables y las compuertas de `roles.json`; el catálogo mal formado bloquea la delegación.

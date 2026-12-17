@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.22:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.23:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -96,14 +96,17 @@ El bloque `roles`, en la raíz, activa o desactiva cualquier rol de la [tabla de
 "roles": { "qa": false, "disenador-ui-ux": false }
 ```
 
-A un rol desactivado no se le delega ni se le abre pestaña, y no cuenta como agente requerido no disponible:
+A un rol desactivado no se le delega ni se le abre pestaña, y no cuenta como agente requerido no disponible. La tabla se genera desde [`roles.json`](roles.json) (`sin_rol`): edítala allí y ejecuta `verificar_sincronia.py --regenerar`.
 
+<!-- generado:roles-desactivados -->
 | Rol desactivado | Qué pasa con su fase |
 |---|---|
 | `analista-requisitos`, `arquitecto`, `desarrollador-angular`, `devops` | La hace la sesión principal, porque las demás fases necesitan su resultado. Sus compuertas se mantienen. |
-| `pruebas-unitarias` | Se omite. No se exigen pruebas previas ni la evidencia. Las pruebas existentes deben seguir en verde. |
-| `qa`, `revisor` | Se omite su validación o su aprobación. |
 | `disenador-ui-ux`, `documentador-codigo`, `documentador` | Se omite. |
+| `pruebas-unitarias` | Se omite. No se exigen pruebas previas ni la evidencia. Las pruebas existentes deben seguir en verde. |
+| `qa` | Se omite su validación. |
+| `revisor` | Se omite su aprobación. |
+<!-- /generado:roles-desactivados -->
 
 Las reglas, compuertas y diagramas de la fábrica que exigen un rol se aplican según esta tabla. Las confirmaciones del usuario (commit, push, despliegue) se mantienen siempre.
 
@@ -197,6 +200,9 @@ Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto 
 
 El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada. Con o sin él, los commits, push, PR y cambios pequeños pueden hacerse sin delegar, según el [trabajo directo](AGENTS.md#trabajo-directo).
 
+La columna «Fases» se genera desde [`roles.json`](roles.json): edítala allí y ejecuta `verificar_sincronia.py --regenerar`.
+
+<!-- generado:agentes -->
 | Agente | Fases | Rol |
 |---|---|---|
 | `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable, salvo el trabajo directo y los [roles desactivados](#roles-desactivados); si un agente no está disponible, informa el bloqueo en lugar de asumir su rol. |
@@ -210,6 +216,7 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 | `revisor` | 9 | Hace revisión de código y de seguridad, y aprueba o rechaza. |
 | `devops` | 10–11 | Administra Git (ramas, commits, push y PRs), despliega, define la reversión, monitorea y mantiene la documentación operativa. |
 | `documentador` | 8 | Mantiene el README, la documentación general y las guías de uso del proyecto; actúa después de `documentador-codigo` y antes de QA y devops. Enlaza la documentación de código de `documentador-codigo` sin copiarla. |
+<!-- /generado:agentes -->
 
 Las definiciones portables viven en `.agents\`; el frontmatter conserva únicamente nombre y descripción. Como excepción, los agentes de `impeccable` de solo lectura declaran `tools` o `disallowedTools`: el adaptador de Claude Code las aplica y el de Copilot no las recibe. Las demás capacidades las controla cada plataforma que carga los agentes.
 
@@ -310,7 +317,7 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. Revisa también las rutas de `apply_patch`; no intercepta escrituras por shell. |
 | [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` y `orquestador` ejecutan escrituras Git y `revisor` no edita archivos. Límites en [`.hooks/README.md`](.hooks/README.md). |
 | [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: bloquea los [roles desactivados](#roles-desactivados) y las configuraciones de `roles` no válidas. Con `herdr.enabled: true` bloquea la delegación de sesión a roles de `.agents\` (salvo `orquestador`). En `arquitecto` y `desarrollador-angular` exige la carpeta del requerimiento y los marcadores de evidencia. Límites en [`.hooks/README.md`](.hooks/README.md). |
-| [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `.agents\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json` o `.agents\`, regenera antes los adaptadores. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
+| [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `roles.json`, `.agents\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json`, `roles.json` o `.agents\`, regenera antes los adaptadores y las tablas generadas. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
 | [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.agents/skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
 | [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y los roles desactivados de `settings.json`, y el proyecto activo con sus specs; no bloquea ni modifica. |
 
@@ -334,6 +341,7 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 - Commits: `<tipo>(<ámbito opcional>): <descripción>`, con el mensaje en inglés, por ejemplo `feat(auth): add login`. El título y el ámbito, si corresponde, se infieren de los diffs de los archivos que se incluirán. Tipos habituales: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci` y `chore`. Los cambios incompatibles se indican con `!` o `BREAKING CHANGE:` en el pie.
 - `master` contiene las versiones publicadas; `develop` integra el trabajo para la próxima versión.
+- Versiones: SemVer; el salto de cada bump sigue [Número de versión (SemVer)](.agents/skills/flujos-git/references/gitflow-commits.md#número-de-versión-semver).
 
 | Rama | Parte de | Se integra en |
 |---|---|---|
