@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.27:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.28:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 

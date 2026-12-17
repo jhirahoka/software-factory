@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.28] - 2026-12-17
+
 - fix(sincronia): `verificar_sincronia.py` falla si una tabla generada del README pierde sus marcadores.
 
 ## [0.13.0-beta.27] - 2026-12-17
