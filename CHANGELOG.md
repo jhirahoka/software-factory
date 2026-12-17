@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- refactor(architect): eliminar la regla de checkboxes de avance en `plan.md` y `tasks.md`.
+
 ## [0.13.0-beta.18] - 2026-12-16
 
 - refactor(design): renombrar el valor `ninguna` de `design.library` a `none`.
