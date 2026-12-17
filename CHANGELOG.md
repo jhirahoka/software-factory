@@ -8,8 +8,9 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
-- docs(delegacion): con agentes de la sesión, cada fase o requerimiento nuevo se encarga con una delegación nueva; la compuerta no revisa la reanudación.
+## [0.13.0-beta.30] - 2026-12-17
 
+- docs(delegacion): con agentes de la sesión, cada fase o requerimiento nuevo se encarga con una delegación nueva; la compuerta no revisa la reanudación.
 - chore(proyectos): `projects.json` se versiona vacío y el registro queda local; `.gitignore` excluye `__pycache__/`.
 
 ## [0.13.0-beta.29] - 2026-12-17
