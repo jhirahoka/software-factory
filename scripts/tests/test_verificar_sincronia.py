@@ -177,3 +177,25 @@ class ReglasDuplicadas(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EnlacesInternos(unittest.TestCase):
+    def setUp(self):
+        temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(temporal.cleanup)
+        self.raiz = Path(temporal.name)
+        (self.raiz / "guia.md").write_text("# Guía\n", encoding="utf-8")
+
+    def readme(self, texto: str) -> None:
+        (self.raiz / "README.md").write_text(texto, encoding="utf-8")
+
+    def test_un_enlace_a_un_archivo_inexistente_es_un_problema(self):
+        self.readme("[roto](falta.md)\n")
+        problemas = verificar_sincronia.verificar_enlaces(self.raiz)
+        self.assertEqual(len(problemas), 1)
+        self.assertIn("README.md", problemas[0])
+        self.assertIn("falta.md", problemas[0])
+
+    def test_enlaces_validos_externos_y_anclas_no_son_problemas(self):
+        self.readme("[a](guia.md) [b](guia.md#seccion) [c](https://ejemplo.com) [d](#aqui)\n")
+        self.assertEqual(verificar_sincronia.verificar_enlaces(self.raiz), [])

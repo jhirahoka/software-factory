@@ -13,7 +13,7 @@ Objetivo: mantener la fábrica fácil de leer y de mantener, dando a cada regla 
 - [x] Ampliar `comprobar_sincronia.py` para fallar si una tabla no coincide con el catálogo, si el texto de una compuerta tiene dos dueños (solo copias literales, no paráfrasis) o si un enlace interno no existe.
 - [x] Sustituir en README, AGENTS.md y orquestador las copias por enlaces al dueño.
 - [x] Reducir las instrucciones del orquestador a las reglas de coordinación; el resto se enlaza.
-- [ ] Añadir tests en `.hooks/tests` y `scripts/tests` para la sincronía y la lectura de `roles.json`.
+- [x] Añadir tests en `.hooks/tests` y `scripts/tests` para la sincronía y la lectura de `roles.json`.
 - [ ] Probar el primer paso con la tabla de roles desactivados antes de extender el patrón al canal de Herdr.
 - [ ] Separar las reglas específicas del canal Herdr de las que valen en ambos modos, y dejar las compartidas en un solo lugar.
 - [ ] Hacer que `roles.json` y las compuertas funcionen también con `herdr.enabled: false`, para que la delegación con agentes de la sesión siga las mismas fases.
