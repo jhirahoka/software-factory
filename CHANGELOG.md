@@ -8,6 +8,10 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.21] - 2026-12-17
+
+- feat(roles): añadir `roles.json` con las fases, el efecto de desactivar cada rol y las compuertas, y su prueba de coherencia.
+
 ## [0.13.0-beta.20] - 2026-12-17
 
 - docs(todo): inventariar las reglas duplicadas y asignar su dueño en `guides/inventario-reglas.md`.

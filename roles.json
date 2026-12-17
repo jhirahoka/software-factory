@@ -1,0 +1,82 @@
+{
+  "fases": {
+    "1": "Requisitos",
+    "2": "Especificación",
+    "3": "Aclaración",
+    "4": "Diseño y plan",
+    "5": "Tareas",
+    "6": "Análisis de coherencia",
+    "7": "Pruebas unitarias",
+    "8": "Implementación",
+    "9": "Revisión",
+    "10": "Despliegue",
+    "11": "Mantenimiento"
+  },
+  "roles": {
+    "orquestador": {
+      "fases": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "desactivable": false
+    },
+    "analista-requisitos": {
+      "fases": [1, 2, 3],
+      "desactivable": true,
+      "sin_rol": { "accion": "sesion-principal", "nota": "La hace la sesión principal, porque las demás fases necesitan su resultado. Sus compuertas se mantienen." }
+    },
+    "disenador-ui-ux": {
+      "fases": [4],
+      "condicional": "interfaz",
+      "desactivable": true,
+      "sin_rol": { "accion": "omitir", "nota": "Se omite." }
+    },
+    "arquitecto": {
+      "fases": [4, 5, 6],
+      "desactivable": true,
+      "sin_rol": { "accion": "sesion-principal", "nota": "La hace la sesión principal, porque las demás fases necesitan su resultado. Sus compuertas se mantienen." }
+    },
+    "pruebas-unitarias": {
+      "fases": [7],
+      "desactivable": true,
+      "sin_rol": { "accion": "omitir", "nota": "Se omite. No se exigen pruebas previas ni la evidencia. Las pruebas existentes deben seguir en verde." }
+    },
+    "desarrollador-angular": {
+      "fases": [8],
+      "desactivable": true,
+      "sin_rol": { "accion": "sesion-principal", "nota": "La hace la sesión principal, porque las demás fases necesitan su resultado. Sus compuertas se mantienen." }
+    },
+    "documentador-codigo": {
+      "fases": [8, 11],
+      "desactivable": true,
+      "sin_rol": { "accion": "omitir", "nota": "Se omite." }
+    },
+    "documentador": {
+      "fases": [8],
+      "desactivable": true,
+      "sin_rol": { "accion": "omitir", "nota": "Se omite." }
+    },
+    "qa": {
+      "fases": [9],
+      "desactivable": true,
+      "sin_rol": { "accion": "omitir", "nota": "Se omite su validación." }
+    },
+    "revisor": {
+      "fases": [9],
+      "desactivable": true,
+      "sin_rol": { "accion": "omitir", "nota": "Se omite su aprobación." }
+    },
+    "devops": {
+      "fases": [10, 11],
+      "desactivable": true,
+      "sin_rol": { "accion": "sesion-principal", "nota": "La hace la sesión principal, porque las demás fases necesitan su resultado. Sus compuertas se mantienen." }
+    }
+  },
+  "compuertas": [
+    { "id": "sin-preguntas-abiertas", "fase": 4, "requiere": null, "texto": "No planifiques con preguntas abiertas." },
+    { "id": "andamiaje-antes-de-pruebas", "fase": 7, "requiere": "pruebas-unitarias", "texto": "En un proyecto Angular nuevo, el andamiaje (fase 8) va antes de las pruebas en rojo (fase 7)." },
+    { "id": "pruebas-antes-de-implementar", "fase": 8, "requiere": "pruebas-unitarias", "texto": "No implementes antes de las pruebas." },
+    { "id": "evidencia-por-fase", "fase": 8, "requiere": null, "texto": "No cierres una fase sin su evidencia obligatoria ni delegues la siguiente sin ella." },
+    { "id": "pruebas-verdes-antes-de-documentar", "fase": 8, "requiere": null, "texto": "No pases a documentación antes de pruebas verdes." },
+    { "id": "exito-con-pruebas-verdes", "fase": 9, "requiere": null, "texto": "No declares éxito sin pruebas en verde." },
+    { "id": "revision-diseno-antes-de-qa", "fase": 9, "requiere": null, "texto": "Con design.library en impeccable y una interfaz, la revisión de diseño va antes de QA." },
+    { "id": "aprobacion-antes-de-desplegar", "fase": 10, "requiere": "revisor", "texto": "No despliegues sin aprobación de revisor ni sin las confirmaciones del usuario." }
+  ]
+}
