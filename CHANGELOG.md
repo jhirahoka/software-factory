@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.29] - 2026-12-17
+
 - docs(delegacion): las reglas que valen con y sin Herdr pasan a `guides/delegacion.md`; `guides/herdr-equipo.md` conserva lo propio de Herdr y el bloqueo sin especificación aprobada pasa a ser una compuerta de `sdlc-tdd` y `roles.json`.
 
 ## [0.13.0-beta.28] - 2026-12-17
