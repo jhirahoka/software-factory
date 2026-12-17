@@ -175,10 +175,6 @@ class ReglasDuplicadas(unittest.TestCase):
                 self.assertEqual(len(verificar_sincronia.verificar_reglas_duplicadas(self.raiz)), 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class EnlacesInternos(unittest.TestCase):
     def setUp(self):
         temporal = tempfile.TemporaryDirectory()
@@ -199,3 +195,7 @@ class EnlacesInternos(unittest.TestCase):
     def test_enlaces_validos_externos_y_anclas_no_son_problemas(self):
         self.readme("[a](guia.md) [b](guia.md#seccion) [c](https://ejemplo.com) [d](#aqui)\n")
         self.assertEqual(verificar_sincronia.verificar_enlaces(self.raiz), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
