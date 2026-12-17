@@ -8,6 +8,10 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.27] - 2026-12-17
+
+- test(sincronia): `test_verificar_sincronia.py` prueba directamente la detección de enlaces internos rotos.
+
 ## [0.13.0-beta.26] - 2026-12-17
 
 - docs(orquestador): el orquestador conserva solo las reglas de coordinación y enlaza la guía de Herdr y `AGENTS.md` para el canal, el trabajo directo, Git y los despliegues.
