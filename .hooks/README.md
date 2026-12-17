@@ -18,6 +18,7 @@ Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de 
 - En `arquitecto` o `desarrollador-angular` exige que el encargo indique la carpeta del requerimiento y que cumpla los [marcadores](../.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md): spec sin preguntas abiertas o evidencia de pruebas unitarias. Con `pruebas-unitarias` desactivado no exige nada a `desarrollador-angular`.
 - Cubre los agentes de la sesión y `hc send` por nombre de rol, salvo el mensaje de espera al abrir el equipo.
 - No intercepta envíos por dirección (`t7`) o con el destino en una variable, tareas pasadas a `hc run` ni `SendMessage`. Un mensaje en una variable se bloquea.
+- Por eso, con `herdr.enabled: false`, reanudar un agente de sesión con `SendMessage` no pasa ninguna compuerta, mientras que con Herdr cada `hc send` sí. La [delegación](../guides/delegacion.md#elección-del-canal) pide una delegación nueva para cada fase o requerimiento.
 - No cubre el [trabajo directo](../AGENTS.md#trabajo-directo): ahí las pruebas primero solo se exigen por instrucción.
 
 ### `proteger_adaptadores.py`

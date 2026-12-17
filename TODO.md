@@ -16,7 +16,7 @@ Objetivo: mantener la fábrica fácil de leer y de mantener, dando a cada regla 
 - [x] Añadir tests en `.hooks/tests` y `scripts/tests` para la sincronía y la lectura de `roles.json`.
 - [x] Probar el primer paso con la tabla de roles desactivados antes de extender el patrón al canal de Herdr (detecta y regenera la deriva; los hooks y `despertar_equipo.py` respetan los roles desactivados; se cerró el hueco de los marcadores borrados).
 - [x] Separar las reglas específicas del canal Herdr de las que valen en ambos modos, y dejar las compartidas en un solo lugar (`guides/delegacion.md`).
-- [ ] Hacer que `roles.json` y las compuertas funcionen también con `herdr.enabled: false`, para que la delegación con agentes de la sesión siga las mismas fases.
+- [x] Hacer que `roles.json` y las compuertas funcionen también con `herdr.enabled: false`, para que la delegación con agentes de la sesión siga las mismas fases.
 - [x] Añadir una prueba que ejecute el mismo escenario SDLC en ambos modos y compruebe las compuertas de delegación y el canal (`.hooks/tests/test_escenario_sdlc.py`, más una delegación real a `arquitecto` en cada modo).
 - [ ] Probar en ambos modos un recorrido SDLC completo (fases y aprobaciones del usuario) con un requerimiento mínimo real.
 - [ ] Actualizar la tabla del README sobre canales de delegación para que la regla figure una sola vez para ambos modos.

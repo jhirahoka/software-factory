@@ -20,6 +20,8 @@ Lee `settings.json` antes de cada delegación y decide el canal:
 
 Por cualquier canal, comprueba la respuesta o el estado de trabajo antes de avanzar y recoge resultados, bloqueos y permisos por ese mismo canal.
 
+Con agentes de la sesión, encarga cada fase o requerimiento nuevo con una delegación nueva, sin reanudar un agente anterior: la [compuerta de delegación](../.hooks/README.md#compuerta_delegacionpy) no revisa la reanudación.
+
 ## Instrucciones iniciales
 
 Por cualquier canal, la instrucción inicial debe indicar:
