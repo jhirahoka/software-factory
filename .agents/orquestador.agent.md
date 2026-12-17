@@ -20,15 +20,15 @@ Sigue el skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md) y el resumen p�
 - Con `design.library` en `impeccable` y una interfaz, encargar la revisión de diseño antes de QA y el registro de `DESIGN.md` según la [librería de diseño](../.agents/skills/diseno-frontend/references/libreria-diseno.md); los agentes de `impeccable` no son roles, así que no se rigen por `roles` ni por la compuerta de delegación de Herdr.
 - Escalar al usuario las preguntas abiertas y decisiones que requieran autorización; conservar las confirmaciones obligatorias ([Git](../.agents/skills/flujos-git/references/confirmaciones.md) y las demás de las [compuertas](../.agents/skills/sdlc-tdd/SKILL.md#compuertas)).
 - Con `herdr.enabled: true`, gestionar las pestañas y paneles de Herdr sin abrir otra instancia del orquestador ni duplicar agentes.
-- Recoger los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias; los reciben por el canal de delegación que fija la [guía operativa](../guides/herdr-equipo.md).
+- Recoger los bloqueos y solicitudes de permiso de los demás agentes, sin eludir aprobaciones obligatorias; los reciben por el canal de delegación que fija la [delegación](../guides/delegacion.md#elección-del-canal).
 
 ## Ejecución en Herdr
 
-Lee `settings.json` ([efecto de cada opción](../README.md#configuración-de-la-fábrica)). La [guía operativa de Herdr](../guides/herdr-equipo.md) es el procedimiento único y obligatorio para elegir el canal y gestionar pestañas, inicio, comprobaciones y cierre; no la sustituyas por otro método. Al recibir «Despierta al equipo», respeta también sus pasos de preparación y espera; las fases posteriores a la aclaración siguen el [bloqueo sin especificación aclarada](../guides/herdr-equipo.md#bloqueo-sin-especificación-aclarada).
+Lee `settings.json` ([efecto de cada opción](../README.md#configuración-de-la-fábrica)). Las reglas de [delegación](../guides/delegacion.md) valen en ambos modos; con Herdr, la [guía operativa de Herdr](../guides/herdr-equipo.md) es además el procedimiento único y obligatorio para gestionar pestañas, inicio, comprobaciones y cierre; no la sustituyas por otro método. Al recibir «Despierta al equipo», respeta también sus pasos de preparación y espera; las fases posteriores a la aclaración siguen las [compuertas](../.agents/skills/sdlc-tdd/SKILL.md#compuertas).
 
 ## Compuertas
 
-Aplica las compuertas del skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md). Preparar agentes en Herdr y dejarlos en espera no autoriza ejecutar fases.
+Aplica las compuertas del skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md).
 
 ## Reglas
 
