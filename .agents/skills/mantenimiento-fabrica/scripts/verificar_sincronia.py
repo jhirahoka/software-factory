@@ -503,12 +503,19 @@ def verificar_tablas_generadas(raiz: Path, regenerar: bool) -> list[str]:
     if roles is None or not readme.exists():
         return problemas
     original = texto = readme.read_text(encoding="utf-8")
-    for nombre, generar in (
-        ("agentes", lambda actual: generar_agentes(actual, roles)),
-        ("roles-desactivados", lambda actual: (generar_roles_desactivados(roles), [])),
+    for nombre, cabecera, generar in (
+        ("agentes", "| Agente | Fases | Rol |", lambda actual: generar_agentes(actual, roles)),
+        (
+            "roles-desactivados",
+            "| Rol desactivado | Qué pasa con su fase |",
+            lambda actual: (generar_roles_desactivados(roles), []),
+        ),
     ):
         coincidencia = re.search(TABLA_GENERADA.format(nombre=nombre), texto, re.S)
         if not coincidencia:
+            # Sin sus marcadores la tabla dejaría de compararse con el catálogo sin avisar.
+            if re.search(f"^{re.escape(cabecera)}$", texto, re.M):
+                problemas.append(f"la tabla «{nombre}» del README perdió sus marcadores <!-- generado:{nombre} -->")
             continue
         generada, errores = generar(coincidencia[2])
         problemas += errores

@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- fix(sincronia): `verificar_sincronia.py` falla si una tabla generada del README pierde sus marcadores.
+
 ## [0.13.0-beta.27] - 2026-12-17
 
 - test(sincronia): `test_verificar_sincronia.py` prueba directamente la detección de enlaces internos rotos.

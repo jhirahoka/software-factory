@@ -173,6 +173,18 @@ class TablasGeneradas(unittest.TestCase):
         self.assertEqual(self.verificar(regenerar=True), [])
         self.assertEqual(self.readme(), "# Fábrica\n\n## Agentes\n")
 
+    def test_una_tabla_sin_alguno_de_sus_marcadores_es_un_problema(self):
+        apertura, cierre = "<!-- generado:roles-desactivados -->\n", "<!-- /generado:roles-desactivados -->\n"
+        for marcadores in ((apertura,), (cierre,), (apertura, cierre)):
+            with self.subTest(marcadores=marcadores):
+                texto = README
+                for marcador in marcadores:
+                    texto = texto.replace(marcador, "")
+                self.escribir_readme(texto)
+                problemas = self.verificar(regenerar=True)
+                self.assertEqual(len(problemas), 1)
+                self.assertIn("generado:roles-desactivados", problemas[0])
+
     def test_un_catalogo_mal_formado_es_un_problema_legible(self):
         for malo in ("{no es json", "[]", {"roles": []}):
             with self.subTest(catalogo=malo):
