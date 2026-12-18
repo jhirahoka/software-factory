@@ -37,6 +37,14 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "ponytail": {
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "computedHash": "061f887d9e3e735f85db3be3655a8936a00f24d5fb65ac4ab74a968a770fe342",
+      "installMode": "copy",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
     "ui-ux-pro-max": {
       "commit": "8b1c52645dde6310ec1e2635b26ee59cd54a28c1",
       "computedHash": "cbcbf625a9d59755e87400390649f0dfed79b310676b6af107d7321c9b9bbb29",

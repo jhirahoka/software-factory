@@ -14,7 +14,7 @@ Aplica este flujo a requerimientos aprobados.
 3. Aclaración
 4. Diseño y plan
 5. Tareas
-6. Coherencia
+6. Análisis de coherencia
 7. Pruebas unitarias
 8. Implementación
 9. Revisión
@@ -26,13 +26,14 @@ Aplica este flujo a requerimientos aprobados.
 Con [roles desactivados](../../../README.md#roles-desactivados), sus fases, compuertas y evidencias siguen esa tabla.
 
 - No planifiques con preguntas abiertas.
+- No ejecutes fases posteriores a la 3 sin una especificación aclarada y aprobada, sin preguntas abiertas. La especificación va en su carpeta de requerimiento ([artefactos y evidencias](../documentacion-especificaciones/references/artefactos-evidencias.md)). Si falta alguna condición, delega solo a `analista-requisitos` para levantar o aclarar requisitos; el orquestador comunica las preguntas al usuario y espera respuestas y aprobación, sin asumirlas.
 - No implementes antes de las pruebas, si `pruebas-unitarias` está activo.
-- En un proyecto Angular nuevo, el andamiaje (fase 8, `desarrollador-angular`) va antes de las pruebas en rojo (fase 7, `pruebas-unitarias`); las pruebas no se escriben sobre un proyecto inexistente.
-- Con `design.library` en `impeccable` y una interfaz, la revisión de diseño (`impeccable-finish-reviewer`, y `impeccable-motion-reviewer` si hay animación) va antes de QA; su evidencia es `revision-diseno*.md` ([librería de diseño](../diseno-frontend/references/libreria-diseno.md)).
-- No cierres una fase sin su evidencia obligatoria (creación de evidencias obligatoria; tabla en [reglas de evidencias](../documentacion-especificaciones/references/artefactos-evidencias.md#evidencias-obligatorias)) ni delegues la siguiente sin ella.
+- En un proyecto Angular nuevo, el andamiaje (fase 8) va antes de las pruebas en rojo (fase 7); las pruebas no se escriben sobre un proyecto inexistente. El andamiaje lo hace `desarrollador-angular`; las pruebas, `pruebas-unitarias`.
+- Con `design.library` en `impeccable` y una interfaz, la revisión de diseño va antes de QA. La hacen `impeccable-finish-reviewer` (y `impeccable-motion-reviewer` si hay animación); su evidencia es `revision-diseno*.md` ([librería de diseño](../diseno-frontend/references/libreria-diseno.md)).
+- No cierres una fase sin su evidencia obligatoria ni delegues la siguiente sin ella (creación de evidencias obligatoria; tabla en [reglas de evidencias](../documentacion-especificaciones/references/artefactos-evidencias.md#evidencias-obligatorias)).
 - No declares éxito sin pruebas en verde.
 - No pases a documentación antes de pruebas verdes.
-- No despliegues sin aprobación de `revisor`, si está activo, ni sin las confirmaciones del usuario.
+- No despliegues sin aprobación de `revisor` ni sin las confirmaciones del usuario (la aprobación de `revisor` solo si está activo).
 
 ## Responsabilidades y artefactos
 

@@ -25,16 +25,16 @@ class LibreriaDisenoTest(unittest.TestCase):
         texto = ajustes if isinstance(ajustes, str) else json.dumps(ajustes)
         (self.raiz / "settings.json").write_text(texto, encoding="utf-8")
 
-    def test_should_return_ninguna_when_settings_has_no_design_block(self):
+    def test_should_return_none_when_settings_has_no_design_block(self):
         self.ajustar({"herdr": {"enabled": False}})
-        self.assertEqual(comun.libreria_diseno(self.raiz), ("ninguna", None))
+        self.assertEqual(comun.libreria_diseno(self.raiz), ("none", None))
 
-    def test_should_return_ninguna_when_settings_file_is_absent(self):
-        self.assertEqual(comun.libreria_diseno(self.raiz), ("ninguna", None))
+    def test_should_return_none_when_settings_file_is_absent(self):
+        self.assertEqual(comun.libreria_diseno(self.raiz), ("none", None))
 
-    def test_should_return_ninguna_when_design_has_no_library(self):
+    def test_should_return_none_when_design_has_no_library(self):
         self.ajustar({"design": {}})
-        self.assertEqual(comun.libreria_diseno(self.raiz), ("ninguna", None))
+        self.assertEqual(comun.libreria_diseno(self.raiz), ("none", None))
 
     def test_should_return_each_known_library_when_it_is_chosen(self):
         for lib in LIBRERIAS:
@@ -42,9 +42,9 @@ class LibreriaDisenoTest(unittest.TestCase):
                 self.ajustar({"design": {"library": lib}})
                 self.assertEqual(comun.libreria_diseno(self.raiz), (lib, None))
 
-    def test_should_return_ninguna_when_library_is_ninguna(self):
-        self.ajustar({"design": {"library": "ninguna"}})
-        self.assertEqual(comun.libreria_diseno(self.raiz), ("ninguna", None))
+    def test_should_return_none_when_library_is_none(self):
+        self.ajustar({"design": {"library": "none"}})
+        self.assertEqual(comun.libreria_diseno(self.raiz), ("none", None))
 
     def test_should_return_a_reason_when_library_is_unknown(self):
         self.ajustar({"design": {"library": "foo"}})

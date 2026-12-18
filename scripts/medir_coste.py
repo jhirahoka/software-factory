@@ -18,18 +18,34 @@ from pathlib import Path
 
 PRINCIPAL = "sesión principal"
 PLANTILLA = Path(__file__).resolve().parents[1] / "templates" / "reporte.md"
-FASES = {
-    "analista-requisitos": "1-3",
-    "disenador-ui-ux": "4",
-    "arquitecto": "4-6",
-    "pruebas-unitarias": "7",
-    "desarrollador-angular": "8",
-    "documentador-codigo": "8, 11",
-    "documentador": "8",
-    "qa": "9",
-    "revisor": "9",
-    "devops": "10-11",
-}
+RAIZ = Path(__file__).resolve().parents[1]
+# Las fases de cada rol salen de `roles.json`, que es su única fuente.
+sys.path.insert(0, str(RAIZ / ".hooks"))
+sys.dont_write_bytecode = True
+
+from comun import catalogo_roles  # noqa: E402
+
+
+def formatear_fases(fases: list[int]) -> str:
+    """Enteros consecutivos como `a-b`, grupos separados por `, `: [8, 10, 11] -> "8, 10-11"."""
+    grupos: list[list[int]] = []
+    for fase in sorted(fases):
+        if grupos and fase == grupos[-1][-1] + 1:
+            grupos[-1].append(fase)
+        else:
+            grupos.append([fase])
+    return ", ".join(str(g[0]) if len(g) == 1 else f"{g[0]}-{g[-1]}" for g in grupos)
+
+
+def fases_de_catalogo(raiz: Path) -> dict[str, str]:
+    """Fases de cada rol (sin el orquestador) según `raiz/roles.json`; termina si el catálogo no es válido."""
+    roles = catalogo_roles(raiz).get("roles")
+    if not roles:
+        sys.exit("roles.json no se puede leer o no tiene la forma esperada: no se pueden calcular las fases.")
+    return {rol: formatear_fases(datos["fases"]) for rol, datos in roles.items() if rol != "orquestador"}
+
+
+FASES = fases_de_catalogo(RAIZ)
 Registro = namedtuple(
     "Registro", "agente modelo entrada cache_lectura cache_escritura salida nano_aiu"
 )

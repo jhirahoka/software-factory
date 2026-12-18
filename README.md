@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.17:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.33:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -30,11 +30,15 @@ Orden de uso: registra el proyecto, describe un requerimiento, apruébalo una ve
 | `description` | No | Descripción corta. |
 | `technologies` | No | Lista de tecnologías. |
 
-Si falta `name` o `path`, el agente los pregunta y espera. Si la ruta no tiene Git, pide autorización para crearlo; si la rechazas, no registra el proyecto. `specs` y `active` los gestiona el agente, y el proyecto activo no cambia salvo que lo indiques. No se pide repositorio remoto.
+Si falta `name` o `path`, el agente los pregunta y espera. Si la ruta no tiene Git, pide autorización para crearlo; si la rechazas, no registra el proyecto. `specs` lo gestiona el agente. No se pide repositorio remoto.
 
 > Registra el proyecto `tienda-web` en `projects\tienda-web`. Es una tienda en línea de zapatos. Usa Angular y TypeScript.
 
-Para cambiar de proyecto, indica cuál activar (solo hay uno activo): «Activa el proyecto `tienda-web`».
+Cada petición identifica su proyecto por nombre o ruta, según [Proyecto de cada petición](.agents/skills/gestion-proyectos/references/registro.md#proyecto-de-cada-petición). Si no queda uno único, el agente pregunta.
+
+> En `tienda-web`, añade un filtro de tallas al catálogo.
+
+Para trabajar en varios proyectos a la vez, abre una sesión por proyecto: cada una identifica el suyo. Con `herdr.enabled: true`, las terminales por rol se comparten entre sesiones y ese modo no cubre sesiones simultáneas.
 
 ### 2. Describir el requerimiento
 
@@ -65,7 +69,9 @@ Una descripción incompleta («Quiero una lista de favoritos») recibe preguntas
 
 | Opción | `true` | `false` |
 |---|---|---|
-| `herdr.enabled` | Cada agente delegado se ejecuta siempre en su propia pestaña; la coordinación sigue la [guía de Herdr](guides/herdr-equipo.md). | No se abren pestañas de Herdr, pero la delegación al rol responsable continúa mediante agentes de la sesión (task/subagent de la plataforma). La bandera desactivada nunca bloquea la delegación. |
+| `herdr.enabled` | Los agentes delegados trabajan en pestañas de Herdr ([guía de Herdr](guides/herdr-equipo.md)). | Trabajan como agentes de la sesión, sin pestañas. |
+
+El canal de delegación en cada caso se decide según la [delegación](guides/delegacion.md#elección-del-canal).
 
 Dentro de `herdr`, `defaults` y `roles` definen con qué CLI se abre la pestaña de cada rol: `defaults` vale para todos y `roles` cambia solo lo que difiera. Los agentes de la sesión no los usan.
 
@@ -96,14 +102,17 @@ El bloque `roles`, en la raíz, activa o desactiva cualquier rol de la [tabla de
 "roles": { "qa": false, "disenador-ui-ux": false }
 ```
 
-A un rol desactivado no se le delega ni se le abre pestaña, y no cuenta como agente requerido no disponible:
+A un rol desactivado no se le delega ni se le abre pestaña, y no cuenta como agente requerido no disponible. La tabla se genera desde [`roles.json`](roles.json) (`sin_rol`): edítala allí y ejecuta `verificar_sincronia.py --regenerar`.
 
+<!-- generado:roles-desactivados -->
 | Rol desactivado | Qué pasa con su fase |
 |---|---|
 | `analista-requisitos`, `arquitecto`, `desarrollador-angular`, `devops` | La hace la sesión principal, porque las demás fases necesitan su resultado. Sus compuertas se mantienen. |
-| `pruebas-unitarias` | Se omite. No se exigen pruebas previas ni la evidencia. Las pruebas existentes deben seguir en verde. |
-| `qa`, `revisor` | Se omite su validación o su aprobación. |
 | `disenador-ui-ux`, `documentador-codigo`, `documentador` | Se omite. |
+| `pruebas-unitarias` | Se omite. No se exigen pruebas previas ni la evidencia. Las pruebas existentes deben seguir en verde. |
+| `qa` | Se omite su validación. |
+| `revisor` | Se omite su aprobación. |
+<!-- /generado:roles-desactivados -->
 
 Las reglas, compuertas y diagramas de la fábrica que exigen un rol se aplican según esta tabla. Las confirmaciones del usuario (commit, push, despliegue) se mantienen siempre.
 
@@ -111,13 +120,13 @@ La configuración no es válida si `roles` no es un objeto, incluye `orquestador
 
 ### Librería de diseño
 
-`design.library` en `settings.json` elige la librería de diseño visual que `disenador-ui-ux` usa además de `diseno-frontend`. Solo puede haber una activa y, por defecto, es `ninguna`. Solo la elegida genera adaptadores en `.claude/` y `.github/`; las demás tienen su skill en `.agents/skills/`, pero no se cargan.
+`design.library` en `settings.json` elige la librería de diseño visual que `disenador-ui-ux` usa además de `diseno-frontend`. Solo puede haber una activa y, por defecto, es `none`. Solo la elegida genera adaptadores en `.claude/` y `.github/`; las demás tienen su skill en `.agents/skills/`, pero no se cargan.
 
 ```json
 "design": { "library": "impeccable" }
 ```
 
-Valores: `ninguna`, `design-taste-frontend`, `frontend-design`, `web-design-guidelines`, `awwwards-web-design`, `ui-ux-pro-max` e `impeccable`. Un valor desconocido se avisa al iniciar sesión y la sincronía no toca ningún adaptador.
+Valores: `none`, `design-taste-frontend`, `frontend-design`, `web-design-guidelines`, `awwwards-web-design`, `ui-ux-pro-max` e `impeccable`. Un valor desconocido se avisa al iniciar sesión y la sincronía no toca ningún adaptador.
 
 Tras cambiarla, regenera los adaptadores con `verificar_sincronia.py --regenerar` y abre una sesión nueva. Con `impeccable` se añaden cinco agentes (`impeccable-asset-producer`, `impeccable-documenter`, `impeccable-finish-reviewer`, `impeccable-manual-edit-applier` e `impeccable-motion-reviewer`). No son roles de la fábrica: no figuran en `roles` ni en la tabla de agentes. El flujo con cada fase está en [librería de diseño](.agents/skills/diseno-frontend/references/libreria-diseno.md).
 
@@ -143,7 +152,7 @@ Tras cambiarla, regenera los adaptadores con `verificar_sincronia.py --regenerar
 | 10. Despliegue | Desplegar el cambio, con plan de reversión y verificación posterior. |
 | 11. Mantenimiento | Monitorear, corregir errores y mejorar. Actualizar la documentación afectada: la de código por `documentador-codigo` y la operativa por `devops`. `documentador` no interviene en esta fase. |
 
-**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto activo; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado se guarda en la carpeta de su proyecto, por ejemplo `<factory-root>\.specs\tienda-web\001-nombre-requerimiento\` (ruta absoluta), con los artefactos de [artefactos y evidencias](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md). Antes de ejecutar comandos desde el proyecto, el orquestador comunica esa ruta al agente.
+**Contexto de trabajo.** La fábrica es el contexto de orquestación. El código y los demás cambios pertenecen al proyecto identificado en cada petición; las especificaciones pertenecen a la fábrica y nunca se guardan dentro del proyecto. Cada requerimiento aprobado se guarda en la carpeta de su proyecto, por ejemplo `<factory-root>\.specs\tienda-web\001-nombre-requerimiento\`, con los artefactos y la ruta que fijan [artefactos y evidencias](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md).
 
 Las reglas completas de ubicación, aclaración, responsabilidades y evidencias están en el [skill de documentación y especificaciones](.agents/skills/documentacion-especificaciones/SKILL.md) y el [skill SDLC con TDD](.agents/skills/sdlc-tdd/SKILL.md). La coordinación (delegación, estado, bloqueos y compuertas) está en [`orquestador`](.agents/orquestador.agent.md).
 
@@ -195,8 +204,11 @@ Definidos de forma portable en [`.agents\`](.agents/) y como adaptadores disponi
 
 Todos los agentes aplican las [reglas compartidas de uso eficiente del contexto y los tokens](.agents/skills/uso-eficiente-contexto/SKILL.md): contexto pertinente, referencias a artefactos, consultas acotadas y respuestas breves, sin omitir validaciones ni aprobaciones.
 
-El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada. Con o sin él, los commits, push, PR y cambios pequeños pueden hacerse sin delegar, según el [trabajo directo](AGENTS.md#trabajo-directo).
+El agente `orquestador` solo se invoca mediante solicitud explícita del usuario. Sin esa solicitud, la tarea se delega directamente al subagente apropiado; no se atribuye al `orquestador` una coordinación que no fue activada. Con o sin él rige el [trabajo directo](AGENTS.md#trabajo-directo).
 
+La columna «Fases» se genera desde [`roles.json`](roles.json): edítala allí y ejecuta `verificar_sincronia.py --regenerar`.
+
+<!-- generado:agentes -->
 | Agente | Fases | Rol |
 |---|---|---|
 | `orquestador` | 1–11 | Coordina el flujo y delega cada fase al agente responsable, salvo el trabajo directo y los [roles desactivados](#roles-desactivados); si un agente no está disponible, informa el bloqueo en lugar de asumir su rol. |
@@ -210,6 +222,7 @@ El agente `orquestador` solo se invoca mediante solicitud explícita del usuario
 | `revisor` | 9 | Hace revisión de código y de seguridad, y aprueba o rechaza. |
 | `devops` | 10–11 | Administra Git (ramas, commits, push y PRs), despliega, define la reversión, monitorea y mantiene la documentación operativa. |
 | `documentador` | 8 | Mantiene el README, la documentación general y las guías de uso del proyecto; actúa después de `documentador-codigo` y antes de QA y devops. Enlaza la documentación de código de `documentador-codigo` sin copiarla. |
+<!-- /generado:agentes -->
 
 Las definiciones portables viven en `.agents\`; el frontmatter conserva únicamente nombre y descripción. Como excepción, los agentes de `impeccable` de solo lectura declaran `tools` o `disallowedTools`: el adaptador de Claude Code las aplica y el de Copilot no las recibe. Las demás capacidades las controla cada plataforma que carga los agentes.
 
@@ -269,7 +282,7 @@ flowchart TD
 
 ### Ejecución de agentes en Herdr
 
-El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr.enabled: true`, se delega siempre en pestañas, abiertas con [`despertar_equipo.py`](scripts/despertar_equipo.py), y si Herdr no está disponible se informa el bloqueo; con `herdr.enabled: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)). El script omite los [roles desactivados](#roles-desactivados) y da error si se pide uno.
+El orquestador gestiona la ejecución en Herdr conforme a [sus reglas](.agents/orquestador.agent.md), a las reglas comunes de [delegación](guides/delegacion.md) y al procedimiento único de [Despertar el equipo de un proyecto en Herdr](guides/herdr-equipo.md), que también establece cómo preparar agentes en espera. Con `herdr.enabled: true`, se delega siempre en pestañas, abiertas con [`despertar_equipo.py`](scripts/despertar_equipo.py), y si Herdr no está disponible se informa el bloqueo; con `herdr.enabled: false`, se delega mediante agentes de la sesión (ver [Configuración](#configuración-de-la-fábrica)). El script omite los [roles desactivados](#roles-desactivados) y da error si se pide uno.
 
 Pruebas del script: `python -m unittest discover -s scripts/tests`.
 
@@ -281,6 +294,7 @@ Las reglas reutilizables están separadas del resumen público:
 |---|---|
 | [`sdlc-tdd`](.agents/skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
 | [`principios-desarrollo`](.agents/skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
+| [`ponytail`](.agents/skills/ponytail/SKILL.md) | El cambio completo más pequeño al implementar (externo, en `skills-lock.json`). |
 | [`validacion-qa`](.agents/skills/validacion-qa/SKILL.md) | Validación funcional contra criterios de aceptación. |
 | [`revision-codigo`](.agents/skills/revision-codigo/SKILL.md) | Revisión de código y seguridad en solo lectura. |
 | [`documentacion-especificaciones`](.agents/skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
@@ -310,9 +324,9 @@ La lógica de los hooks vive en [`.hooks\`](.hooks/) y es independiente de la pl
 | [`proteger_adaptadores.py`](.hooks/proteger_adaptadores.py) | Bloquea editar o crear a mano en `.claude\agents`, `.claude\skills`, `.github\agents` y `.github\skills`. Revisa también las rutas de `apply_patch`; no intercepta escrituras por shell. |
 | [`limitar_por_rol.py`](.hooks/limitar_por_rol.py) | Antes de usar una herramienta: en un subagente o pestaña de Herdr de un rol de `.agents\`, solo `devops` y `orquestador` ejecutan escrituras Git y `revisor` no edita archivos. Límites en [`.hooks/README.md`](.hooks/README.md). |
 | [`compuerta_delegacion.py`](.hooks/compuerta_delegacion.py) | Antes de delegar: bloquea los [roles desactivados](#roles-desactivados) y las configuraciones de `roles` no válidas. Con `herdr.enabled: true` bloquea la delegación de sesión a roles de `.agents\` (salvo `orquestador`). En `arquitecto` y `desarrollador-angular` exige la carpeta del requerimiento y los marcadores de evidencia. Límites en [`.hooks/README.md`](.hooks/README.md). |
-| [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `.agents\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json` o `.agents\`, regenera antes los adaptadores. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
-| [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.agents/skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, un solo `active: true`, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
-| [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y los roles desactivados de `settings.json`, y el proyecto activo con sus specs; no bloquea ni modifica. |
+| [`comprobar_sincronia.py`](.hooks/comprobar_sincronia.py) | Posterior a editar: tras cambiar `README.md`, `settings.json`, `roles.json`, `.agents\` o `guides\`, ejecuta `verificar_sincronia.py` y avisa al agente de los problemas; no bloquea. Tras cambiar `settings.json`, `roles.json` o `.agents\`, regenera antes los adaptadores y las tablas generadas. No intercepta escrituras por shell ni cambios hechos a mano: ahí usa `--regenerar`. |
+| [`validar_proyectos.py`](.hooks/validar_proyectos.py) | Posterior a editar: tras cambiar `projects.json`, comprueba las [reglas del registro](.agents/skills/gestion-proyectos/references/registro.md) (JSON, campos obligatorios, rutas de specs y `state` según las fases SDLC) y avisa al agente; no bloquea ni modifica. Tampoco intercepta escrituras por shell. |
+| [`cargar_contexto.py`](.hooks/cargar_contexto.py) | Inicio de sesión: carga en contexto `herdr.enabled` y los roles desactivados de `settings.json`, y todos los proyectos registrados con sus specs y fase; no bloquea ni modifica. |
 
 Pruebas: `python -m unittest discover -s .hooks/tests`.
 
@@ -334,6 +348,7 @@ Se usan **Conventional Commits** y **Gitflow**:
 
 - Commits: `<tipo>(<ámbito opcional>): <descripción>`, con el mensaje en inglés, por ejemplo `feat(auth): add login`. El título y el ámbito, si corresponde, se infieren de los diffs de los archivos que se incluirán. Tipos habituales: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci` y `chore`. Los cambios incompatibles se indican con `!` o `BREAKING CHANGE:` en el pie.
 - `master` contiene las versiones publicadas; `develop` integra el trabajo para la próxima versión.
+- Versiones: SemVer; el salto de cada bump sigue [Número de versión (SemVer)](.agents/skills/flujos-git/references/gitflow-commits.md#número-de-versión-semver).
 
 | Rama | Parte de | Se integra en |
 |---|---|---|
@@ -349,9 +364,9 @@ Quien hace el commit, push o PR (la sesión principal, el orquestador o `devops`
 
 ## Proyectos registrados
 
-La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json` y conserva como máximo un proyecto activo. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La coordinación y gestión detalladas están en [el registro de proyectos](.agents/skills/gestion-proyectos/references/registro.md).
+La lista de proyectos registrados está en `projects.json`, en la raíz de la fábrica. Cada entrada usa `templates/project.json`. El campo opcional `specs` es una lista de objetos: cada uno tiene `path`, una ruta relativa a la raíz de la fábrica hasta `spec.md`, y `state`, el nombre exacto de una fase de la tabla SDLC, sin el prefijo numérico (por ejemplo, `Requisitos`), según [Flujo SDLC con TDD](#flujo-sdlc-con-tdd). Si no hay especificaciones, la lista está vacía (`[]`). La identificación del proyecto de cada petición y la escritura del registro están en [el registro de proyectos](.agents/skills/gestion-proyectos/references/registro.md).
 
-El registro, la creación de repositorios locales o remotos, el cambio del proyecto activo y la consulta de la lista siguen [Gestión de proyectos](.agents/skills/gestion-proyectos/SKILL.md).
+El registro, la creación de repositorios locales o remotos y la consulta de la lista siguen [Gestión de proyectos](.agents/skills/gestion-proyectos/SKILL.md).
 
 ## Estado de la fábrica
 

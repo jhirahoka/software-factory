@@ -24,7 +24,7 @@ Fuera de alcance: las evidencias de `.specs/` (el mantenimiento no las modifica)
 
 ## Pasos en orden
 
-1. **Diagnostica antes de editar.** Ejecuta `python .agents/skills/mantenimiento-fabrica/scripts/verificar_sincronia.py` desde la raíz. Informa de adaptadores faltantes, desincronizados o huérfanos, agentes o skills que no coinciden con las tablas del README, frontmatter de agentes con campos extra y enlaces rotos. Úsalo como punto de partida y no corrijas a ciegas: un huérfano puede indicar un skill renombrado cuya fuente hay que conservar.
+1. **Diagnostica antes de editar.** Ejecuta `python .agents/skills/mantenimiento-fabrica/scripts/verificar_sincronia.py` desde la raíz. Informa de adaptadores faltantes, desincronizados o huérfanos, agentes o skills que no coinciden con las tablas del README, frontmatter de agentes con campos extra, textos de compuertas fuera de su dueño `sdlc-tdd` y enlaces rotos. Úsalo como punto de partida y no corrijas a ciegas: un huérfano puede indicar un skill renombrado cuya fuente hay que conservar.
 2. **Mantén el contenido conciso, organizado y sincronizado.** Revisa las fuentes según [criterios de contenido](references/criterios-contenido.md). Corrige primero las fuentes de `.agents/` y después el resto.
 3. **Elimina la duplicación** y conserva las responsabilidades y el flujo. Cada regla vive en un único lugar (su responsable o su skill) y los demás la enlazan. Al mover texto, comprueba que no cambie quién hace qué ni el orden SDLC/TDD; consulta [duplicación y responsabilidades](references/duplicacion-responsabilidades.md).
 4. **Usa tablas** para comparaciones, datos estructurados y estructuras repetitivas (listas de agentes, skills, opciones o ramas). Deja en prosa o listas las reglas y los pasos secuenciales.

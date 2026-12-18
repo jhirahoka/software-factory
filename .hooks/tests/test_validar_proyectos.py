@@ -21,7 +21,7 @@ ILEGIBLES = ("", "no es json", "[]", {"tool_input": {}}, {"toolArgs": "x"})
 
 
 def proyecto(**cambios) -> dict:
-    return {"name": "demo", "path": "../projects/no-existe", "active": False, **cambios}
+    return {"name": "demo", "path": "../projects/no-existe", **cambios}
 
 
 def con_spec(ruta=SPEC, state="Aclaración") -> list[dict]:
@@ -80,8 +80,7 @@ class ValidarProyectosTest(unittest.TestCase):
     def test_should_stay_silent_when_registry_is_valid(self):
         casos = {
             "lista vacía": [],
-            "ninguno activo": [proyecto(), proyecto(name="otro")],
-            "uno activo": [proyecto(active=True), proyecto()],
+            "varios proyectos": [proyecto(), proyecto(name="otro")],
             "nombres duplicados": [proyecto(), proyecto()],
             "opcionales sin validar": [proyecto(description=1, technologies="x")],
             "specs vacío": [proyecto(specs=[])],
@@ -92,6 +91,22 @@ class ValidarProyectosTest(unittest.TestCase):
             with self.subTest(nombre):
                 self.guardar(contenido)
                 self.assert_silencio(self.claude())
+
+    def test_should_stay_silent_when_entries_keep_the_inherited_active_field(self):
+        for valores in ((True, True), (True, False), (False, False), ("true", ""), (0, 1), (None, [])):
+            with self.subTest(valores=valores):
+                primero, segundo = valores
+                self.guardar([proyecto(active=primero), proyecto(name="otro", active=segundo)])
+                self.assert_silencio(self.claude())
+
+    def test_should_not_mention_active_when_another_rule_is_broken(self):
+        roto = proyecto(active="true", specs=[{"path": SPEC, "state": "Terminado"}])
+        self.guardar([roto, proyecto(name="otro", active=True), proyecto(name="tercero", active=True)])
+        self.assertNotIn("active", self.texto(self.claude()))
+
+    def test_should_not_define_active_when_the_project_template_is_read(self):
+        plantilla = json.loads((RAIZ / "templates" / "project.json").read_text(encoding="utf-8-sig"))
+        self.assertNotIn("active", plantilla)
 
     def test_should_stay_silent_when_projects_has_bom(self):
         self.projects.write_text(json.dumps([proyecto()]), encoding="utf-8-sig")
@@ -114,18 +129,6 @@ class ValidarProyectosTest(unittest.TestCase):
                 with self.subTest(campo=campo, caso=caso):
                     self.guardar([caso])
                     self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
-
-    def test_should_return_code_2_when_active_is_not_a_boolean(self):
-        sin_active = proyecto()
-        del sin_active["active"]
-        for caso in (sin_active, *(proyecto(active=v) for v in ("true", "", 0, 1, None))):
-            with self.subTest(caso=caso):
-                self.guardar([caso])
-                self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
-
-    def test_should_return_code_2_when_more_than_one_project_is_active(self):
-        self.guardar([proyecto(active=True), proyecto(name="otro", active=True)])
-        self.assertEqual(self.ejecutar(self.claude()).returncode, 2)
 
     def test_should_return_code_2_when_specs_is_not_a_list_of_path_and_state_objects(self):
         casos = (None, "", {}, [SPEC], [None], [{}], [{"path": SPEC}], [{"state": "Aclaración"}],

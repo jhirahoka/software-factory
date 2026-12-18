@@ -1,4 +1,4 @@
-"""Hook de inicio de sesión: carga en contexto `settings.json` y el proyecto activo.
+"""Hook de inicio de sesión: carga en contexto `settings.json` y todos los proyectos de `projects.json`.
 
 No bloquea ni modifica nada: lo que no puede leer lo indica en el propio texto.
 """
@@ -45,30 +45,34 @@ def describir_ajustes() -> str:
     return f"{linea}\nRoles desactivados: {roles}\n{describir_libreria()}"
 
 
-def describir_proyecto() -> str:
-    invalido = f"Proyecto activo: desconocido; {REGISTRO} no se puede leer o no es válido."
-    proyectos = leer_json(REGISTRO)
-    if not (isinstance(proyectos, list)
-            and all(isinstance(p, dict) and isinstance(p.get("active"), bool) for p in proyectos)):
-        return invalido
-    activos = [p for p in proyectos if p["active"]]
-    if not activos:
-        return "Proyecto activo: ninguno"
-    if len(activos) > 1:
-        return f"Proyecto activo: ambiguo; {REGISTRO} tiene más de un `active: true`."
-    [proyecto] = activos
+def proyecto_valido(proyecto: object) -> bool:
+    if not textos(proyecto, "name", "path"):
+        return False
     specs = proyecto.get("specs", [])
-    if not (textos(proyecto, "name", "path") and isinstance(specs, list)
-            and all(textos(s, "path", "state") for s in specs)):
-        return invalido
-    lineas = [f"Proyecto activo: {proyecto['name']} (path: {proyecto['path']})"]
-    lineas += [f"- spec {s['path']}: {s['state']}" for s in specs]
+    return isinstance(specs, list) and all(textos(s, "path", "state") for s in specs)
+
+
+def describir_proyectos() -> str:
+    """Lista de proyectos registrados con sus specs, o «desconocido» si el registro no es válido.
+
+    Una sola entrada inválida invalida todo el bloque: no se muestra un registro a medias.
+    Los campos heredados de registros antiguos se ignoran en cualquier valor.
+    """
+    proyectos = leer_json(REGISTRO)
+    if not (isinstance(proyectos, list) and all(map(proyecto_valido, proyectos))):
+        return f"Proyectos registrados: desconocido; {REGISTRO} no se puede leer o no es válido."
+    if not proyectos:
+        return "Proyectos registrados: ninguno"
+    lineas = ["Proyectos registrados:"]
+    for proyecto in proyectos:
+        lineas.append(f"- {proyecto['name']} (path: {proyecto['path']})")
+        lineas += [f"  - spec {s['path']}: {s['state']}" for s in proyecto.get("specs", [])]
     return "\n".join(lineas)
 
 
 def main() -> int:
     datos, _ = leer_entrada()
-    texto = "\n".join(["Contexto de la fábrica al iniciar la sesión.", describir_ajustes(), describir_proyecto()])
+    texto = "\n".join(["Contexto de la fábrica al iniciar la sesión.", describir_ajustes(), describir_proyectos()])
     sys.stdout.reconfigure(encoding="utf-8")
     # Copilot solo admite JSON; Claude Code añade el texto plano al contexto.
     print(json.dumps({"additionalContext": texto}, ensure_ascii=False) if "sessionId" in datos else texto)

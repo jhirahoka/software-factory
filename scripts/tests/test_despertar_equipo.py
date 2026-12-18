@@ -65,6 +65,7 @@ class DespertarEquipoTest(unittest.TestCase):
     def setUp(self):
         self.raiz = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.raiz)
+        shutil.copy(despertar_equipo.RAIZ / "roles.json", self.raiz)
         (self.raiz / ".agents").mkdir()
         for rol in ROLES:
             (self.raiz / ".agents" / f"{rol}.agent.md").write_text("", encoding="utf-8")

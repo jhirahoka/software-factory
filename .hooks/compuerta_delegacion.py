@@ -7,7 +7,8 @@ Con `herdr.enabled: true` bloquea los agentes de sesión de la fábrica, salvo `
 
 La delegación debe indicar su carpeta `.specs/<proyecto>/NNN-nombre`. `arquitecto` exige una
 spec sin preguntas abiertas y `desarrollador-angular`, una evidencia de pruebas unitarias
-(salvo con `pruebas-unitarias` desactivado).
+(salvo si el rol que exige su compuerta en `roles.json` está desactivado; con un catálogo
+inválido la compuerta se aplica).
 Sale con código 2 para bloquear y con 0 en cualquier otro caso.
 """
 
@@ -18,7 +19,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from comun import INICIO, RAIZ, VALOR, leer_entrada, roles_de_fabrica, roles_desactivados  # noqa: E402
+from comun import INICIO, RAIZ, VALOR, catalogo_roles, leer_entrada, roles_de_fabrica, roles_desactivados  # noqa: E402
 
 REQUERIMIENTO = re.compile(r"\.specs[\\/]+([\w.-]+)[\\/]+(\d{3}-[\w-]+)")
 PREGUNTAS = re.compile(r"^## Preguntas abiertas[ \t]*$(.*?)(?=^##? |\Z)", re.MULTILINE | re.DOTALL)
@@ -57,6 +58,10 @@ COMPUERTAS = {
 }
 
 
+# Compuerta de `roles.json` que cada rol aplica; si requiere un rol desactivado, no se exige su condición.
+ID_COMPUERTA = {"arquitecto": "sin-preguntas-abiertas", "desarrollador-angular": "pruebas-antes-de-implementar"}
+
+
 def es_delegable(rol: str) -> bool:
     """Indica si `rol` es un agente de `.agents/` al que se puede delegar (todos salvo `orquestador`)."""
     return rol in roles_de_fabrica(RAIZ) - {"orquestador"}
@@ -86,9 +91,10 @@ def motivo_de_rol(rol: str) -> str | None:
 def motivo_de_encargo(rol: str, encargo: str) -> str | None:
     if rol not in COMPUERTAS:
         return None
-    # Con `pruebas-unitarias` desactivado no se exige evidencia. Si la configuración no es válida,
-    # `roles_desactivados` devuelve `None` y la compuerta sigue aplicándose.
-    if rol == "desarrollador-angular" and "pruebas-unitarias" in (roles_desactivados(RAIZ)[0] or ()):
+    # Si la compuerta del catálogo ligada al rol requiere un rol desactivado, no se exige la evidencia. Si la
+    # configuración o el catálogo no son válidos, la compuerta sigue aplicándose.
+    desactivados = roles_desactivados(RAIZ)[0] or ()
+    if any(c.get("id") == ID_COMPUERTA.get(rol) and c["requiere"] in desactivados for c in catalogo_roles(RAIZ).get("compuertas", [])):
         return None
     cumple, requisito = COMPUERTAS[rol]
     requerimientos = REQUERIMIENTO.findall(encargo)

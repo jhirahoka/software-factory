@@ -8,6 +8,76 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.33] - 2026-12-18
+
+- feat(skills): `desarrollador-angular` aplica el skill externo `ponytail` (nivel `full`) al implementar; la especificación, el SDLC con TDD y `principios-desarrollo` mandan sobre él.
+- chore(factory): el rol `pruebas-unitarias` queda activo.
+
+## [0.13.0-beta.32] - 2026-12-18
+
+- feat(proyectos): la fábrica ya no tiene proyecto activo; el proyecto de cada petición se identifica por su nombre o ruta en la petición o la conversación y, si no es único, se pregunta. Se retira `active` (se ignora en registros antiguos), el inicio de sesión carga todos los proyectos registrados y `coste.md` avisa de que las cifras pueden incluir consumo de otros proyectos.
+
+## [0.13.0-beta.31] - 2026-12-17
+
+- docs(evidencias): `plan.md` y `tasks.md` muestran el avance con texto (`Pendiente` o `Hecho`) en lugar de casillas.
+
+## [0.13.0-beta.30] - 2026-12-17
+
+- docs(delegacion): con agentes de la sesión, cada fase o requerimiento nuevo se encarga con una delegación nueva; la compuerta no revisa la reanudación.
+- chore(proyectos): `projects.json` se versiona vacío y el registro queda local; `.gitignore` excluye `__pycache__/`.
+
+## [0.13.0-beta.29] - 2026-12-17
+
+- docs(delegacion): las reglas que valen con y sin Herdr pasan a `guides/delegacion.md`; `guides/herdr-equipo.md` conserva lo propio de Herdr y el bloqueo sin especificación aprobada pasa a ser una compuerta de `sdlc-tdd` y `roles.json`.
+
+## [0.13.0-beta.28] - 2026-12-17
+
+- fix(sincronia): `verificar_sincronia.py` falla si una tabla generada del README pierde sus marcadores.
+
+## [0.13.0-beta.27] - 2026-12-17
+
+- test(sincronia): `test_verificar_sincronia.py` prueba directamente la detección de enlaces internos rotos.
+
+## [0.13.0-beta.26] - 2026-12-17
+
+- docs(orquestador): el orquestador conserva solo las reglas de coordinación y enlaza la guía de Herdr y `AGENTS.md` para el canal, el trabajo directo, Git y los despliegues.
+- test(sdlc): `test_escenario_sdlc.py` ejecuta el mismo escenario con `herdr.enabled` en false y en true y comprueba que la compuerta de delegación decide igual.
+
+## [0.13.0-beta.25] - 2026-12-17
+
+- docs(factory): README, AGENTS.md y el orquestador enlazan a `sdlc-tdd`, al README (roles desactivados), a `AGENTS.md` (trabajo directo), a `artefactos-evidencias.md` (ruta de `.specs`) y a `confirmaciones.md` en lugar de copiar sus reglas.
+
+## [0.13.0-beta.24] - 2026-12-17
+
+- docs(git): `flujos-git` define cómo se decide el salto de versión según SemVer.
+- feat(roles): `verificar_sincronia.py` falla si el texto de una compuerta de `roles.json` no aparece literal en `sdlc-tdd` o se repite en otro Markdown (solo copias literales); `sdlc-tdd` reordena cuatro compuertas sin cambiar su sentido.
+
+## [0.13.0-beta.23] - 2026-12-17
+
+- feat(roles): `verificar_sincronia.py` genera desde `roles.json` las fases de la tabla «Agentes» y la tabla «Roles desactivados» del README (marcadores `generado:`) y falla si no coinciden; el hook de sincronía también vigila `roles.json`.
+
+## [0.13.0-beta.22] - 2026-12-17
+
+- refactor(roles): hooks y `medir_coste.py` leen las fases, los roles desactivables y las compuertas de `roles.json`; el catálogo mal formado bloquea la delegación.
+
+## [0.13.0-beta.21] - 2026-12-17
+
+- feat(roles): añadir `roles.json` con las fases, el efecto de desactivar cada rol y las compuertas, y su prueba de coherencia.
+
+## [0.13.0-beta.20] - 2026-12-17
+
+- docs(todo): inventariar las reglas duplicadas y asignar su dueño en `guides/inventario-reglas.md`.
+
+## [0.13.0-beta.19] - 2026-12-17
+
+- refactor(architect): eliminar la regla de checkboxes de avance en `plan.md` y `tasks.md`.
+
+## [0.13.0-beta.18] - 2026-12-16
+
+- refactor(design): renombrar el valor `ninguna` de `design.library` a `none`.
+- chore(roles): reactivar `pruebas-unitarias` y `documentador-codigo` en `settings.json`.
+- chore(projects): registrar el proyecto Vesper y dejarlo activo en `projects.json`.
+
 ## [0.13.0-beta.17] - 2026-12-15
 
 - feat(design): añadir la librería `ui-ux-pro-max` y seleccionarla en `settings.json`.

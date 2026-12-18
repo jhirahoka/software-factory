@@ -19,9 +19,13 @@ Comprueba:
      los adaptadores de `.claude/agents/` y `.github/agents/` llevan ese modelo.
  10. Solo se generan los skills y agentes de la librería de diseño elegida en `design.library`
      (`.hooks/comun.py`); las demás librerías no tienen adaptadores.
+ 11. Las tablas del README entre marcadores `<!-- generado:... -->` (fases de «Agentes» y «Roles
+     desactivados») coinciden con `roles.json`.
+ 12. El texto de cada compuerta de `roles.json` aparece literal en su dueño (`sdlc-tdd`) y no se repite
+     en otro Markdown (solo copias literales, no paráfrasis).
 
-Con --regenerar reescribe los adaptadores y la configuración de hooks, y retira los de las
-librerías no elegidas (no borra huérfanos).
+Con --regenerar reescribe los adaptadores, la configuración de hooks y las tablas generadas del
+README, y retira los adaptadores de las librerías no elegidas (no borra huérfanos).
 Sale con código 1 si quedan problemas.
 """
 
@@ -432,6 +436,100 @@ def verificar_tabla_agentes(raiz: Path) -> list[str]:
     ]
 
 
+# Tablas del README que se generan desde `roles.json`, delimitadas por marcadores HTML.
+TABLA_GENERADA = r"(<!-- generado:{nombre} -->\n)(.*?)(\n<!-- /generado:{nombre} -->)"
+FILA_AGENTE = re.compile(r"^\| `([^`]+)` \| [^|]*? \| (.*) \|$")
+
+
+def formatear_fases(fases: list[int], condicional: bool = False) -> str:
+    """Enteros consecutivos como `a–b`, grupos separados por `, `: [8, 10, 11] -> "8, 10–11"."""
+    grupos: list[list[int]] = []
+    for fase in sorted(fases):
+        if grupos and fase == grupos[-1][-1] + 1:
+            grupos[-1].append(fase)
+        else:
+            grupos.append([fase])
+    texto = ", ".join(str(g[0]) if len(g) == 1 else f"{g[0]}–{g[-1]}" for g in grupos)
+    return f"{texto} (condicional)" if condicional else texto
+
+
+def leer_roles(raiz: Path) -> tuple[dict | None, list[str]]:
+    """Roles de `raiz/roles.json`; `(None, [])` si falta y `(None, [problema])` si no es válido."""
+    ruta = raiz / "roles.json"
+    if not ruta.exists():
+        return None, []
+    try:
+        roles = json.loads(ruta.read_text(encoding="utf-8-sig")).get("roles")
+    except (OSError, ValueError, AttributeError):
+        roles = None
+    if not isinstance(roles, dict):
+        return None, ["roles.json no se puede leer o `roles` no es un objeto: no se pueden generar las tablas"]
+    return roles, []
+
+
+def generar_agentes(actual: str, roles: dict) -> tuple[str, list[str]]:
+    """Reescribe la columna de fases de la tabla «Agentes» y conserva el resto de cada fila."""
+    lineas, problemas, vistos = [], [], set()
+    for linea in actual.split("\n"):
+        fila = FILA_AGENTE.match(linea)
+        if not fila:
+            lineas.append(linea)
+        elif fila[1] not in roles:
+            problemas.append(f"README enumera el rol '{fila[1]}' en «Agentes», que no existe en roles.json")
+            lineas.append(linea)
+        else:
+            vistos.add(fila[1])
+            datos = roles[fila[1]]
+            fases = formatear_fases(datos["fases"], bool(datos.get("condicional")))
+            lineas.append(f"| `{fila[1]}` | {fases} | {fila[2]} |")
+    problemas += [f"README no enumera el rol '{r}' de roles.json en «Agentes»" for r in roles if r not in vistos]
+    return "\n".join(lineas), problemas
+
+
+def generar_roles_desactivados(roles: dict) -> str:
+    """Una fila por cada nota distinta de `sin_rol`, con los roles desactivables que la comparten."""
+    grupos: dict[str, list[str]] = {}
+    for rol, datos in roles.items():
+        if datos.get("desactivable"):
+            grupos.setdefault(datos["sin_rol"]["nota"], []).append(f"`{rol}`")
+    filas = [f"| {', '.join(nombres)} | {nota} |" for nota, nombres in grupos.items()]
+    return "\n".join(["| Rol desactivado | Qué pasa con su fase |", "|---|---|", *filas])
+
+
+def verificar_tablas_generadas(raiz: Path, regenerar: bool) -> list[str]:
+    """Comprueba (o con `regenerar`, reescribe) las tablas del README generadas desde `roles.json`."""
+    readme = raiz / "README.md"
+    roles, problemas = leer_roles(raiz)
+    if roles is None or not readme.exists():
+        return problemas
+    original = texto = readme.read_text(encoding="utf-8")
+    for nombre, cabecera, generar in (
+        ("agentes", "| Agente | Fases | Rol |", lambda actual: generar_agentes(actual, roles)),
+        (
+            "roles-desactivados",
+            "| Rol desactivado | Qué pasa con su fase |",
+            lambda actual: (generar_roles_desactivados(roles), []),
+        ),
+    ):
+        coincidencia = re.search(TABLA_GENERADA.format(nombre=nombre), texto, re.S)
+        if not coincidencia:
+            # Sin sus marcadores la tabla dejaría de compararse con el catálogo sin avisar.
+            if re.search(f"^{re.escape(cabecera)}$", texto, re.M):
+                problemas.append(f"la tabla «{nombre}» del README perdió sus marcadores <!-- generado:{nombre} -->")
+            continue
+        generada, errores = generar(coincidencia[2])
+        problemas += errores
+        if errores or generada == coincidencia[2]:
+            continue
+        if regenerar:
+            texto = texto[: coincidencia.start(2)] + generada + texto[coincidencia.end(2) :]
+        else:
+            problemas.append(f"la tabla «{nombre}» del README no coincide con roles.json; ejecuta --regenerar")
+    if regenerar and texto != original:
+        escribir(readme, texto)
+    return problemas
+
+
 def verificar_frontmatter_agentes(raiz: Path) -> list[str]:
     """Revisa también los agentes de las librerías, estén o no elegidas."""
     agentes, _ = fuentes(raiz)
@@ -443,6 +541,48 @@ def verificar_frontmatter_agentes(raiz: Path) -> list[str]:
         for meta, ruta in todos.values()
         if set(meta) - PERMITIDOS_AGENTE
     ]
+
+
+# Dueños de las compuertas (fuera de `roles.json`) y adaptadores generados: no cuentan como copias.
+DUENO_COMPUERTAS = ".agents/skills/sdlc-tdd/SKILL.md"
+DUENOS_COMPUERTAS = {DUENO_COMPUERTAS, "guides/inventario-reglas.md"}
+ADAPTADORES = {".claude", ".github"}
+
+
+def normalizar_regla(texto: str) -> str:
+    """Minúsculas, sin marcas Markdown ni puntuación final, espacios colapsados."""
+    return re.sub(r"\s+", " ", re.sub(r"[`*_]", "", texto).lower()).strip(" .")
+
+
+def verificar_reglas_duplicadas(raiz: Path) -> list[str]:
+    """Falla si el texto de una compuerta de `roles.json` no está literal en su dueño (`sdlc-tdd`) o se repite
+    en otro Markdown. Solo detecta copias literales (normalizadas), no paráfrasis."""
+    ruta = raiz / "roles.json"
+    if not ruta.exists():
+        return []
+    try:
+        compuertas = json.loads(ruta.read_text(encoding="utf-8-sig")).get("compuertas", [])
+        reglas = {c["id"]: normalizar_regla(c["texto"]) for c in compuertas}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return ["roles.json no se puede leer o `compuertas` no es válido: no se buscan reglas duplicadas"]
+    dueno = raiz / DUENO_COMPUERTAS
+    texto_dueno = normalizar_regla(dueno.read_text(encoding="utf-8")) if dueno.exists() else ""
+    problemas = [
+        f"la compuerta '{id_}' de roles.json no aparece literal en {DUENO_COMPUERTAS}; alinea los textos"
+        for id_, regla in reglas.items()
+        if regla and regla not in texto_dueno
+    ]
+    for md in sorted(raiz.rglob("*.md")):
+        relativa = md.relative_to(raiz)
+        if (EXCLUIDOS | ADAPTADORES) & set(relativa.parts) or relativa.as_posix() in DUENOS_COMPUERTAS:
+            continue
+        texto = normalizar_regla(md.read_text(encoding="utf-8"))
+        problemas += [
+            f"la compuerta '{id_}' se repite en {relativa.as_posix()}; enlaza a sdlc-tdd"
+            for id_, regla in reglas.items()
+            if regla and regla in texto
+        ]
+    return problemas
 
 
 def verificar_enlaces(raiz: Path) -> list[str]:
@@ -472,7 +612,9 @@ def main() -> int:
         + verificar_hooks(raiz, args.regenerar)
         + verificar_readme(raiz)
         + verificar_tabla_agentes(raiz)
+        + verificar_tablas_generadas(raiz, args.regenerar)
         + verificar_frontmatter_agentes(raiz)
+        + verificar_reglas_duplicadas(raiz)
         + verificar_enlaces(raiz)
     )
     if problemas:

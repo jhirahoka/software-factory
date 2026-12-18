@@ -1,6 +1,6 @@
 # Reporte de coste
 
-Instantánea consultada el **{momento}**, del **{desde}** hasta **{hasta}** (días en UTC). Incluye todas las sesiones y agentes de la fábrica en ese periodo, así que no es necesariamente el coste exclusivo del requerimiento. El plan de referencia es **{plan}**.
+Instantánea consultada el **{momento}**, del **{desde}** hasta **{hasta}** (días en UTC). Incluye todas las sesiones y agentes de la fábrica en ese periodo, así que no es necesariamente el coste exclusivo del requerimiento: las cifras pueden incluir consumo de otros proyectos. El plan de referencia es **{plan}**.
 
 ## GitHub Copilot (AIC)
 

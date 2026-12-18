@@ -121,6 +121,20 @@ class SincroniaTest(unittest.TestCase):
         agente = self.crear_agente()
         self.assert_silencio(self.copilot(str(agente))[0])
 
+    def test_should_regenerate_readme_tables_when_roles_json_is_edited(self):
+        (self.raiz / ".agents").mkdir(exist_ok=True)
+        (self.raiz / ".agents" / "uno.agent.md").write_text("---\nname: uno\ndescription: d\n---\n", encoding="utf-8")
+        (self.raiz / "roles.json").write_text(
+            json.dumps({"roles": {"uno": {"fases": [1, 2], "desactivable": False}}}), encoding="utf-8"
+        )
+        (self.raiz / "README.md").write_text(
+            "## Agentes\n\n<!-- generado:agentes -->\n| Agente | Fases | Rol |\n|---|---|---|\n"
+            "| `uno` | 9 | Hace algo. |\n<!-- /generado:agentes -->\n",
+            encoding="utf-8",
+        )
+        self.assert_silencio(self.claude("roles.json"))
+        self.assertIn("| `uno` | 1–2 | Hace algo. |", (self.raiz / "README.md").read_text(encoding="utf-8"))
+
     def test_should_regenerate_adapters_when_an_agent_content_changes(self):
         agente = self.crear_agente()
         self.ejecutar(self.claude(str(agente)))
