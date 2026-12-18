@@ -13,10 +13,26 @@ AJUSTES = {"herdr": {"enabled": False}}
 ROLES = ("disenador-ui-ux", "orquestador", "qa", "revisor")
 CLAUDE = {"session_id": "abc", "hook_event_name": "SessionStart", "source": "startup"}
 COPILOT = {"sessionId": "abc", "timestamp": 1, "source": "new"}
+DEMO = "- demo (path: ../projects/demo)"
+OTRO = "- otro (path: ../projects/otro)"
+INVALIDO = "Proyectos registrados: desconocido; projects.json no se puede leer o no es válido."
 
 
 def proyecto(**cambios) -> dict:
-    return {"name": "demo", "path": "../projects/demo", "active": True, **cambios}
+    return {"name": "demo", "path": "../projects/demo", **cambios}
+
+
+def dos_proyectos(primero=None, segundo=None) -> list[dict]:
+    """Proyectos `demo` y `otro`, cada uno con los campos añadidos que se indiquen."""
+    return [proyecto(**(primero or {})), proyecto(name="otro", path="../projects/otro", **(segundo or {}))]
+
+
+PROYECTOS_INVALIDOS = (
+    "", "[{", "{}", "null", [1], [{}], [{"name": "demo"}], [{"path": "x"}],
+    [{"name": 1, "path": "x"}], [{"name": "demo", "path": None}],
+    [{"name": "demo", "path": "x", "specs": "x"}], [{"name": "demo", "path": "x", "specs": [1]}],
+    [{"name": "demo", "path": "x", "specs": [{}]}], [{"name": "demo", "path": "x"}, {"name": "otro"}],
+)
 
 
 def casos_invalidos() -> list:
@@ -27,10 +43,7 @@ def casos_invalidos() -> list:
         {**AJUSTES, "roles": {"orquestador": True}}, {**AJUSTES, "roles": {"inventado": False}},
         {**AJUSTES, "roles": {"qa": "false"}},
     )
-    proyectos_invalidos = ("", "[{", "{}", "null", [1], [proyecto(active="true")], [{"active": True}],
-                           [proyecto(name=1)], [proyecto(specs="x")], [proyecto(specs=[1])],
-                           [proyecto(specs=[{}])])
-    return [(a, [proyecto()]) for a in ajustes_invalidos] + [(AJUSTES, p) for p in proyectos_invalidos]
+    return [(a, [proyecto()]) for a in ajustes_invalidos] + [(AJUSTES, p) for p in PROYECTOS_INVALIDOS]
 
 
 class CargarContextoTest(unittest.TestCase):
@@ -73,6 +86,10 @@ class CargarContextoTest(unittest.TestCase):
 
     def lineas_de_roles(self, entrada=CLAUDE) -> list[str]:
         return [linea for linea in self.contexto(entrada).splitlines() if linea.startswith("Roles desactivados:")]
+
+    def bloque_de_proyectos(self, entrada=CLAUDE) -> list[str]:
+        """Líneas desde `Proyectos registrados` hasta el final; vacío si no aparece."""
+        return "".join(self.contexto(entrada).partition("Proyectos registrados")[1:]).splitlines()
 
     def test_should_have_the_hook_file_when_factory_is_installed(self):
         self.assertTrue((self.raiz / ".hooks" / "cargar_contexto.py").is_file())
@@ -164,40 +181,41 @@ class CargarContextoTest(unittest.TestCase):
                     self.guardar(self.settings, ajustes)
                     self.assertIn(fragmento, self.lineas_de_roles(entrada)[0])
 
-    def test_should_report_the_active_project_name_when_project_is_active(self):
+    def test_should_list_every_project_with_path_specs_and_state_when_several_are_registered(self):
         specs = [{"path": ".specs/demo/001-alta/spec.md", "state": "Aclaración"},
                  {"path": ".specs/demo/002-baja/spec.md", "state": "Revisión"}]
-        self.guardar(self.projects, [proyecto(specs=specs)])
-        self.assertIn("demo", self.contexto())
+        self.guardar(self.projects, dos_proyectos({"specs": specs}))
+        self.assertEqual(self.bloque_de_proyectos(), [
+            "Proyectos registrados:",
+            DEMO,
+            "  - spec .specs/demo/001-alta/spec.md: Aclaración",
+            "  - spec .specs/demo/002-baja/spec.md: Revisión",
+            OTRO,
+        ])
 
-    def test_should_report_the_active_project_path_when_project_is_active(self):
-        self.assertIn("../projects/demo", self.contexto())
-
-    def test_should_report_each_spec_value_when_project_has_specs(self):
-        specs = [{"path": ".specs/demo/001-alta/spec.md", "state": "Aclaración"},
-                 {"path": ".specs/demo/002-baja/spec.md", "state": "Revisión"}]
-        self.guardar(self.projects, [proyecto(specs=specs)])
-        texto = self.contexto()
-        for valor in (v for s in specs for v in s.values()):
-            with self.subTest(valor):
-                self.assertIn(valor, texto)
-
-    def test_should_not_report_an_inactive_project_when_another_is_active(self):
-        inactivo = proyecto(name="aparcado", path="../projects/aparcado", active=False)
-        self.guardar(self.projects, [inactivo, proyecto()])
-        self.assertNotIn("aparcado", self.contexto())
-
-    def test_should_report_the_active_project_when_it_has_no_specs(self):
+    def test_should_list_the_project_without_spec_lines_when_it_has_no_specs(self):
         for caso in (proyecto(), proyecto(specs=[])):
             with self.subTest(caso=caso):
                 self.guardar(self.projects, [caso])
-                self.assertIn("../projects/demo", self.contexto())
+                self.assertEqual(self.bloque_de_proyectos(), ["Proyectos registrados:", DEMO])
 
-    def test_should_report_none_when_there_is_no_active_project(self):
-        for contenido in ([], [proyecto(active=False)]):
+    def test_should_report_none_when_registry_is_empty(self):
+        self.guardar(self.projects, [])
+        self.assertEqual(self.bloque_de_proyectos(), ["Proyectos registrados: ninguno"])
+
+    def test_should_ignore_the_inherited_active_field_when_entries_keep_it(self):
+        for valores in ((True, True), (True, False), (False, False), ("true", None), (1, [])):
+            with self.subTest(valores=valores):
+                primero, segundo = ({"active": v} for v in valores)
+                self.guardar(self.projects, dos_proyectos(primero, segundo))
+                self.assertEqual(self.bloque_de_proyectos(), ["Proyectos registrados:", DEMO, OTRO])
+
+    def test_should_not_mention_an_active_project_when_context_is_loaded(self):
+        heredado = dos_proyectos({"active": True}, {"active": True})
+        for contenido in ([], [proyecto()], heredado, "[{"):
             with self.subTest(contenido=contenido):
                 self.guardar(self.projects, contenido)
-                self.assertIn("Proyecto activo: ninguno", self.contexto())
+                self.assertNotIn("Proyecto activo", self.contexto())
 
     def test_should_return_additional_context_key_when_entry_is_copilot(self):
         salida = json.loads(self.ejecutar(COPILOT).stdout.decode("utf-8"))
@@ -209,8 +227,9 @@ class CargarContextoTest(unittest.TestCase):
     def test_should_include_disabled_roles_line_when_entry_is_copilot(self):
         self.assertIn("Roles desactivados: ninguno", self.contexto(COPILOT))
 
-    def test_should_include_active_project_when_entry_is_copilot(self):
-        self.assertIn("demo", self.contexto(COPILOT))
+    def test_should_include_registered_projects_when_entry_is_copilot(self):
+        self.guardar(self.projects, dos_proyectos())
+        self.assertEqual(self.bloque_de_proyectos(COPILOT), ["Proyectos registrados:", DEMO, OTRO])
 
     def test_should_print_plain_text_when_input_is_unreadable(self):
         for entrada in (b"", b"no es json", b"[]", b"null", b"\xff\xfe\x00"):
@@ -249,17 +268,11 @@ class CargarContextoTest(unittest.TestCase):
                 self.guardar(self.settings, contenido)
                 self.assertIn("settings.json: no se puede leer", self.contexto())
 
-    def test_should_name_projects_json_when_projects_are_invalid(self):
-        casos = ("", "[{", "{}", "null", [1], [proyecto(active="true")], [{"active": True}],
-                 [proyecto(name=1)], [proyecto(specs="x")], [proyecto(specs=[1])], [proyecto(specs=[{}])])
-        for contenido in casos:
+    def test_should_report_an_unknown_registry_when_projects_are_invalid(self):
+        for contenido in PROYECTOS_INVALIDOS:
             with self.subTest(contenido=contenido):
                 self.guardar(self.projects, contenido)
-                self.assertIn("projects.json", self.contexto())
-
-    def test_should_report_active_field_when_more_than_one_project_is_active(self):
-        self.guardar(self.projects, [proyecto(), proyecto(name="otro")])
-        self.assertIn("active", self.contexto())
+                self.assertEqual(self.bloque_de_proyectos(), [INVALIDO])
 
     def test_should_not_modify_any_file_when_context_is_loaded(self):
         def contenido() -> dict:

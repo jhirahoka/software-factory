@@ -9,9 +9,8 @@ Usa `<factory-root>\templates\project.json` y conserva todos los campos.
 | `technologies` | No | Tecnologías |
 | `specs` | No | Lista de especificaciones existentes; `[]` cuando no hay requisitos |
 | `path` | Sí | Ruta desde la raíz |
-| `active` | Sí | `false` por defecto |
 
-Como máximo una entrada puede tener `active: true`.
+Los registros antiguos que aún tienen el campo heredado de la plantilla anterior se admiten sin avisos ni errores; ese campo se ignora en cualquier valor y no se elimina.
 
 El `projects.json` versionado va vacío (`[]`): el registro es local. En cada clon se ejecuta una vez `git update-index --skip-worktree projects.json` y nunca se sube un registro con proyectos.
 
@@ -19,15 +18,32 @@ Cada entrada de `specs` representa una especificación existente, no la carpeta 
 
 DevOps mantiene las entradas y su fase real con evidencia, sin alterar las compuertas ni inventar fases.
 
+## Proyecto de cada petición
+
+Esta es la única regla que identifica el proyecto de una petición; el resto de documentos la enlazan.
+
+- **Identificado:** un único proyecto de `projects.json` nombrado por `name` o por `path` en la petición o, si esta no nombra ninguno, en la conversación. Se usa sin preguntar y sus especificaciones van en `.specs\<name>\`.
+- **Cambio de proyecto:** si la petición nombra otro proyecto, ese pasa a ser el de la petición. No se modifica `projects.json` para alternar entre proyectos.
+- **Ninguno o varios candidatos:** pregunta con `ask user` antes de escribir archivos, delegar u operar sobre un proyecto. Un agente delegado no pregunta: devuelve la pregunta a quien lo llamó.
+- **La fábrica no es un proyecto registrado:** si la petición habla de ella, pregunta. Solo con la confirmación del usuario, sus especificaciones van en `.specs\factory\`.
+- **Encargos:** cada encargo a un agente indica el proyecto identificado, su `path` y, si hay requerimiento, la carpeta absoluta de su especificación.
+
+## Escribir el registro
+
+Al escribir `projects.json` (alta de proyecto, `specs` o fase):
+
+1. Relee el archivo justo antes de escribir.
+2. Modifica solo la entrada del proyecto en curso o añade la nueva.
+3. Deja las demás entradas como estaban al releerlas.
+
+No hay bloqueo: dos escrituras exactamente simultáneas pueden perder cambios.
+
 ## Registrar
 
 1. Si falta `name` o `path`, consulta y espera ambos.
 2. Verifica el repositorio local sin modificarlo.
 3. Si no existe Git, solicita autorización para crearlo. Si se rechaza o falla la creación, no registres el proyecto.
 4. Registra con la plantilla; no se requiere ni se solicita un repositorio remoto.
-5. Conserva el proyecto activo salvo indicación expresa.
-
-Al activar otro proyecto, desmarca el anterior en la misma operación y conserva todos los demás campos.
 
 ## Crear un repositorio nuevo
 

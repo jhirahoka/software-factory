@@ -1,6 +1,6 @@
 ---
 name: gestion-proyectos
-description: Registro, consulta y activación de proyectos, repositorios locales y remotos.
+description: Registro, consulta e identificación de proyectos, repositorios locales y remotos.
 ---
 
 # gestion-proyectos

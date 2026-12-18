@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- feat(proyectos): la fábrica ya no tiene proyecto activo; el proyecto de cada petición se identifica por su nombre o ruta en la petición o la conversación y, si no es único, se pregunta. Se retira `active` (se ignora en registros antiguos), el inicio de sesión carga todos los proyectos registrados y `coste.md` avisa de que las cifras pueden incluir consumo de otros proyectos.
+
 ## [0.13.0-beta.31] - 2026-12-17
 
 - docs(evidencias): `plan.md` y `tasks.md` muestran el avance con texto (`Pendiente` o `Hecho`) en lugar de casillas.

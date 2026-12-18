@@ -10,4 +10,4 @@
 
 Para «lista de proyectos registrados», lee `<factory-root>\projects.json`.
 
-Muestra `name`, `path` y `active`. No uses documentos secundarios ni modifiques el archivo.
+Muestra `name` y `path`. No uses documentos secundarios ni modifiques el archivo.

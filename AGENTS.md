@@ -34,6 +34,7 @@ El trabajo directo conserva las [compuertas](.agents/skills/sdlc-tdd/SKILL.md#co
 
 ## Git y proyectos
 
+- Identifica el proyecto de cada petición según [Proyecto de cada petición](.agents/skills/gestion-proyectos/references/registro.md#proyecto-de-cada-petición) antes de escribir archivos, delegar u operar.
 - Delega despliegues y administración de proyectos en `devops`. Commits, push y PR admiten [trabajo directo](#trabajo-directo); si los delegas, van a `devops`.
 - Al encargar a `devops` que prepare un commit, no le prohíbas escribir archivos: crear el reporte de coste del requerimiento es parte de ese paso.
 - Aplica obligatoriamente [`flujos-git`](.agents/skills/flujos-git/SKILL.md), [`gestion-proyectos`](.agents/skills/gestion-proyectos/SKILL.md) y [`despliegue-mantenimiento`](.agents/skills/despliegue-mantenimiento/SKILL.md) según la operación.
@@ -43,5 +44,5 @@ El trabajo directo conserva las [compuertas](.agents/skills/sdlc-tdd/SKILL.md#co
 
 - Aplica el [skill de documentación y especificaciones](.agents/skills/documentacion-especificaciones/SKILL.md) en cualquier tarea de documentación o especificaciones, junto con las responsabilidades del agente y el [flujo SDLC](README.md#flujo-sdlc-con-tdd).
 - Conserva el [reparto de la documentación](README.md#reparto-de-la-documentación). `documentador-codigo` actúa tras las pruebas en verde y antes que `documentador`; ambos terminan antes de QA. El desarrollador no escribe documentación ligada al código.
-- Las especificaciones pertenecen a la fábrica, no al proyecto activo; su ubicación y las [evidencias](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md) se rigen por ese documento. Crea especificaciones y evidencias únicamente para requerimientos aprobados. El `revisor` es de solo lectura.
+- Las especificaciones pertenecen a la fábrica, no al proyecto; su ubicación y las [evidencias](.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md) se rigen por ese documento. Crea especificaciones y evidencias únicamente para requerimientos aprobados. El `revisor` es de solo lectura.
 - Antes de redactar un nuevo requerimiento, valida la información contra `<factory-root>\templates\requirement.json`; aclara datos faltantes o ambiguos y no inventes respuestas. No cierres la aclaración ni planifiques mientras haya preguntas abiertas o criterios de aceptación pendientes de definir y verificar.
