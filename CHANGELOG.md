@@ -8,6 +8,11 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.33] - 2026-12-18
+
+- feat(skills): `desarrollador-angular` aplica el skill externo `ponytail` (nivel `full`) al implementar; la especificación, el SDLC con TDD y `principios-desarrollo` mandan sobre él.
+- chore(factory): el rol `pruebas-unitarias` queda activo.
+
 ## [0.13.0-beta.32] - 2026-12-18
 
 - feat(proyectos): la fábrica ya no tiene proyecto activo; el proyecto de cada petición se identifica por su nombre o ruta en la petición o la conversación y, si no es único, se pregunta. Se retira `active` (se ignora en registros antiguos), el inicio de sesión carga todos los proyectos registrados y `coste.md` avisa de que las cifras pueden incluir consumo de otros proyectos.

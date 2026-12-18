@@ -2,7 +2,7 @@
 
 Flujo de desarrollo basado en **SDLC** (ciclo de vida del desarrollo de software) con **TDD** (desarrollo guiado por pruebas): las pruebas unitarias se escriben antes de implementar, y la implementación avanza hasta que pasen.
 
-> **Versión 0.13.0-beta.32:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
+> **Versión 0.13.0-beta.33:** la fábrica sigue en desarrollo; el flujo, las plantillas y los agentes pueden cambiar entre versiones.
 
 ## Índice
 
@@ -294,6 +294,7 @@ Las reglas reutilizables están separadas del resumen público:
 |---|---|
 | [`sdlc-tdd`](.agents/skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
 | [`principios-desarrollo`](.agents/skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
+| [`ponytail`](.agents/skills/ponytail/SKILL.md) | El cambio completo más pequeño al implementar (externo, en `skills-lock.json`). |
 | [`validacion-qa`](.agents/skills/validacion-qa/SKILL.md) | Validación funcional contra criterios de aceptación. |
 | [`revision-codigo`](.agents/skills/revision-codigo/SKILL.md) | Revisión de código y seguridad en solo lectura. |
 | [`documentacion-especificaciones`](.agents/skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
