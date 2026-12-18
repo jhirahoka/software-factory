@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.33] - 2026-12-18
+
 - feat(skills): `desarrollador-angular` aplica el skill externo `ponytail` (nivel `full`) al implementar; la especificación, el SDLC con TDD y `principios-desarrollo` mandan sobre él.
 - chore(factory): el rol `pruebas-unitarias` queda activo.
 
