@@ -38,7 +38,7 @@
     "analista-requisitos": true,
     "arquitecto": true,
     "disenador-ui-ux": true,
-    "pruebas-unitarias": false,
+    "pruebas-unitarias": true,
     "desarrollador-angular": true,
     "documentador-codigo": true,
     "documentador": true,
