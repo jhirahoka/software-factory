@@ -33,5 +33,5 @@ Aplica las compuertas del skill [`sdlc-tdd`](../.agents/skills/sdlc-tdd/SKILL.md
 ## Reglas
 
 - Para registrar proyectos, sigue las reglas de [Proyectos registrados](../README.md#proyectos-registrados).
-- Trabaja en el contexto de la fábrica sobre la carpeta del proyecto activo. Las especificaciones van en la ruta de [artefactos y evidencias](../.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md), nunca en el proyecto activo; comunícala a cada agente antes de que ejecute comandos desde el proyecto. El código y los demás cambios van en el proyecto.
+- Identifica el proyecto de cada petición según [Proyecto de cada petición](../.agents/skills/gestion-proyectos/references/registro.md#proyecto-de-cada-petición) y trabaja sobre su carpeta. Las especificaciones van en la ruta de [artefactos y evidencias](../.agents/skills/documentacion-especificaciones/references/artefactos-evidencias.md), nunca en el proyecto; comunícala a cada agente antes de que ejecute comandos desde el proyecto. El código y los demás cambios van en el proyecto.
 - Despliegues y Git siguen [Git y proyectos](../AGENTS.md#git-y-proyectos).

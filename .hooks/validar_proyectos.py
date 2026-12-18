@@ -1,7 +1,8 @@
 """Hook posterior a editar: valida `projects.json` y avisa al agente.
 
 Las reglas son las de `.agents/skills/gestion-proyectos/references/registro.md`; las fases válidas se
-leen de la tabla SDLC del README. No bloquea ni modifica nada.
+leen de la tabla SDLC del README. Los campos heredados de registros antiguos no se validan ni se
+avisan, para no bloquearlos. No bloquea ni modifica nada.
 """
 
 import json
@@ -44,8 +45,6 @@ def revisar_proyecto(proyecto: object, fases: set[str]) -> list[str]:
     if not isinstance(proyecto, dict):
         return ["no es un objeto"]
     problemas = [f"`{c}` debe ser un texto no vacío" for c in ("name", "path") if not es_texto(proyecto.get(c))]
-    if not isinstance(proyecto.get("active"), bool):
-        problemas.append("`active` debe ser true o false")
     specs = proyecto.get("specs", [])
     if not isinstance(specs, list):
         return [*problemas, "`specs` debe ser una lista"]
@@ -62,14 +61,11 @@ def revisar() -> list[str]:
     if not isinstance(proyectos, list):
         return ["debe ser una lista de proyectos"]
     fases = leer_fases()
-    problemas = [
+    return [
         f"proyecto {numero}: {p}"
         for numero, proyecto in enumerate(proyectos, 1)
         for p in revisar_proyecto(proyecto, fases)
     ]
-    if sum(isinstance(p, dict) and p.get("active") is True for p in proyectos) > 1:
-        problemas.append("solo un proyecto puede tener `active: true`")
-    return problemas
 
 
 def main() -> int:

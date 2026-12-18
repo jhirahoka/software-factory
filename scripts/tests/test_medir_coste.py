@@ -200,6 +200,10 @@ class PruebasReporte(Base):
         self.assertIn("| sesión principal | — | sonnet | 1 | 100 | 20 | 10 | 100.0 % |", texto)
         self.assertNotRegex(texto, r"\{\w+\}")
 
+    def test_should_warn_about_other_projects_consumption_when_the_report_is_created(self):
+        self.reportar()
+        self.assertIn("pueden incluir consumo de otros proyectos", self.informe.read_text(encoding="utf-8"))
+
     def test_sin_plan_deja_los_porcentajes_en_blanco(self):
         self.reportar(plan=None)
         texto = self.informe.read_text(encoding="utf-8")
