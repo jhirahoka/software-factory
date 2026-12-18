@@ -294,6 +294,7 @@ Las reglas reutilizables están separadas del resumen público:
 |---|---|
 | [`sdlc-tdd`](.agents/skills/sdlc-tdd/SKILL.md) | Fases, compuertas, responsabilidades y evidencias del SDLC con TDD. |
 | [`principios-desarrollo`](.agents/skills/principios-desarrollo/SKILL.md) | Clean Architecture, SOLID, KISS y Clean Code. |
+| [`ponytail`](.agents/skills/ponytail/SKILL.md) | El cambio completo más pequeño al implementar (externo, en `skills-lock.json`). |
 | [`validacion-qa`](.agents/skills/validacion-qa/SKILL.md) | Validación funcional contra criterios de aceptación. |
 | [`revision-codigo`](.agents/skills/revision-codigo/SKILL.md) | Revisión de código y seguridad en solo lectura. |
 | [`documentacion-especificaciones`](.agents/skills/documentacion-especificaciones/SKILL.md) | Artefactos, aclaraciones y reparto de documentación. |
