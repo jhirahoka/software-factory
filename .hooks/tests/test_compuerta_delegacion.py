@@ -102,6 +102,40 @@ class CompuertaDelegacionTest(unittest.TestCase):
         self.evidencia("pruebas-unitarias-rojo.md")
         self.assertEqual(self.delegar("desarrollador-angular", f"Implementa {REQUERIMIENTO}"), 0)
 
+    def registrar_proyecto(self, con_angular: bool) -> None:
+        proyecto = self.raiz.parent / f"{self.raiz.name}-proyecto"
+        self.addCleanup(shutil.rmtree, proyecto, True)
+        proyecto.mkdir()
+        if con_angular:
+            (proyecto / "angular.json").write_text("{}", encoding="utf-8")
+        registro = [{"name": "mi.proyecto", "path": f"../{proyecto.name}"}]
+        (self.raiz / "projects.json").write_text(json.dumps(registro), encoding="utf-8")
+
+    def test_should_allow_scaffolding_when_project_has_no_angular_and_spec_has_no_open_questions(self):
+        self.registrar_proyecto(con_angular=False)
+        self.assertEqual(self.delegar("desarrollador-angular", f"Andamiaje con Angular CLI de {REQUERIMIENTO}"), 0)
+
+    def test_should_allow_scaffolding_when_the_same_folder_is_named_several_times(self):
+        self.registrar_proyecto(con_angular=False)
+        encargo = f"Andamiaje de {REQUERIMIENTO}. Lee {REQUERIMIENTO}/tasks.md y {REQUERIMIENTO}/plan.md"
+        self.assertEqual(self.delegar("desarrollador-angular", encargo), 0)
+
+    def test_should_block_scaffolding_when_project_already_has_angular(self):
+        self.registrar_proyecto(con_angular=True)
+        self.assertEqual(self.delegar("desarrollador-angular", f"Andamiaje con Angular CLI de {REQUERIMIENTO}"), 2)
+
+    def test_should_block_implementing_when_encargo_does_not_ask_for_scaffolding(self):
+        self.registrar_proyecto(con_angular=False)
+        self.assertEqual(self.delegar("desarrollador-angular", f"Implementa {REQUERIMIENTO}"), 2)
+
+    def test_should_block_scaffolding_when_spec_has_open_questions(self):
+        self.registrar_proyecto(con_angular=False)
+        self.spec(SPEC.replace("Ninguna.", "¿Algo?"))
+        self.assertEqual(self.delegar("desarrollador-angular", f"Andamiaje de {REQUERIMIENTO}"), 2)
+
+    def test_should_block_scaffolding_when_project_is_not_registered(self):
+        self.assertEqual(self.delegar("desarrollador-angular", f"Andamiaje de {REQUERIMIENTO}"), 2)
+
     def test_should_recognize_absolute_path_when_separator_or_punctuation_varies(self):
         absoluta = str(self.carpeta)
         for ruta in (absoluta, absoluta.replace("\\", "/"), f"`{REQUERIMIENTO}/spec.md`.",

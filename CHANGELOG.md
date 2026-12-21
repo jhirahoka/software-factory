@@ -8,6 +8,10 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.34] - 2026-12-20
+
+- fix(hooks): la compuerta de delegación permite el andamiaje de `desarrollador-angular` antes de las pruebas unitarias (proyecto registrado sin `angular.json` y spec sin preguntas abiertas).
+
 ## [0.13.0-beta.33] - 2026-12-18
 
 - feat(skills): `desarrollador-angular` aplica el skill externo `ponytail` (nivel `full`) al implementar; la especificación, el SDLC con TDD y `principios-desarrollo` mandan sobre él.

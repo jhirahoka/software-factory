@@ -8,7 +8,8 @@ Con `herdr.enabled: true` bloquea los agentes de sesión de la fábrica, salvo `
 La delegación debe indicar su carpeta `.specs/<proyecto>/NNN-nombre`. `arquitecto` exige una
 spec sin preguntas abiertas y `desarrollador-angular`, una evidencia de pruebas unitarias
 (salvo si el rol que exige su compuerta en `roles.json` está desactivado; con un catálogo
-inválido la compuerta se aplica).
+inválido la compuerta se aplica). Excepción: el andamiaje que precede a las pruebas (un proyecto
+registrado aún sin `angular.json`).
 Sale con código 2 para bloquear y con 0 en cualquier otro caso.
 """
 
@@ -88,6 +89,22 @@ def motivo_de_rol(rol: str) -> str | None:
     return None
 
 
+def es_andamiaje(requerimientos: list[tuple[str, str]], encargo: str) -> bool:
+    """Un andamiaje precede a las pruebas (fase 7): lo pide el encargo, la spec no tiene preguntas y el proyecto aún no es Angular."""
+    carpetas = set(requerimientos)
+    if len(carpetas) != 1 or "andamiaje" not in encargo.lower():
+        return False
+    proyecto, nombre = carpetas.pop()
+    if not sin_preguntas(RAIZ / ".specs" / proyecto / nombre):
+        return False
+    try:
+        registro = json.loads((RAIZ / "projects.json").read_text(encoding="utf-8-sig"))
+        ruta = next(p["path"] for p in registro if p["name"] == proyecto)
+    except (OSError, ValueError, KeyError, TypeError, StopIteration):
+        return False
+    return not (RAIZ / ruta / "angular.json").exists()
+
+
 def motivo_de_encargo(rol: str, encargo: str) -> str | None:
     if rol not in COMPUERTAS:
         return None
@@ -99,6 +116,8 @@ def motivo_de_encargo(rol: str, encargo: str) -> str | None:
     cumple, requisito = COMPUERTAS[rol]
     requerimientos = REQUERIMIENTO.findall(encargo)
     if requerimientos and all(cumple(RAIZ / ".specs" / proyecto / nombre) for proyecto, nombre in requerimientos):
+        return None
+    if rol == "desarrollador-angular" and es_andamiaje(requerimientos, encargo):
         return None
     return (
         f"Bloqueado: para delegar en {rol}, indica en el encargo la carpeta "
