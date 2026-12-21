@@ -8,6 +8,7 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- fix(hooks): la excepción de andamiaje de `desarrollador-angular` ya no depende de `angular.json`: se permite cuando el encargo nombra una única carpeta de requerimiento y la palabra «andamiaje», la spec no tiene preguntas abiertas, existen `plan.md` y `tasks.md` y este último prevé un andamiaje previo a las pruebas.
 - docs(memoria): al entrevistar al usuario, `AskUserQuestion` con la opción recomendada primera y marcada «(Recomendado)».
 
 ## [0.13.0-beta.34] - 2026-12-20
