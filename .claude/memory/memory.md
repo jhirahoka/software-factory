@@ -7,6 +7,8 @@ Memoria persistente del proyecto (referenciada desde [AGENTS.md](../../AGENTS.md
 - **Notificar cuando se necesita atención**: enviar `PushNotification` justo antes de cada pregunta, aprobación, confirmación o bloqueo; el usuario se aleja y sigue desde otro dispositivo. Un resultado «terminal is active / not sent» es válido. Las preguntas van con `AskUserQuestion` (regla en AGENTS.md). (2026-12-20)
 - **Sin monitoreo de consumo**: no monitorear ni informar consumo de tokens/cuota, ni pausar para preguntar por ello. Las demás aprobaciones y notificaciones siguen vigentes. (2026-12-20)
 
+- **Entrevistas**: cuando el usuario pida que lo entrevisten, usar `AskUserQuestion` con la opción recomendada primera y marcada «(Recomendado)», con una frase del porqué. (2026-12-20)
+
 ## Flujo de trabajo
 
 - **Actualizar casillas de `TODO.md`**: al trabajar un ítem, marcarlo `[x]` en cuanto esté hecho y verificado; dejar `[ ]` lo no terminado. Mientras se trabaja, marcarlo con 🚧 tras la casilla (`- [ ] 🚧 …`) y quitarlo al tildar. Los cambios de la fábrica se prueban con Claude Code y Copilot; tras un ítem de funcionalidad, añadir una línea tildada «Probar en Copilot real …» indicando qué se probó y qué no. (2026-12-11)
