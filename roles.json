@@ -72,7 +72,7 @@
   "compuertas": [
     { "id": "sin-preguntas-abiertas", "fase": 4, "requiere": null, "texto": "No planifiques con preguntas abiertas." },
     { "id": "especificacion-aprobada", "fase": 4, "requiere": null, "texto": "No ejecutes fases posteriores a la 3 sin una especificación aclarada y aprobada, sin preguntas abiertas." },
-    { "id": "andamiaje-antes-de-pruebas", "fase": 7, "requiere": "pruebas-unitarias", "texto": "En un proyecto Angular nuevo, el andamiaje (fase 8) va antes de las pruebas en rojo (fase 7)." },
+    { "id": "andamiaje-antes-de-pruebas", "fase": 7, "requiere": "pruebas-unitarias", "texto": "En un proyecto Angular nuevo, o cuando tasks.md prevé un andamiaje previo a las pruebas, el andamiaje (fase 8) va antes de las pruebas en rojo (fase 7)." },
     { "id": "pruebas-antes-de-implementar", "fase": 8, "requiere": "pruebas-unitarias", "texto": "No implementes antes de las pruebas." },
     { "id": "evidencia-por-fase", "fase": 8, "requiere": null, "texto": "No cierres una fase sin su evidencia obligatoria ni delegues la siguiente sin ella." },
     { "id": "pruebas-verdes-antes-de-documentar", "fase": 8, "requiere": null, "texto": "No pases a documentación antes de pruebas verdes." },

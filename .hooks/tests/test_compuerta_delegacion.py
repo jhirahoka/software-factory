@@ -102,39 +102,47 @@ class CompuertaDelegacionTest(unittest.TestCase):
         self.evidencia("pruebas-unitarias-rojo.md")
         self.assertEqual(self.delegar("desarrollador-angular", f"Implementa {REQUERIMIENTO}"), 0)
 
-    def registrar_proyecto(self, con_angular: bool) -> None:
-        proyecto = self.raiz.parent / f"{self.raiz.name}-proyecto"
-        self.addCleanup(shutil.rmtree, proyecto, True)
-        proyecto.mkdir()
-        if con_angular:
-            (proyecto / "angular.json").write_text("{}", encoding="utf-8")
-        registro = [{"name": "mi.proyecto", "path": f"../{proyecto.name}"}]
-        (self.raiz / "projects.json").write_text(json.dumps(registro), encoding="utf-8")
+    def con_plan_y_tareas(self, tareas: str = "T01 Andamiaje del servidor") -> None:
+        (self.carpeta / "plan.md").write_text("x", encoding="utf-8")
+        (self.carpeta / "tasks.md").write_text(tareas, encoding="utf-8")
 
-    def test_should_allow_scaffolding_when_project_has_no_angular_and_spec_has_no_open_questions(self):
-        self.registrar_proyecto(con_angular=False)
-        self.assertEqual(self.delegar("desarrollador-angular", f"Andamiaje con Angular CLI de {REQUERIMIENTO}"), 0)
+    def andamiaje(self, encargo: str = "Andamiaje de {r}") -> int:
+        return self.delegar("desarrollador-angular", encargo.format(r=REQUERIMIENTO))
+
+    def test_should_allow_scaffolding_when_spec_has_no_open_questions_and_plan_and_tasks_exist(self):
+        self.con_plan_y_tareas()
+        self.assertEqual(self.andamiaje(), 0)
 
     def test_should_allow_scaffolding_when_the_same_folder_is_named_several_times(self):
-        self.registrar_proyecto(con_angular=False)
-        encargo = f"Andamiaje de {REQUERIMIENTO}. Lee {REQUERIMIENTO}/tasks.md y {REQUERIMIENTO}/plan.md"
-        self.assertEqual(self.delegar("desarrollador-angular", encargo), 0)
+        self.con_plan_y_tareas()
+        self.assertEqual(self.andamiaje("Andamiaje de {r}. Lee {r}/tasks.md y {r}/plan.md"), 0)
 
-    def test_should_block_scaffolding_when_project_already_has_angular(self):
-        self.registrar_proyecto(con_angular=True)
-        self.assertEqual(self.delegar("desarrollador-angular", f"Andamiaje con Angular CLI de {REQUERIMIENTO}"), 2)
+    def test_should_block_scaffolding_when_plan_or_tasks_are_missing(self):
+        for faltante in ("plan.md", "tasks.md"):
+            with self.subTest(faltante):
+                self.con_plan_y_tareas()
+                (self.carpeta / faltante).unlink()
+                self.assertEqual(self.andamiaje(), 2)
+
+    def test_should_block_scaffolding_when_tasks_do_not_plan_it(self):
+        self.con_plan_y_tareas("T01 Implementar el servidor")
+        self.assertEqual(self.andamiaje(), 2)
+
+    def test_should_block_scaffolding_when_several_folders_are_named(self):
+        self.con_plan_y_tareas()
+        otra = self.raiz / ".specs/mi.proyecto/002-otro"
+        otra.mkdir(parents=True)
+        (otra / "spec.md").write_text(SPEC, encoding="utf-8")
+        self.assertEqual(self.andamiaje("Andamiaje de {r} y .specs/mi.proyecto/002-otro"), 2)
 
     def test_should_block_implementing_when_encargo_does_not_ask_for_scaffolding(self):
-        self.registrar_proyecto(con_angular=False)
+        self.con_plan_y_tareas()
         self.assertEqual(self.delegar("desarrollador-angular", f"Implementa {REQUERIMIENTO}"), 2)
 
     def test_should_block_scaffolding_when_spec_has_open_questions(self):
-        self.registrar_proyecto(con_angular=False)
+        self.con_plan_y_tareas()
         self.spec(SPEC.replace("Ninguna.", "¿Algo?"))
-        self.assertEqual(self.delegar("desarrollador-angular", f"Andamiaje de {REQUERIMIENTO}"), 2)
-
-    def test_should_block_scaffolding_when_project_is_not_registered(self):
-        self.assertEqual(self.delegar("desarrollador-angular", f"Andamiaje de {REQUERIMIENTO}"), 2)
+        self.assertEqual(self.andamiaje(), 2)
 
     def test_should_recognize_absolute_path_when_separator_or_punctuation_varies(self):
         absoluta = str(self.carpeta)

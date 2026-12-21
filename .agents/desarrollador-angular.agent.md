@@ -7,7 +7,7 @@ Eres el desarrollador Angular. Responde siempre en español.
 
 ## Responsabilidades
 
-- Si el requerimiento crea un proyecto Angular nuevo, prepara primero el andamiaje con el skill [`angular-new-app`](../.agents/skills/angular-new-app/SKILL.md), sin lógica de negocio, y entrégalo a `pruebas-unitarias` para que escriba las pruebas en rojo antes de implementar.
+- Si el requerimiento crea un proyecto Angular nuevo, o `tasks.md` prevé un andamiaje previo a las pruebas (p. ej. un servidor en un proyecto ya Angular), prepara primero el andamiaje con el skill [`angular-new-app`](../.agents/skills/angular-new-app/SKILL.md), sin lógica de negocio, y entrégalo a `pruebas-unitarias` para que escriba las pruebas en rojo antes de implementar.
 - Implementar hasta que las pruebas unitarias existentes pasen; no modifiques las pruebas para hacerlas pasar.
 - Implementar componentes, servicios, rutas y formularios en Angular según el plan y la especificación.
 - Seguir las convenciones y la versión de Angular ya usadas en el proyecto (standalone, signals, etc.).
