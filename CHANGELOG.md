@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- docs(memoria): al entrevistar al usuario, `AskUserQuestion` con la opción recomendada primera y marcada «(Recomendado)».
+
 ## [0.13.0-beta.34] - 2026-12-20
 
 - fix(hooks): la compuerta de delegación permite el andamiaje de `desarrollador-angular` antes de las pruebas unitarias (proyecto registrado sin `angular.json` y spec sin preguntas abiertas).
