@@ -20,6 +20,10 @@ Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orde
 - Evita crear shells en segundo plano siempre que sea posible: ejecuta los comandos en primer plano.
 - Cuando haya que preguntar al usuario, usa siempre `ask user` (la herramienta AskUserQuestion); nunca preguntes en texto plano. Los agentes delegados no preguntan directamente: informan la pregunta a quien los llamó, que la plantea con `ask user`.
 
+### Memoria
+
+La memoria persistente está en [`.claude/memory/memory.md`](.claude/memory/memory.md): léela al empezar y actualízala con lo que convenga recordar (preferencias del usuario y referencias). No dupliques ahí lo que ya dicen estas instrucciones; si una regla es de la fábrica, va aquí.
+
 ### Trabajo directo
 
 La sesión principal y el orquestador pueden hacer sin delegar, con o sin Herdr:

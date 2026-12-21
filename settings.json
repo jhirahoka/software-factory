@@ -8,8 +8,8 @@
     "models": {
       "orquestador": "sonnet",
       "analista-requisitos": "sonnet",
-      "arquitecto": "opus",
-      "disenador-ui-ux": "opus",
+      "arquitecto": "fable",
+      "disenador-ui-ux": "fable",
       "pruebas-unitarias": "sonnet",
       "desarrollador-angular": "sonnet",
       "documentador-codigo": "haiku",
@@ -47,6 +47,6 @@
     "devops": true
   },
   "design": {
-    "library": "ui-ux-pro-max"
+    "library": "none"
   }
 }
