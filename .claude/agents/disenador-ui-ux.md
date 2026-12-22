@@ -1,7 +1,7 @@
 ---
 name: disenador-ui-ux
 description: Diseña interfaces accesibles cuando el alcance lo requiera y entrega decisiones UX/UI al arquitecto para el plan técnico (fase 4 del SDLC).
-model: opus
+model: fable
 ---
 
 <!-- Generado desde .agents/disenador-ui-ux.agent.md: no lo edites. -->
