@@ -9,6 +9,8 @@ Memoria persistente del proyecto (referenciada desde [AGENTS.md](../../AGENTS.md
 
 - **Entrevistas**: cuando el usuario pida que lo entrevisten, usar `AskUserQuestion` con la opción recomendada primera y marcada «(Recomendado)», con una frase del porqué. (2026-12-20)
 
+- **Tablas de coste**: columnas `Modelo | Tokens usados | Porcentaje | Precio API | % del precio`, con fila Total; cifras como `75,1 M`, `62,0 %`, `US$21,13`. Modelos sin número de versión (`Sonnet`, no `Sonnet 5.6`) y sin filas con consumo 0. (2026-12-21)
+
 ## Flujo de trabajo
 
 - **Actualizar casillas de `TODO.md`**: al trabajar un ítem, marcarlo `[x]` en cuanto esté hecho y verificado; dejar `[ ]` lo no terminado. Mientras se trabaja, marcarlo con 🚧 tras la casilla (`- [ ] 🚧 …`) y quitarlo al tildar. Los cambios de la fábrica se prueban con Claude Code y Copilot; tras un ítem de funcionalidad, añadir una línea tildada «Probar en Copilot real …» indicando qué se probó y qué no. (2026-12-11)
