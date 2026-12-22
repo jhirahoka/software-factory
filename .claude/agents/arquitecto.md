@@ -1,7 +1,7 @@
 ---
 name: arquitecto
 description: Diseña el plan, divide las tareas y verifica la coherencia entre especificación, plan y tareas (fases 4-6 del SDLC).
-model: opus
+model: fable
 ---
 
 <!-- Generado desde .agents/arquitecto.agent.md: no lo edites. -->

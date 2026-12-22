@@ -4,6 +4,7 @@
 - Guarda cada requerimiento aprobado en `<factory-root>\.specs\<nombre-proyecto>\NNN-nombre-requerimiento\` (ruta absoluta), donde `<nombre-proyecto>` es el `name` del proyecto identificado según [Proyecto de cada petición](../../gestion-proyectos/references/registro.md#proyecto-de-cada-petición). Quien delega la comunica al agente antes de que ejecute comandos desde el proyecto.
 - Conserva `spec.md`, `plan.md`, `tasks.md` y `evidencias\`.
 - Los proyectos no contienen especificaciones.
+- <a id="borrador"></a>**Borrador:** la app de la fábrica puede crear, con confirmación del usuario, un `spec.md` en borrador (y su carpeta `referencias\`) en fase Requisitos. No está aprobado, no lleva evidencias y siempre tiene preguntas abiertas; `analista-requisitos` lo completa en la misma carpeta.
 - `plan.md` y `tasks.md` muestran el avance con texto, sin casillas: `Pendiente` al crearlos (`arquitecto`) y `Hecho` solo cuando la verificación de la tarea o fase se cumple y su evidencia existe. Lo cambia el orquestador o la sesión principal al comprobar esa evidencia, no el agente que ejecuta la tarea.
 - Cualquier agente puede editar las evidencias existentes; no hay protección automática.
 - `spec.md` incluye la sección `## Preguntas abiertas`; cuando no quede ninguna, su único contenido es `Ninguna.`. Sin ese marcador no se delega en `arquitecto`.
