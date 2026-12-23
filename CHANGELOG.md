@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+## [0.13.0-beta.36] - 2026-12-22
+
 - feat(flujo): cada pregunta con `ask user` declara su tipo de aviso (`Aprobar`, `Confirmar` o `Aclarar`).
 - docs(flujo): la app puede crear un borrador de especificación en fase Requisitos y dar de alta proyectos, siempre con confirmación del usuario.
 
