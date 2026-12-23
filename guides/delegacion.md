@@ -21,8 +21,6 @@ Lee `settings.json` antes de cada delegación y decide el canal:
 
 Por cualquier canal, comprueba la respuesta o el estado de trabajo antes de avanzar y recoge resultados, bloqueos y permisos por ese mismo canal.
 
-Con agentes de la sesión, encarga cada fase o requerimiento nuevo con una delegación nueva, sin reanudar un agente anterior: la [compuerta de delegación](../.hooks/README.md#compuerta_delegacionpy) no revisa la reanudación.
-
 ## Instrucciones iniciales
 
 Por cualquier canal, la instrucción inicial debe indicar:
@@ -37,7 +35,15 @@ Por cualquier canal, la instrucción inicial debe indicar:
 
 ## Trabajo en paralelo
 
-Delega a la vez solo lo que no dependa de un resultado pendiente: `qa` y `revisor` en la fase 9, o requerimientos distintos que no toquen los mismos archivos. Las compuertas SDLC/TDD y los relevos (`disenador-ui-ux` → `arquitecto`, `documentador-codigo` → `documentador`) van en serie. Un rol no trabaja en paralelo consigo mismo.
+Delega a la vez solo lo que no dependa de un resultado pendiente: `qa` y `revisor` en la fase 9, o requerimientos distintos que no toquen los mismos archivos. Las compuertas SDLC/TDD y los relevos (`disenador-ui-ux` → `arquitecto`, `documentador-codigo` → `documentador`) van en serie.
+
+El orquestador delega en los demás agentes de la fábrica. Para agilizar su tarea, cada agente puede además repartirla entre varios agentes en paralelo, con estas condiciones:
+
+- Solo partes independientes de su propia fase; nunca la fase de otro rol.
+- Los ayudantes son de su mismo rol (así rigen sus límites) o de exploración en solo lectura.
+- Dos ayudantes no editan el mismo archivo.
+- Quien delega integra, verifica el conjunto y entrega una sola evidencia.
+- El canal sigue la [tabla de elección](#elección-del-canal); con Herdr, los ayudantes de sesión son solo de exploración.
 
 ## Espera y cierre del equipo
 

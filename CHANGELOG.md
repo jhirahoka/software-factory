@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- feat(flujo): cada agente puede repartir su tarea entre varios agentes en paralelo, sin salir de su fase.
+- docs(flujo): se retira la obligación de usar una delegación nueva por fase; se puede reanudar un agente anterior.
 - docs(memoria): la memoria de la fábrica pasa a `.memory/memory.md`, común a todos los CLI.
 
 ## [0.13.0-beta.36] - 2026-12-22
