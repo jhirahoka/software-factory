@@ -18,7 +18,7 @@ Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orde
 - Aplica el [skill de principios de desarrollo](.agents/skills/principios-desarrollo/SKILL.md) y corrige los incumplimientos antes de aprobar el cambio.
 - Para decidir la disponibilidad de Herdr y delegar, sigue [delegación](guides/delegacion.md) y, con Herdr, [su guía operativa](guides/herdr-equipo.md); no dupliques sus pasos.
 - Evita crear shells en segundo plano siempre que sea posible: ejecuta los comandos en primer plano.
-- Cuando haya que preguntar al usuario, usa siempre `ask user` (la herramienta AskUserQuestion); nunca preguntes en texto plano. Los agentes delegados no preguntan directamente: informan la pregunta a quien los llamó, que la plantea con `ask user`.
+- Cuando haya que preguntar al usuario, usa siempre `ask user` (la herramienta AskUserQuestion); nunca preguntes en texto plano. Los agentes delegados no preguntan directamente: informan la pregunta a quien los llamó, que la plantea con `ask user`. Cada pregunta declara su tipo de aviso: `Aprobar` (una compuerta: especificación, plan o resultado), `Confirmar` (una operación que exige confirmación: commit, push, PR, despliegue, cambio de versión o alta de proyecto) o `Aclarar` (cualquier otra). En Claude Code el tipo es el `header` de la pregunta (si la llamada lleva varias, cuenta el de la primera); en Copilot CLI, que no tiene ese campo, la pregunta empieza por el tipo y dos puntos.
 
 ### Memoria
 

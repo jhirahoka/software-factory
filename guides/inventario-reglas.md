@@ -12,7 +12,7 @@ Documento de trabajo del plan «una sola fuente por regla» de [`TODO.md`](../TO
 | Confirmaciones y control de versiones | README «Control de versiones»; [`flujos-git`](../.agents/skills/flujos-git/SKILL.md) y su `confirmaciones.md`; guía de Herdr | `flujos-git` | Hecho en el orquestador; el README conserva su resumen con enlace |
 | Ruta de especificaciones (`<factory-root>\.specs\…`) | README «Contexto de trabajo»; AGENTS.md; orquestador; `delegacion.md` «Instrucciones iniciales» y compuerta de `sdlc-tdd` | [`documentacion-especificaciones`](../.agents/skills/documentacion-especificaciones/SKILL.md) | Hecho en README, AGENTS.md, orquestador y guías |
 | Reparto de la documentación | [README «Reparto de la documentación»](../README.md#reparto-de-la-documentación); AGENTS.md; `sdlc-tdd` | `documentacion-especificaciones` | README conserva la tabla; los demás enlazan |
-| Preguntas con `ask user` | AGENTS.md; README «Preguntas al usuario» | AGENTS.md | README ya enlaza; mantener así |
+| Preguntas con `ask user` y su tipo de aviso | AGENTS.md; README «Preguntas al usuario» | AGENTS.md | README ya enlaza; mantener así |
 
 ## Notas
 
