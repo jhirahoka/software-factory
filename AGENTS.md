@@ -22,7 +22,7 @@ Estas reglas se aplican a todos los agentes y no alteran responsabilidades, orde
 
 ### Memoria
 
-La memoria persistente está en [`.claude/memory/memory.md`](.claude/memory/memory.md): léela al empezar y actualízala con lo que convenga recordar (preferencias del usuario y referencias). No dupliques ahí lo que ya dicen estas instrucciones; si una regla es de la fábrica, va aquí.
+La memoria de la fábrica está en [`.memory/memory.md`](.memory/memory.md): léela al empezar y actualízala con lo que convenga recordar (preferencias del usuario y referencias). No dupliques ahí lo que ya dicen estas instrucciones; si una regla es de la fábrica, va aquí. Es la única memoria: no guardes recuerdos en la memoria propia de cada CLI.
 
 ### Trabajo directo
 

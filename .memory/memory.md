@@ -1,6 +1,6 @@
 # Memoria
 
-Memoria persistente del proyecto (referenciada desde [AGENTS.md](../../AGENTS.md#memoria)). Solo guarda aquí lo que no esté ya en AGENTS.md; cada entrada lleva fecha.
+Memoria de la fábrica, para cualquier agente y CLI (referenciada desde [AGENTS.md](../AGENTS.md#memoria)). Solo guarda aquí lo que no esté ya en AGENTS.md; cada entrada lleva fecha.
 
 ## Interacción con el usuario
 

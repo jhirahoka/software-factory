@@ -8,6 +8,8 @@ Este historial se reconstruyó a partir de `git log`. Hasta `0.13.0-beta.9` no h
 
 ## [Sin publicar]
 
+- docs(memoria): la memoria de la fábrica pasa a `.memory/memory.md`, común a todos los CLI.
+
 ## [0.13.0-beta.36] - 2026-12-22
 
 - feat(flujo): cada pregunta con `ask user` declara su tipo de aviso (`Aprobar`, `Confirmar` o `Aclarar`).
