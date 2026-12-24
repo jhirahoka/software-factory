@@ -5,7 +5,7 @@ description: Flujo operativo SDLC con TDD, fases, responsabilidades, compuertas 
 
 # SDLC con TDD
 
-Aplica este flujo a requerimientos aprobados; las fases 1 a 3 admiten además un [borrador](../documentacion-especificaciones/references/artefactos-evidencias.md#borrador).
+Aplica este flujo a requerimientos aprobados.
 
 ## Fases y compuertas
 
